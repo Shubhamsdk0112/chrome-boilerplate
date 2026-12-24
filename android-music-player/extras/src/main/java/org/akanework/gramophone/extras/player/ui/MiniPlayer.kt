@@ -127,16 +127,7 @@ fun MiniPlayer(now: NowPlaying, extra: @Composable () -> Unit = {}) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 extra()
-                IconButton(onClick = {
-                    SessionBridge.current()?.run {
-                        if (playWhenReady && playbackState != Player.STATE_IDLE && playbackState != Player.STATE_ENDED) pause()
-                        else {
-                            if (playbackState == Player.STATE_IDLE) prepare()
-                            if (playbackState == Player.STATE_ENDED) seekToDefaultPosition() // from the start again
-                            play()
-                        }
-                    }
-                }) {
+                IconButton(onClick = SessionBridge::togglePlayPause) {
                     when {
                         now.loading -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                         now.playing -> Icon(Icons.Default.Pause, contentDescription = stringResource(R.string.player_pause))

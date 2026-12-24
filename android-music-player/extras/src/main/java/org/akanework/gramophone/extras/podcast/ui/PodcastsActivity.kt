@@ -114,6 +114,7 @@ import org.akanework.gramophone.extras.importer.JobKind
 import org.akanework.gramophone.extras.importer.JobStage
 import org.akanework.gramophone.extras.podcast.Cover
 import org.akanework.gramophone.extras.podcast.Episode
+import org.akanework.gramophone.extras.player.SessionBridge
 import org.akanework.gramophone.extras.podcast.EpisodeSource
 import org.akanework.gramophone.extras.podcast.Podcast
 import org.akanework.gramophone.extras.podcast.PodcastPlayer
@@ -823,7 +824,7 @@ private fun NowPlayingBar() {
                         }
                     }
                     IconButton(onClick = { tick(); PodcastPlayer.seekBy(-10_000) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Replay10, contentDescription = null) }
-                    IconButton(onClick = { PodcastPlayer.togglePlayPause() }, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = SessionBridge::togglePlayPause, modifier = Modifier.size(40.dp)) {
                         Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, contentDescription = null)
                     }
                     IconButton(onClick = { tick(); PodcastPlayer.seekBy(30_000) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Default.Forward30, contentDescription = null) }

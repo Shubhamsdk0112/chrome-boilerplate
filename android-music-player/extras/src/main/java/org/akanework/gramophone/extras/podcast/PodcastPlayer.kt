@@ -208,11 +208,6 @@ object PodcastPlayer {
         }
     }
 
-    fun togglePlayPause() {
-        val c = controller ?: return
-        if (c.isPlaying) c.pause() else c.play()
-    }
-
     fun seekBy(deltaMs: Long) {
         val c = controller ?: return
         c.seekTo((c.currentPosition + deltaMs).coerceIn(0, c.duration.takeIf { it > 0 } ?: Long.MAX_VALUE))

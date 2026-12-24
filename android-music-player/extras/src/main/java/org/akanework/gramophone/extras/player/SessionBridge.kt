@@ -72,6 +72,16 @@ object SessionBridge {
     /** The controller if one is connected right now, without building one. */
     fun current(): MediaController? = controller?.takeIf { it.isConnected }
 
+    /** The play button: pauses, or gets going again, also after an error and after the last song. */
+    fun togglePlayPause() {
+        val player = current() ?: return
+        val state = player.playbackState
+        if (player.playWhenReady && state != Player.STATE_IDLE && state != Player.STATE_ENDED) return player.pause()
+        if (state == Player.STATE_IDLE) player.prepare()
+        if (state == Player.STATE_ENDED) player.seekToDefaultPosition()
+        player.play()
+    }
+
     fun addListener(listener: Player.Listener) {
         if (listener in listeners) return
         listeners += listener

@@ -48,6 +48,8 @@ class EqAudioProcessor : BaseAudioProcessor() {
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
+        // The player also calls with nothing, and then input and output can be the very same empty buffer.
+        if (!inputBuffer.hasRemaining()) return
         val output = replaceOutputBuffer(inputBuffer.remaining())
         stream?.process(inputBuffer, output, HeadphoneSound.profile) ?: output.put(inputBuffer)
         output.flip()

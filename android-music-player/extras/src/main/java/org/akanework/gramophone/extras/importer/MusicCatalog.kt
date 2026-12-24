@@ -106,8 +106,9 @@ object MusicCatalog {
     }
 
     /**
-     * English on purpose: play counts are read from the page's text. The
-     * country is the phone's, so songs not released there do not show up.
+     * English on purpose: play counts are read from the page's text. No
+     * country: YouTube then goes by where the phone really is, whatever its
+     * language, and leaves out songs that would not play there.
      * The web page's version is just a date; yesterday's is always accepted.
      */
     private fun client(): JSONObject {
@@ -117,6 +118,5 @@ object MusicCatalog {
             .put("clientName", "WEB_REMIX")
             .put("clientVersion", "1.$day.01.00")
             .put("hl", "en")
-            .put("gl", Locale.getDefault().country.takeIf { it.length == 2 } ?: "US")
     }
 }

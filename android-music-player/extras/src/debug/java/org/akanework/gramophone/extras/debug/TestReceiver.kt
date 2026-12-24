@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import org.akanework.gramophone.extras.importer.AudioFormat
 import org.akanework.gramophone.extras.importer.DownloadRepository
 import org.akanework.gramophone.extras.importer.DownloadService
+import org.akanework.gramophone.extras.importer.Pacing
 import org.akanework.gramophone.extras.importer.UpgradeOf
 import org.akanework.gramophone.extras.library.AudioReports
 import org.akanework.gramophone.extras.library.LibraryUpgrade
@@ -59,6 +60,7 @@ class TestReceiver : BroadcastReceiver() {
                 when (val what = intent.getStringExtra("do")) {
                     "import", "upgrade" -> {
                         val url = intent.getStringExtra("url")!!
+                        Pacing.write(app, Pacing.OFF) // the pauses are for YouTube's sake, and this is not YouTube
                         DownloadRepository.get(app).enqueue(
                             url, if (url.endsWith(".mp3")) AudioFormat.MP3 else AudioFormat.M4A, exactVideo = true,
                             upgrade = if (what == "import") null

@@ -153,25 +153,28 @@ object LibraryUpgrade {
             }
 
             // From here on a crash must not cost the song: the copy is on
-            // disk and written down before the first byte is changed.
-            val backup = File(app.filesDir, "upgrade-backups/$id.$extension")
-            backup.parentFile?.mkdirs()
-            if (!backup.isFile) old.copyTo(backup)
+            // disk and written down before the first byte is changed. A song
+            // upgraded twice keeps the sound it had at first.
+            val earlier = read(app).firstOrNull { it.songId == id && it.backup.isFile }
+            val backup = earlier?.backup ?: keep(old, File(app.filesDir, "upgrade-backups/$id.$extension"))
             val entry = Past(id, song.path, song.title, song.artist, backup, System.currentTimeMillis(), interrupted = true)
+            fun asItWas() {
+                if (earlier != null) return remember(app, earlier)
+                forget(app, id)
+                backup.delete()
+            }
             remember(app, entry)
             try {
                 write(app, song.uri, new)
             } catch (e: SecurityException) {
-                forget(app, id)
-                backup.delete()
+                asItWas()
                 throw Refused(NOT_ALLOWED)
             } catch (e: IOException) {
                 // Usually a full phone, with the file cut short. The old sound fitted before, so it fits again;
                 // if even that fails, the entry stays marked and the upgrade screen offers to put it back.
                 Log.w(TAG, "could not write ${song.path}", e)
-                write(app, song.uri, backup)
-                forget(app, id)
-                backup.delete()
+                write(app, song.uri, old)
+                asItWas()
                 throw Refused("The phone could not save the new copy, so the old one was put back. Is the storage full?")
             }
             remember(app, entry.copy(interrupted = false))
@@ -241,6 +244,20 @@ object LibraryUpgrade {
         } finally {
             cut.delete()
         }
+    }
+
+    /** Under its own name only once it is complete, so half a copy is never taken for the old sound. */
+    private fun keep(old: File, backup: File): File {
+        backup.parentFile?.mkdirs()
+        val part = File("${backup.path}.part")
+        try {
+            old.copyTo(part, overwrite = true)
+        } catch (e: IOException) {
+            part.delete()
+            throw Refused("There is no room to keep the old sound, so your song was left as it was.")
+        }
+        if (!part.renameTo(backup)) throw Refused("The old sound could not be kept, so your song was left as it was.")
+        return backup
     }
 
     private fun copy(app: Context, from: Uri, to: File) {

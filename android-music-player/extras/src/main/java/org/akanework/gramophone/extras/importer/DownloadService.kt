@@ -21,12 +21,14 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.app.PendingIntent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
@@ -119,6 +121,7 @@ class DownloadService : Service() {
         val failed = jobs.count { it.stage is JobStage.Failed }
         if (done.isEmpty() && failed == 0) return // all cancelled: the user knows
         val title = when {
+            jobs.all { it.upgrade != null } -> resources.getQuantityString(R.plurals.upgrade_notification, done.size, done.size)
             jobs.size == 1 && done.size == 1 -> {
                 val stage = done[0].stage as JobStage.Done
                 getString(
@@ -154,7 +157,9 @@ class DownloadService : Service() {
         if (intent?.action == ACTION_CANCEL_ALL) {
             repository.jobs.value.filterNot { it.stage.isTerminal }.forEach { repository.cancel(it.id) }
         }
-        return START_STICKY
+        // The right to change songs lives in the intent, so that one is kept
+        // until stopSelf() and delivered again after a kill.
+        return if (intent?.clipData != null) START_REDELIVER_INTENT else START_STICKY
     }
 
     override fun onDestroy() {
@@ -248,9 +253,20 @@ class DownloadService : Service() {
         private const val DONE_NOTIFICATION_ID = 0x7D1A
         private const val ACTION_CANCEL_ALL = "org.akanework.gramophone.extras.CANCEL_ALL"
 
-        /** Starts the service if the queue has work and it is not already up. */
-        fun ensureRunning(context: Context) {
+        /**
+         * Starts the service if the queue has work and it is not already up.
+         *
+         * [changing] are the songs an upgrade is going to write to. Android ties
+         * the user's yes for them to the screen that asked; handing them on here
+         * keeps it until the queue is empty, also when that screen is closed.
+         */
+        fun ensureRunning(context: Context, changing: List<Uri> = emptyList()) {
             val intent = Intent(context, DownloadService::class.java)
+            if (changing.isNotEmpty()) {
+                intent.clipData = ClipData.newRawUri(null, changing.first())
+                    .apply { changing.drop(1).forEach { addItem(ClipData.Item(it)) } }
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
             } else {

@@ -52,6 +52,8 @@ object LibraryUpgrade {
     private const val FILE = "extras_upgrades.json"
     private const val KEEP_BACKUP_MS = 14 * 24 * 3600_000L
     private const val BETWEEN_LOOKUPS_MS = 300L
+    private const val GONE = "This song is no longer in your library."
+    private const val NOT_ALLOWED = "Android did not allow changing this song. Start it again from Library tools, Upgrade my library."
 
     data class Song(val id: Long, val path: String, val title: String, val artist: String?, val durationSec: Int) {
         val uri: Uri get() = uriOf(id)
@@ -113,6 +115,17 @@ object LibraryUpgrade {
         )
     }
 
+    /** Throws [Refused] when song [id] may not be changed, so nothing is downloaded for it in vain. Opening it alters nothing. */
+    fun requireAccess(context: Context, id: Long) {
+        try {
+            context.contentResolver.openFileDescriptor(uriOf(id), "rw")?.close()
+        } catch (e: SecurityException) {
+            throw Refused(NOT_ALLOWED)
+        } catch (e: IOException) {
+            throw Refused(GONE)
+        }
+    }
+
     /**
      * Gives song [id] the sound in [audio]. The user has already allowed
      * changing the file. Anything doubtful ends in [Refused] with the song untouched.
@@ -125,7 +138,7 @@ object LibraryUpgrade {
             throw Refused("This song is playing right now. Try again when it is not.")
         }
         return withContext(Dispatchers.IO) {
-            val song = songs(app).firstOrNull { it.id == id } ?: throw Refused("This song is no longer in your library.")
+            val song = songs(app).firstOrNull { it.id == id } ?: throw Refused(GONE)
             val extension = song.path.substringAfterLast('.')
             val old = File(workDir, "old.$extension")
             val new = File(workDir, "new.$extension")
@@ -151,7 +164,15 @@ object LibraryUpgrade {
             } catch (e: SecurityException) {
                 forget(app, id)
                 backup.delete()
-                throw Refused("Android did not allow changing this file. Start the upgrade again from Library tools.")
+                throw Refused(NOT_ALLOWED)
+            } catch (e: IOException) {
+                // Usually a full phone, with the file cut short. The old sound fitted before, so it fits again;
+                // if even that fails, the entry stays marked and the upgrade screen offers to put it back.
+                Log.w(TAG, "could not write ${song.path}", e)
+                write(app, song.uri, backup)
+                forget(app, id)
+                backup.delete()
+                throw Refused("The phone could not save the new copy, so the old one was put back. Is the storage full?")
             }
             remember(app, entry.copy(interrupted = false))
             MediaScannerConnection.scanFile(app, arrayOf(song.path), null, null)

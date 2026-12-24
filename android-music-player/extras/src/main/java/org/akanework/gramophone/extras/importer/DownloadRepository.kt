@@ -773,6 +773,7 @@ class DownloadRepository(private val context: Context) {
      */
     private suspend fun fetch(job: DownloadJob, workDir: File): Pair<TrackMetadata, File>? {
         val jobId = job.id
+        if (job.upgrade != null) LibraryUpgrade.requireAccess(context, job.upgrade.songId)
         val asked = MetadataProbe.probe(job.url, Cookies.path(context))
         val album = if (wantsAlbumVersion(job, asked)) AlbumVersion.find(asked) else null
         val meta = if (album != null) AlbumVersion.describe(asked, album) else asked

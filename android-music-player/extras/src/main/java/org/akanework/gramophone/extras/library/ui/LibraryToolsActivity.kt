@@ -19,6 +19,7 @@ package org.akanework.gramophone.extras.library.ui
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -43,6 +44,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -85,7 +87,7 @@ import org.akanework.gramophone.extras.library.CoverFixer
 import org.akanework.gramophone.extras.library.SmartPlaylists
 import org.akanework.gramophone.extras.ui.ExtrasTheme
 
-/** Settings › Library tools: missing covers and smart playlists. */
+/** Settings › Library tools: better copies, missing covers and smart playlists. */
 class LibraryToolsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -178,7 +180,7 @@ private fun ToolsScreen() {
         val activity = context as? Activity ?: return
         if (wroteCovers) {
             activity.packageManager.getLaunchIntentForPackage(activity.packageName)?.let { launch ->
-                launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 activity.startActivity(launch)
             }
         }
@@ -204,6 +206,21 @@ private fun ToolsScreen() {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item {
+                Card(onClick = { context.startActivity(Intent(context, UpgradeActivity::class.java)) }, modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.upgrade_title), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.upgrade_row),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    }
+                }
+            }
             item {
                 Text(stringResource(R.string.tools_covers_title), style = MaterialTheme.typography.titleMedium)
                 Text(

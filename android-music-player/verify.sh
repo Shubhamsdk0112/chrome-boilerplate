@@ -123,6 +123,7 @@ import android.content.Context
 import android.net.Uri
 import java.io.File
 object LibraryUpgrade {
+    fun requireAccess(context: Context, id: Long) = Unit
     suspend fun replace(
         context: Context, id: Long, audio: File, videoId: String, reason: UpgradePlan.Reason, seconds: Int, workDir: File,
     ): Uri = throw UnsupportedOperationException("stub")

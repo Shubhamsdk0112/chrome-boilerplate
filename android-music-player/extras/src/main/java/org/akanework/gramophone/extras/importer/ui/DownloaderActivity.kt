@@ -24,6 +24,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -102,14 +103,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.akanework.gramophone.extras.importer.Cookies
+import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
 import org.akanework.gramophone.extras.R
 import org.akanework.gramophone.extras.importer.AudioFormat
+import org.akanework.gramophone.extras.importer.CatalogParser
+import org.akanework.gramophone.extras.importer.CatalogTrack
 import org.akanework.gramophone.extras.importer.DownloadJob
 import org.akanework.gramophone.extras.importer.DownloadRepository
 import org.akanework.gramophone.extras.importer.DownloadService
 import org.akanework.gramophone.extras.importer.JobStage
+import org.akanework.gramophone.extras.importer.MusicCatalog
 import org.akanework.gramophone.extras.importer.Pacing
 import org.akanework.gramophone.extras.importer.YtDlp
 import org.akanework.gramophone.extras.importer.ImportIndex
@@ -209,7 +214,11 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
     var pacingOpen by remember { mutableStateOf(false) }
     var longToPodcasts by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) { longToPodcasts = withContext(Dispatchers.IO) { Pacing.longVideosToPodcasts(context) } }
+    var albumVersion by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        longToPodcasts = withContext(Dispatchers.IO) { Pacing.longVideosToPodcasts(context) }
+        albumVersion = withContext(Dispatchers.IO) { Pacing.preferAlbumVersion(context) }
+    }
     // First touch of a preferences file is a disk read; keep it off main.
     var pacing by remember { mutableStateOf(Pacing.SAFE) }
     LaunchedEffect(Unit) { pacing = withContext(Dispatchers.IO) { Pacing.read(context) } }
@@ -220,6 +229,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
     LaunchedEffect(Unit) { notificationPermission() }
 
     var results by remember { mutableStateOf<List<YouTubeSearch.Entry>?>(null) }
+    var songs by remember { mutableStateOf<List<CatalogTrack>>(emptyList()) }
     var resultsFor by rememberSaveable { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
     var searchError by remember { mutableStateOf<String?>(null) }
@@ -227,9 +237,28 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
     var playlist by remember { mutableStateOf<PlaylistState?>(null) }
 
     fun runSearch(query: String) {
+        val wanted = query.trim()
         searching = true
         searchError = null
-        resultsFor = query.trim()
+        resultsFor = wanted
+        results = null
+        songs = emptyList()
+        inLibrary = emptySet()
+        // The label's own versions, from YouTube Music. They are here in about
+        // a second, long before yt-dlp has listed the videos, and an extra:
+        // when they cannot be had the videos do not suffer.
+        scope.launch {
+            val found = try {
+                MusicCatalog.searchSongs(wanted).filter { it.isAlbumAudio }.take(OFFICIAL_SONGS)
+            } catch (e: IOException) {
+                Log.w("DownloaderActivity", "no official songs for this search", e)
+                emptyList()
+            }
+            val have = withContext(Dispatchers.IO) { found.map { it.videoId }.filter { ImportIndex.find(context, it) != null } }
+            if (resultsFor != wanted) return@launch
+            songs = found
+            inLibrary = inLibrary + have
+        }
         scope.launch {
             runCatching {
                 YtDlp.ensureInitialized(context)
@@ -237,8 +266,8 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                 YouTubeSearch.search(query, limit = 20, cookiesPath = cookies)
             }.onSuccess { list ->
                 results = list
-                inLibrary = withContext(Dispatchers.IO) {
-                    list.filter { ImportIndex.find(context, it.videoId) != null }.map { it.videoId }.toSet()
+                inLibrary = inLibrary + withContext(Dispatchers.IO) {
+                    list.filter { ImportIndex.find(context, it.videoId) != null }.map { it.videoId }
                 }
             }.onFailure { searchError = it.message ?: it::class.java.simpleName }
             searching = false
@@ -391,6 +420,14 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                                 scope.launch(Dispatchers.IO) { Pacing.setLongVideosToPodcasts(context, longToPodcasts) }
                             },
                         )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.ytdlp_prefer_album)) },
+                            trailingIcon = { Checkbox(checked = albumVersion, onCheckedChange = null) },
+                            onClick = {
+                                albumVersion = !albumVersion
+                                scope.launch(Dispatchers.IO) { Pacing.setPreferAlbumVersion(context, albumVersion) }
+                            },
+                        )
                         if (jobs.any { it.stage is JobStage.Failed }) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.ytdlp_retry_all)) },
@@ -519,7 +556,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                 }
             }
 
-            if (searching || results != null || searchError != null) {
+            if (searching || results != null || songs.isNotEmpty() || searchError != null) {
                 item {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -532,7 +569,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        IconButton(onClick = { results = null; searchError = null }) {
+                        IconButton(onClick = { results = null; songs = emptyList(); searchError = null }) {
                             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.ytdlp_clear_results))
                         }
                     }
@@ -541,7 +578,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                            if (results == null) {
+                            if (songs.isEmpty()) {
                                 Text(
                                     stringResource(R.string.ytdlp_searching_first),
                                     style = MaterialTheme.typography.bodySmall,
@@ -556,19 +593,35 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                         Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
+                fun queued(videoId: String) = jobs.any { !it.stage.isTerminal && it.isOf(videoId) }
+                fun done(videoId: String) = videoId in inLibrary || jobs.any { it.stage is JobStage.Done && it.isOf(videoId) }
+                if (songs.isNotEmpty()) {
+                    item(key = "official") { ResultsHeader(stringResource(R.string.ytdlp_official), stringResource(R.string.ytdlp_official_hint)) }
+                    items(songs, key = { "song-" + it.videoId }) { track ->
+                        SongResultRow(
+                            track = track,
+                            queued = queued(track.videoId),
+                            done = done(track.videoId),
+                            onAdd = {
+                                repository.enqueue(track.url, format, title = track.title, artist = track.artistText.ifBlank { null }, exactVideo = true)
+                                DownloadService.ensureRunning(context)
+                            },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
                 results?.let { list ->
-                    if (list.isEmpty() && !searching) {
+                    if (list.isEmpty() && songs.isEmpty() && !searching) {
                         item { Text(stringResource(R.string.ytdlp_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
+                    if (list.isNotEmpty() && songs.isNotEmpty()) {
+                        item(key = "videos") { ResultsHeader(stringResource(R.string.ytdlp_videos), null) }
+                    }
                     items(list, key = { "result-" + it.videoId }) { entry ->
-                        val queued = jobs.any { !it.stage.isTerminal && (it.videoId == entry.videoId || it.url.contains(entry.videoId)) }
-                        val done = entry.videoId in inLibrary || jobs.any {
-                            (it.videoId == entry.videoId || it.url.contains(entry.videoId)) && it.stage is JobStage.Done
-                        }
                         SearchResultRow(
                             entry = entry,
-                            queued = queued,
-                            done = done,
+                            queued = queued(entry.videoId),
+                            done = done(entry.videoId),
                             toPodcasts = longToPodcasts && entry.durationSeconds >= 600,
                             onAdd = {
                                 repository.enqueue(entry.url, format, title = entry.title, artist = entry.channel)
@@ -600,7 +653,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                 }
             }
 
-            if (restored && jobs.isEmpty() && results == null && !searching && searchError == null) {
+            if (restored && jobs.isEmpty() && results == null && songs.isEmpty() && !searching && searchError == null) {
                 item {
                     Text(
                         text = stringResource(R.string.ytdlp_empty),
@@ -725,17 +778,75 @@ private fun SearchResultRow(
                 toPodcasts -> Text(stringResource(R.string.ytdlp_to_podcasts), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             }
         }
-        Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-            when {
-                done -> Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                queued -> CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                else -> IconButton(onClick = onAdd) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.ytdlp_add))
-                }
+        AddState(queued, done, onAdd)
+    }
+}
+
+/** A plus that turns into a spinner, then a check. */
+@Composable
+private fun AddState(queued: Boolean, done: Boolean, onAdd: () -> Unit) {
+    Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+        when {
+            done -> Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            queued -> CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            else -> IconButton(onClick = onAdd) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.ytdlp_add))
             }
         }
     }
 }
+
+@Composable
+private fun ResultsHeader(title: String, hint: String?) {
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** An official song: square album cover instead of a video still, and the album it is from. */
+@Composable
+private fun SongResultRow(track: CatalogTrack, queued: Boolean, done: Boolean, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(enabled = !queued && !done, onClick = onAdd)
+            .padding(vertical = 4.dp),
+    ) {
+        Cover(
+            url = CatalogParser.coverAt(track.coverUrl, 226), size = 56.dp, modifier = Modifier.size(56.dp),
+            corner = 8.dp, placeholder = Icons.Default.MusicNote,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(track.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOfNotNull(track.artistText.ifBlank { null }, track.album?.name).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val facts = listOfNotNull(
+                YouTubeSearch.formatDuration(track.durationSec.toLong()).ifEmpty { null },
+                track.plays?.let { stringResource(R.string.suggest_plays, YouTubeSearch.shortCount(it)) },
+            ).joinToString(" · ")
+            if (done) {
+                Text(stringResource(R.string.ytdlp_in_library), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            } else if (facts.isNotEmpty()) {
+                Text(facts, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        AddState(queued, done, onAdd)
+    }
+}
+
+/** How many official songs a search shows above the videos. */
+private const val OFFICIAL_SONGS = 5
+
+private fun DownloadJob.isOf(videoId: String) = this.videoId == videoId || url.contains(videoId)
 
 @Composable
 private fun PlaylistDialog(
@@ -1049,7 +1160,7 @@ private fun JobCard(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    StatusLine(stage)
+                    StatusLine(job)
                 }
                 when {
                     !stage.isTerminal -> IconButton(onClick = onCancel) {
@@ -1142,7 +1253,8 @@ private fun Poster(job: DownloadJob) {
 }
 
 @Composable
-private fun StatusLine(stage: JobStage) {
+private fun StatusLine(job: DownloadJob) {
+    val stage = job.stage
     val (text, color) = when (stage) {
         is JobStage.Downloading -> {
             val pct = stage.progress.toInt()
@@ -1156,9 +1268,11 @@ private fun StatusLine(stage: JobStage) {
         }
         is JobStage.Done -> {
             val label = when {
+                job.upgrade != null -> stringResource(R.string.upgrade_done)
                 stage.podcast && stage.chapters > 0 -> pluralStringResource(R.plurals.ytdlp_done_podcast_chapters, stage.chapters, stage.chapters)
                 stage.podcast -> stringResource(R.string.ytdlp_done_podcast)
                 stage.alreadyImported -> stringResource(R.string.ytdlp_already_imported)
+                job.albumVersion -> stringResource(R.string.ytdlp_done_album)
                 stage.artworkSource != null ->
                     stringResource(R.string.ytdlp_done_with_art, stage.artworkSource)
                 else -> stringResource(R.string.ytdlp_done)

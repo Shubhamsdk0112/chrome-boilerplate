@@ -51,6 +51,10 @@
             android:exported="false"
             android:label="@string/tools_title" />
         <activity
+            android:name="org.akanework.gramophone.extras.library.ui.UpgradeActivity"
+            android:exported="false"
+            android:label="@string/upgrade_title" />
+        <activity
             android:name="org.akanework.gramophone.extras.history.ui.StatsActivity"
             android:exported="false"
             android:label="@string/stats_title" />

@@ -59,6 +59,11 @@
     <string name="ytdlp_pacing_cautious">Cautious</string>
     <string name="ytdlp_pacing_off_detail">No pauses. Fine for one or two songs.</string>
     <string name="ytdlp_pacing_detail">%1$d–%2$d seconds between songs</string>
+    <string name="ytdlp_prefer_album">Album version instead of music video</string>
+    <string name="ytdlp_official">Official songs</string>
+    <string name="ytdlp_official_hint">The album\'s own sound, no intro or talking.</string>
+    <string name="ytdlp_videos">Videos</string>
+    <string name="ytdlp_done_album">Added the album version to your library</string>
     <string name="ytdlp_long_to_podcasts">Videos over 10 min go to Podcasts</string>
     <string name="ytdlp_done_podcast">Saved to Podcasts</string>
     <plurals name="ytdlp_done_podcast_chapters">
@@ -423,5 +428,47 @@
     </plurals>
     <string name="wrap_share">Share</string>
     <string name="wrap_share_failed">Could not make the picture.</string>
+    <string name="upgrade_title">Upgrade my library</string>
+    <string name="upgrade_row">Finds weak songs and music videos, and offers the album version.</string>
+    <string name="upgrade_intro">Finds songs that sound weak, or that were made from a music video, and looks for the album version. You tick what to change. Title, cover, playlists and play counts stay as they are, and the old sound is kept for two weeks.</string>
+    <string name="upgrade_best">Best quality</string>
+    <string name="upgrade_good">Good, the most YouTube gives</string>
+    <string name="upgrade_weak">Weak</string>
+    <string name="upgrade_measuring">Checked %1$d of %2$d songs so far. The rest follow by themselves while the app is open.</string>
+    <string name="upgrade_look">Find better versions</string>
+    <string name="upgrade_looking">Looking… %1$d of %2$d</string>
+    <string name="upgrade_none">Nothing to improve: no better version was found for any song.</string>
+    <plurals name="upgrade_found">
+        <item quantity="one">%1$d song can be better</item>
+        <item quantity="other">%1$d songs can be better</item>
+    </plurals>
+    <plurals name="upgrade_no_match">
+        <item quantity="one">%1$d weak song has no sure match on YouTube Music, so it is left alone.</item>
+        <item quantity="other">%1$d weak songs have no sure match on YouTube Music, so they are left alone.</item>
+    </plurals>
+    <plurals name="upgrade_other_format">
+        <item quantity="one">%1$d song is in a format that cannot be swapped.</item>
+        <item quantity="other">%1$d songs are in a format that cannot be swapped.</item>
+    </plurals>
+    <string name="upgrade_start">Upgrade %1$d</string>
+    <string name="upgrade_tick_all">Tick all</string>
+    <string name="upgrade_untick_all">Untick all</string>
+    <string name="upgrade_why_weak">Weak sound (%1$d kbps)</string>
+    <string name="upgrade_why_video">Made from a music video</string>
+    <string name="upgrade_to">New: %1$s</string>
+    <string name="upgrade_listen">Listen to the new version</string>
+    <string name="upgrade_working">Getting the better version…</string>
+    <string name="upgrade_done">Upgraded</string>
+    <plurals name="upgrade_notification">
+        <item quantity="one">%1$d song sounds better now</item>
+        <item quantity="other">%1$d songs sound better now</item>
+    </plurals>
+    <string name="upgrade_denied">Nothing was changed. Android did not get permission to edit the songs.</string>
+    <string name="upgrade_past">Upgraded songs</string>
+    <string name="upgrade_past_explainer">The old sound can be put back for two weeks.</string>
+    <string name="upgrade_put_back">Put back</string>
+    <string name="upgrade_restored">%1$s has its old sound back.</string>
+    <string name="upgrade_restore_failed">Could not put the old sound of %1$s back. Try again.</string>
+    <string name="upgrade_interrupted">%1$s was cut off while it was being upgraded. Put its old sound back to repair it.</string>
     <string name="eq_credit">%1$s models, measured and corrected by the AutoEq project (Jaakko Pasanen, MIT licence).</string>
 </resources>

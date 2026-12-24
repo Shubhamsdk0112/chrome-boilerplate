@@ -81,7 +81,7 @@ emulator:
   avatar via `--print playlist:%(thumbnails)j`), PodcastRefresher, podcast
   speed, cleanup; app/ UpdateChecker + Backup (integrate 10b; daily copy in
   Download/Gramophone); richer download notification. Bump
-  `app/ExtrasVersion.NAME` with every release tag. Not done: GitHub Actions CI.
+  `app/ExtrasVersion.NAME` with every release tag.
 - v0.3.1: FocusResumer modes (pause+resume / duck to N% / pause; we don't
   hold focus in duck mode, calls detected via AudioManager.mode); long music
   stays a song (`MetadataProbe.looksLikeMusic`); podcast Move to songs /
@@ -95,8 +95,17 @@ emulator:
   fade between songs in FocusResumer (fade-out then fade-in, NOT an overlap
   crossfade; `extras_crossfade_seconds`). Integrate 10d wires the settings.
   Pure stats/picks are in PlayLog.kt; verify.sh stubs HistoryEntry.
-  Emulator: use AVD `Gramophone_Test` on port 5556 — the shared
-  `Gramophone_API36` belongs to another chat whose VPN blocks YouTube.
+- v0.4.0: `library/AudioReport(s)` measures every song once in the background
+  (loudness with ffmpeg's ebur128, where the treble ends, bitrate → a grade).
+  Used by `player/SameVolume` (hands Gramophone ReplayGain tags when a song is
+  opened; the files stay as they are) and `library/LibraryUpgrade` +
+  `UpgradeActivity` (new sound into the same file, old one kept two weeks,
+  journal so a crash half-way can be repaired). `importer/MusicCatalog` asks
+  YouTube Music's public search and radio; `BestSource`/`AlbumVersion` pick the
+  album's audio over a music video. `suggest/` = Similar songs + "Suggested
+  for you"; tapping one plays it through `player/YouTubeStream` (yt-dlp finds
+  the address, nothing is saved). `player/eq/` = headphone correction, applied
+  as an AudioProcessor. `history/Wrapped` = the story of a week, month or year.
 
 ## Build
 
@@ -152,15 +161,28 @@ release build before shipping it.
 
 Releases are published to GitHub with `C:\Users\shubh\dev\publish_release.py <tag>`
 (uses the stored git credential; notes come from `C:\Users\shubh\dev\release-notes.md`).
-Tags so far: `extras-v0.1.0`, `extras-v0.2.0`, `extras-v0.2.1`, `extras-v0.2.2`, `extras-v0.3.0`. The PR from the working branch
+Tags so far: `extras-v0.1.0` to `extras-v0.4.0`. The PR from the working branch
 to `main` is opened with `C:\Users\shubh\dev\open_pr.py` (same credential).
 
 ## Verify without the SDK
 
-`./verify.sh` compiles the module and runs all 115 unit tests using only Maven
-Central (a Robolectric `android.jar`, the real youtubedl-android classes, and
-two small androidx stubs). Useful in CI or a sandbox. **Not** a substitute for a
-Gradle build — it cannot type-check Compose.
+`./verify.sh` compiles the module's plain Kotlin and runs all unit tests using
+only Maven Central (a Robolectric `android.jar`, the real youtubedl-android
+classes, and a few small stubs). **Not** a substitute for a Gradle build — it
+cannot type-check Compose. New files without Compose or media3 in them, and new
+test classes, have to be listed in it.
+
+## On GitHub
+
+`.github/workflows/android-music-player.yml` runs on every push to
+`claude/android-music-player-**`: unit tests (1 min), debug build (5 min), and
+the emulator test (`test/songs.py` makes songs with known loudness and quality,
+`test/drive.py` taps through the app; screenshots and logcat are the artifact
+`screens-Debug`). In the message of the last pushed commit, `[release]` adds the
+release version, `[test only]` tries the newest build again without building,
+`[steps home stats]` runs only those steps. A push cancels the run before it.
+
+The PC this lives on is short of memory: build and test there, not here.
 
 ## Things that are easy to break
 
@@ -181,6 +203,13 @@ Gradle build — it cannot type-check Compose.
 - The bundled yt-dlp is as old as the APK. When a download fails the way a
   stale extractor fails (`DownloadError.needsUpdate`), the repository updates
   yt-dlp once and retries before showing an error.
+- Android unpacks an asset named `.gz` while packaging, so the gzipped
+  headphone list is called `headphones.bin`.
+- The permission from `MediaStore.createWriteRequest` ends with the screen that
+  asked. `DownloadService.ensureRunning(changing = …)` passes it on in the
+  intent's ClipData; without that every upgrade fails as soon as the user leaves.
+- YouTube sometimes answers "Sign in to confirm you're not a bot". Never work
+  around it: show the message, wait, and let the user save their own cookies.
 - Nothing in `:extras` may touch SharedPreferences, files or the network on
   the main thread — see StrictMode above. Even `context.filesDir` counts
   (PodcastStore keeps it lazy), and starting an activity with a content://
@@ -200,7 +229,6 @@ Gradle build — it cannot type-check Compose.
 - The live OpenRouter request. Only the request-building and response-parsing
   are tested (15 tests, including every malformed-response path). Failure there
   leaves files visible.
-- Anything on a real arm64 phone, or a release build.
 - A podcast download interrupted mid-transfer (the Range resume path is
   unit-tested; on the emulator episodes finish before a kill lands).
 
@@ -218,7 +246,6 @@ Gradle build — it cannot type-check Compose.
   which is fine after a 403 but adds a wait after plain network drops.
 - YouTube channel shows use the first video's thumbnail as cover; yt-dlp
   does not give the channel avatar in a single-video probe.
-- Auto-download new episodes / refresh feeds in the background.
 
 - Downloads and the OpenRouter call open untagged sockets, which upstream's
   VmPolicy logs (not a dialog). `TrafficStats.setThreadStatsTag` would quiet it.

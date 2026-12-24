@@ -17,42 +17,29 @@
 
 package org.akanework.gramophone.extras.importer
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URI
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 /**
  * YouTube Music's catalogue: official songs, albums with play counts, an
  * artist's biggest songs, and a radio of similar songs for any song.
  *
- * Talks to the same address the music.youtube.com page uses. No key, no
- * account, no cookies, and about a second per call, where starting yt-dlp
- * for the same question takes several. Every call throws [IOException] when
- * YouTube cannot be reached or answers with an error.
+ * Asks the way the music.youtube.com page does, see [YouTubeApi]. Every call
+ * throws [IOException] when YouTube cannot be reached or answers with an error.
  */
 object MusicCatalog {
 
-    private const val API = "https://music.youtube.com/youtubei/v1/"
-    private const val TIMEOUT_MS = 15_000
-    private const val UA =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0"
+    private val api = YouTubeApi("music.youtube.com", "WEB_REMIX", "1")
 
     /** The page's "Songs" filter: no videos, albums or playlists in the results. */
     private const val SONGS_ONLY = "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D"
 
     suspend fun searchSongs(query: String): List<CatalogTrack> =
-        CatalogParser.tracks(call("search", JSONObject().put("query", query).put("params", SONGS_ONLY)))
+        CatalogParser.tracks(api.ask("search", JSONObject().put("query", query).put("params", SONGS_ONLY)))
 
     /** Songs that go with [videoId], the way the app's own radio picks them. The song itself is left out. */
     suspend fun radio(videoId: String): List<CatalogTrack> = CatalogParser.tracks(
-        call(
+        api.ask(
             "next",
             JSONObject()
                 .put("videoId", videoId)
@@ -79,44 +66,7 @@ object MusicCatalog {
 
     /** What YouTube Music knows about one video, including whether it is album audio or a music video. */
     suspend fun describe(videoId: String): CatalogTrack? =
-        CatalogParser.tracks(call("next", JSONObject().put("videoId", videoId))).firstOrNull { it.videoId == videoId }
+        CatalogParser.tracks(api.ask("next", JSONObject().put("videoId", videoId))).firstOrNull { it.videoId == videoId }
 
-    private suspend fun browse(id: String) = call("browse", JSONObject().put("browseId", id))
-
-    private suspend fun call(endpoint: String, body: JSONObject): JSONObject = withContext(Dispatchers.IO) {
-        body.put("context", JSONObject().put("client", client()))
-        val connection = URI("$API$endpoint?prettyPrint=false").toURL().openConnection() as HttpURLConnection
-        try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.requestMethod = "POST"
-            connection.doOutput = true
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.setRequestProperty("User-Agent", UA)
-            connection.setRequestProperty("Origin", "https://music.youtube.com")
-            connection.outputStream.use { it.write(body.toString().toByteArray()) }
-            val code = connection.responseCode
-            if (code != 200) throw IOException("YouTube Music answered $code")
-            JSONObject(connection.inputStream.use { it.readBytes() }.toString(Charsets.UTF_8))
-        } catch (e: org.json.JSONException) {
-            throw IOException("YouTube Music sent something unreadable", e)
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    /**
-     * English on purpose: play counts are read from the page's text. No
-     * country: YouTube then goes by where the phone really is, whatever its
-     * language, and leaves out songs that would not play there.
-     * The web page's version is just a date; yesterday's is always accepted.
-     */
-    private fun client(): JSONObject {
-        val day = SimpleDateFormat("yyyyMMdd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-            .format(Date(System.currentTimeMillis() - 24 * 3600_000L))
-        return JSONObject()
-            .put("clientName", "WEB_REMIX")
-            .put("clientVersion", "1.$day.01.00")
-            .put("hl", "en")
-    }
+    private suspend fun browse(id: String) = api.ask("browse", JSONObject().put("browseId", id))
 }

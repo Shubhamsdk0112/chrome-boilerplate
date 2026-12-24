@@ -88,7 +88,7 @@ object CatalogParser {
     private const val QUEUE_ROW = "playlistPanelVideoRenderer"
     private const val QUEUE_PAIR = "playlistPanelVideoWrapperRenderer"
 
-    private val DURATION = Regex("""\d{1,2}(:\d{2}){1,2}""")
+    private val DURATION = Regex("""\d{1,3}(:\d{2}){1,2}""")
     private val YEAR = Regex("""(19|20)\d{2}""")
     private val COUNT = Regex("""([\d.,]+)\s*([KMB]?)\s*(?:plays?|views?)""", RegexOption.IGNORE_CASE)
     private val COVER_SIZE = Regex("""=w\d+-h\d+""")
@@ -278,26 +278,6 @@ object CatalogParser {
     // JSON helpers
     // ------------------------------------------------------------------
 
-    /** Visits every object under [node] with its key; a visitor returning true is done with it. */
-    private fun walk(node: Any?, visit: (String, JSONObject) -> Boolean) {
-        when (node) {
-            is JSONObject -> node.keys().forEach { key ->
-                val child = node.opt(key)
-                if (child !is JSONObject || !visit(key, child)) walk(child, visit)
-            }
-            is JSONArray -> for (i in 0 until node.length()) walk(node.opt(i), visit)
-        }
-    }
-
-    private fun first(root: JSONObject, vararg keys: String): JSONObject? {
-        var found: JSONObject? = null
-        walk(root) { key, value ->
-            if (found == null && key in keys) found = value
-            found != null
-        }
-        return found
-    }
-
     private fun audioPlaylist(node: Any?): String? = when (node) {
         is JSONObject -> node.keys().asSequence().firstNotNullOfOrNull { key ->
             val child = node.opt(key)
@@ -306,9 +286,6 @@ object CatalogParser {
         is JSONArray -> (0 until node.length()).firstNotNullOfOrNull { audioPlaylist(node.opt(it)) }
         else -> null
     }
-
-    private fun JSONArray?.objects(): List<JSONObject> =
-        if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 
     private fun columnRuns(column: JSONObject, renderer: String): JSONArray? =
         column.optJSONObject(renderer)?.optJSONObject("text")?.optJSONArray("runs")

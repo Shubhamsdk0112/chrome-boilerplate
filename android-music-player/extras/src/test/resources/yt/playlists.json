@@ -1,0 +1,526 @@
+{
+ "contents": [
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "collectionThumbnailViewModel": {
+      "primaryThumbnail": {
+       "thumbnailViewModel": {
+        "image": {
+         "sources": [
+          {
+           "url": "https://i.ytimg.com/vi/9D0bGia4QrI/hq720.jpg?sqp=-oaymwEXCOgCEMoBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDbz1bjpvOQcwQvTlDBIWW0qv-tSg",
+           "width": 360,
+           "height": 202
+          },
+          {
+           "url": "https://i.ytimg.com/vi/9D0bGia4QrI/hq720.jpg?sqp=-oaymwEXCNAFEJQDSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDR9zixgDBjpY9YEYBfs11G30OZNQ",
+           "width": 720,
+           "height": 404
+          }
+         ]
+        },
+        "overlays": [
+         {
+          "thumbnailOverlayBadgeViewModel": {
+           "thumbnailBadges": [
+            {
+             "thumbnailBadgeViewModel": {
+              "icon": {
+               "sources": [
+                {
+                 "clientResource": {
+                  "imageName": "PLAYLISTS"
+                 }
+                }
+               ]
+              },
+              "text": "78 videos",
+              "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+             }
+            }
+           ],
+           "position": "THUMBNAIL_OVERLAY_BADGE_POSITION_BOTTOM_END"
+          }
+         },
+         {
+          "thumbnailHoverOverlayViewModel": {
+           "icon": {
+            "sources": [
+             {
+              "clientResource": {
+               "imageName": "PLAY_ALL"
+              }
+             }
+            ]
+           },
+           "text": {
+            "content": "Play all"
+           },
+           "style": "THUMBNAIL_HOVER_OVERLAY_STYLE_COVER"
+          }
+         }
+        ]
+       }
+      },
+      "stackColor": {
+       "lightTheme": 10066329,
+       "darkTheme": 9211020
+      }
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "Sherlock Holmes - The Complete Canon. All the novels and all the short stories. Audiobook Videos"
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes Stories Magpie Audio",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 36
+              }
+             ]
+            },
+            "icon": {
+             "name": "CHECK_CIRCLE_FILLED",
+             "height": 14,
+             "width": 14,
+             "accessibilityLabel": "Verified"
+            }
+           },
+           {
+            "text": {
+             "content": "Playlist",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 8
+              }
+             ]
+            }
+           }
+          ],
+          "lockupContentMetadataRowExtension": {
+           "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+          }
+         },
+         {
+          "isSpacerRow": true
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "1 A Scandal in Bohemia from The Adventures of Sherlock Holmes  (1892) Audiobook · 50:43",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 88
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "2 The Red-Headed League from The Adventures of Sherlock Holmes  (1892) Audiobook · 52:20",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 89
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "View full playlist",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 18
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "All the Sherlock Holmes recordings presented by Magpie Audio.  All read by Greg Wagland.  Including all 56 of the short stories from The Adventures of Sherlock Holmes, The Return of Sherlock Holmes and The Memoirs of Sherlock Holmes, His Last Bow and The Case-Book of Sherlock Holmes. Also, all four of the Sherlock Holmes novels: The Hound of the Baskervilles (either one complete recording or individual chapters), The Sign of (the) Four, A Study in Scarlet and The Valley of Fear (divided into two parts). \n\nOther playlists are available for the individual short story volumes, Conan Doyle's favourite dozen tales, many of his spooky supernatural stories, E. F. Benson, M. R. James, Pride & Prejudice (brilliantly read by Sally Ann Burnett), and G. K. Chesterton's Father Brown tales.\n\n©Magpie Audio 2012-2023"
+            },
+            "maxLines": 2
+           }
+          ],
+          "lockupContentMetadataRowExtension": {
+           "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+          }
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "PLZrCyG_xOH1jC5siVt75wbGGvPRJleTRy",
+    "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST"
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "collectionThumbnailViewModel": {
+      "primaryThumbnail": {
+       "thumbnailViewModel": {
+        "image": {
+         "sources": [
+          {
+           "url": "https://i.ytimg.com/vi/3xxx5cZ4Hbw/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLByOLKnvrOg8qKL-_zN8SgNN1-JjQ",
+           "width": 480,
+           "height": 270
+          }
+         ]
+        },
+        "overlays": [
+         {
+          "thumbnailOverlayBadgeViewModel": {
+           "thumbnailBadges": [
+            {
+             "thumbnailBadgeViewModel": {
+              "icon": {
+               "sources": [
+                {
+                 "clientResource": {
+                  "imageName": "PLAYLISTS"
+                 }
+                }
+               ]
+              },
+              "text": "72 videos",
+              "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+             }
+            }
+           ],
+           "position": "THUMBNAIL_OVERLAY_BADGE_POSITION_BOTTOM_END"
+          }
+         },
+         {
+          "thumbnailHoverOverlayViewModel": {
+           "icon": {
+            "sources": [
+             {
+              "clientResource": {
+               "imageName": "PLAY_ALL"
+              }
+             }
+            ]
+           },
+           "text": {
+            "content": "Play all"
+           },
+           "style": "THUMBNAIL_HOVER_OVERLAY_STYLE_COVER"
+          }
+         }
+        ]
+       }
+      },
+      "stackColor": {
+       "lightTheme": 7180697,
+       "darkTheme": 7374732
+      }
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "The complete works of sherlock holmes | sherlock holmes all stories"
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "audio book hindi by neelima",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 27
+              }
+             ]
+            }
+           },
+           {
+            "text": {
+             "content": "Playlist",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 8
+              }
+             ]
+            }
+           }
+          ],
+          "lockupContentMetadataRowExtension": {
+           "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+          }
+         },
+         {
+          "isSpacerRow": true
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes' final mystery revealed उसने कैसे किया ये सब · 49:51",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 101
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "रात होते ही रेंगने क्यों लगा था वो प्रोफेसर sherlock holmes in hindi · 54:14",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 147
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "View full playlist",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 18
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock holmes full story collection | sherlock holmes all storiesSherlock holmes complete story collectionthe complete novels of sherlock holmesthe complete stories of sherlock holmesSherlock holmes complete novels collectionSherlock holmes complete stories collectionSherlock holmes complete collectionSherlock holmes complete stories and novels collection in hindiSherlock holmes in hindiSherlock holmes hindi complete collectionSherlock holmes by sir arthur conan doyleSherlock holmes all stories and all novelssherlockholmeswatsondr watsonmoriartymysterybooksaudiobooksaudio book hindi by neelima"
+            },
+            "maxLines": 2
+           }
+          ],
+          "lockupContentMetadataRowExtension": {
+           "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+          }
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "PLUOvGqT_Ndr_gtN75AKRGGB3pzXNd2JI7",
+    "contentType": "LOCKUP_CONTENT_TYPE_PLAYLIST"
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "collectionThumbnailViewModel": {
+      "primaryThumbnail": {
+       "thumbnailViewModel": {
+        "image": {
+         "sources": [
+          {
+           "url": "https://i.ytimg.com/vi/gz7pYz3pm74/hqdefault.jpg?sqp=-oaymwEXCOADEI4CSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCxQTyLqBfuolecxiWblpjVY4WszA",
+           "width": 480,
+           "height": 270
+          }
+         ]
+        },
+        "overlays": [
+         {
+          "thumbnailOverlayBadgeViewModel": {
+           "thumbnailBadges": [
+            {
+             "thumbnailBadgeViewModel": {
+              "icon": {
+               "sources": [
+                {
+                 "clientResource": {
+                  "imageName": "BROADCAST"
+                 }
+                }
+               ]
+              },
+              "text": "56 episodes",
+              "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT"
+             }
+            }
+           ],
+           "position": "THUMBNAIL_OVERLAY_BADGE_POSITION_BOTTOM_END"
+          }
+         },
+         {
+          "thumbnailHoverOverlayViewModel": {
+           "icon": {
+            "sources": [
+             {
+              "clientResource": {
+               "imageName": "PLAY_ALL"
+              }
+             }
+            ]
+           },
+           "text": {
+            "content": "Play all"
+           },
+           "style": "THUMBNAIL_HOVER_OVERLAY_STYLE_COVER"
+          }
+         }
+        ]
+       }
+      },
+      "stackColor": {
+       "lightTheme": 10054516,
+       "darkTheme": 9664124
+      }
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "Sherlock Holmes: The Original (Full Length Audiobooks)"
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Bookstream Audiobooks",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 21
+              }
+             ]
+            },
+            "icon": {
+             "name": "CHECK_CIRCLE_FILLED",
+             "height": 14,
+             "width": 14,
+             "accessibilityLabel": "Verified"
+            }
+           }
+          ],
+          "lockupContentMetadataRowExtension": {
+           "contentType": "METADATA_ROW_CONTENT_TYPE_BYLINE"
+          }
+         },
+         {
+          "isSpacerRow": true
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes: The Original | The Reigate Squires (Full Thriller Audiobook) · 42:15",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 86
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes: The Original | The Adventure of Shoscombe Old Place (Full Thriller Audiobook) · 37:24",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 103
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "View full podcast",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 17
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes is a fictional detective created by British author Arthur Conan Doyle. Referring to himself as a \"consulting detective\" in his stories, Holmes is known for his proficiency with observation, deduction, forensic science and logical reasoning that borders on the fantastic, which he employs when investigating cases for a wide variety of clients, including Scotland Yard."
+            },
+            "maxLines": 2
+           }
+          ],
+          "lockupContentMetadataRowExtension": {
+           "contentType": "METADATA_ROW_CONTENT_TYPE_DESCRIPTION"
+          }
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "PLrSxF-he9kCto5Ne7TeQ9EHBXZgXhUSeK",
+    "contentType": "LOCKUP_CONTENT_TYPE_PODCAST"
+   }
+  }
+ ]
+}

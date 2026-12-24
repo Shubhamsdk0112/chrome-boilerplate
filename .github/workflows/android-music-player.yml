@@ -6,7 +6,7 @@ name: Android music player
 # In the message of the last pushed commit:
 #   [release]        also build and try the release version
 #   [test only]      build nothing, try the newest build again
-#   [steps a b]      only these steps of test/drive.py
+#   [steps a b]      only these steps of test/drive.py, at the same time
 on:
   push:
     branches: ['claude/android-music-player-**']
@@ -83,10 +83,29 @@ jobs:
           path: android-music-player/build/Gramophone/app/build/outputs/apk/**/*.apk
           retention-days: 7
 
+  parts:
+    name: What to try
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.divide.outputs.parts }}
+    steps:
+      - id: divide
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          chosen=$(sed -n 's/.*\[steps \([a-z ]*\)\].*/\1/p' <<< "$MESSAGE" | head -1)
+          if [ -n "$chosen" ]; then
+            parts=$(jq -cn --arg steps "$chosen" '$steps | split(" ") | map(select(. != ""))')
+          else
+            parts='["home heart stats wrapped", "plays measured levels", "headphones swap", "podcasts player", "books", "upgrade streams similar downloader"]'
+          fi
+          echo "parts=$parts" | tee -a "$GITHUB_OUTPUT"
+
   emulator:
     name: Try ${{ matrix.variant }} (${{ matrix.steps }})
-    needs: build
-    if: ${{ !cancelled() && needs.build.result != 'failure' }}
+    needs: [build, parts]
+    if: ${{ !cancelled() && needs.build.result != 'failure' && needs.parts.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions: { contents: read, actions: read }
@@ -95,12 +114,8 @@ jobs:
       matrix:
         variant: ${{ fromJSON(contains(github.event.head_commit.message, '[release]') && '["Debug", "Release"]' || '["Debug"]') }}
         # Side by side, each on its own emulator.
-        steps: ${{ fromJSON(contains(github.event.head_commit.message, '[steps ') && '["chosen"]' || '["home heart stats wrapped", "plays measured levels", "headphones podcasts", "swap", "upgrade streams similar downloader"]') }}
-        # Needs the test hooks, which only the debug version has.
-        exclude: [{ variant: Release, steps: swap }]
+        steps: ${{ fromJSON(needs.parts.outputs.parts) }}
     env:
-      MESSAGE: ${{ github.event.head_commit.message }}
-      STEPS: ${{ matrix.steps }}
       PACKAGE: org.akanework.gramophone${{ matrix.variant == 'Debug' && '.debug' || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -119,10 +134,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
           python3 android-music-player/test/songs.py work
-      - name: Pick the steps, let the emulator use the processor directly
+      - name: Let the emulator use the processor directly
         run: |
-          [ "$STEPS" != chosen ] || STEPS=$(sed -n 's/.*\[steps \([a-z ]*\)\].*/\1/p' <<< "$MESSAGE" | head -1)
-          echo "CHOSEN=$STEPS" >> "$GITHUB_ENV"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -133,7 +146,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: python3 -u android-music-player/test/drive.py app.apk "$PACKAGE" work $CHOSEN
+          script: python3 -u android-music-player/test/drive.py app.apk "$PACKAGE" work ${{ matrix.steps }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:

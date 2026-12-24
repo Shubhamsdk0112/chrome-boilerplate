@@ -29,6 +29,7 @@ SHOTS = WORK / "shots"
 SHOTS.mkdir(parents=True, exist_ok=True)
 X = "org.akanework.gramophone.extras"
 DATA = f"/data/data/{PK}"
+WEB = "http://10.0.2.2:8000/"  # this machine, seen from the emulator
 failed, notes, count = [], [], 0
 
 
@@ -128,6 +129,11 @@ def down(times=1):
         swipe(0.5, 0.72, 0.5, 0.34)
 
 
+def top():
+    for _ in range(4):
+        swipe(0.5, 0.35, 0.5, 0.8, 150)
+
+
 def reach(text, tries=14):
     """Scrolls down until it is on screen and clear of the player bar, or cannot be scrolled any further."""
     last = None
@@ -138,6 +144,14 @@ def reach(text, tries=14):
         last = box(node) if node is not None else None
         down()
     raise AssertionError(f'could not scroll to "{text}"')
+
+
+def in_strip(title):
+    """That title in Gramophone's strip at the bottom. Home may show it as well, further up."""
+    here = [n for n in tree() if n.get("text") == title and box(n)[1] > H * 0.75]
+    if not here:
+        raise AssertionError(f"{title} is not in the strip")
+    return here[-1]
 
 
 def back(times=1):
@@ -227,11 +241,15 @@ def songs():
         swipe(0.5, 0.4, 0.5, 0.75, 150)
 
 
+def session():
+    """What the phone's list of players says about ours. Others are in it too, Bluetooth for one."""
+    found = re.search(rf"package={re.escape(PK)}\s(.*?)(?=\n\s+package=|\Z)", sh("dumpsys media_session"), re.S)
+    return found[1] if found else ""
+
+
 def playback():
-    """("PLAYING", 12345) and the like, from the phone's own list of players."""
-    text = sh("dumpsys media_session")
-    ours = text[max(text.find(PK), 0):]
-    found = re.search(r"state=PlaybackState \{state=(?:([A-Z_]+)\(\d+\)|(\d+)), position=(\d+)", ours)
+    """("PLAYING", 12345) and the like."""
+    found = re.search(r"state=PlaybackState \{state=(?:([A-Z_]+)\(\d+\)|(\d+)), position=(\d+)", session())
     return (found[1] or found[2], int(found[3])) if found else ("none", 0)
 
 
@@ -256,6 +274,8 @@ def prepare():
     if sh("id -u").strip() != "0":
         sys.exit("this emulator does not allow root")
     W, H = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
+    sh(f"wm density {W * 160 // 360}")  # as narrow as many phones are, so that whatever does not fit shows
+    time.sleep(3)
     sh("svc power stayon true; input keyevent 82; mkdir -p /sdcard/Music/Test")
     # No "Pixel Launcher isn't responding" on top of the app. What goes wrong in the app itself is read from the log.
     # The phone looks at this again when its appearance changes.
@@ -398,7 +418,7 @@ def streams():
     if not DEBUG:
         return
     launch()
-    ask("stream", url=",".join(f"http://10.0.2.2:8000/{f}" for f in ("stream-1.m4a", "stream-2.webm")))
+    ask("stream", url=",".join(f"{WEB}{f}" for f in ("stream-1.m4a", "stream-2.webm")))
     sounding("a stream, AAC")
     shot("stream")
     sh("input keyevent 90")  # 15 seconds ahead: now the player asks for the middle of the file
@@ -499,13 +519,355 @@ def podcasts():
     if wait("^HealthyGamerGG$", 30) is None:
         note("podcasts: Apple's directory did not find HealthyGamerGG: " + " | ".join(words()[:12]))
         return
+    time.sleep(3)
     shot("podcast-search")
-    seen = len([n for n in tree() if n.get("text") == "HealthyGamerGG"])
-    if seen != 1:
-        raise AssertionError(f"HealthyGamerGG is listed {seen} times")
-    back()  # the keyboard
-    down(4)
-    shot("podcast-search-end")
+    nodes = tree()
+    videos = find("^On YouTube$", nodes)  # its channel is called the same
+    seen = [n for n in nodes if n.get("text") == "HealthyGamerGG" and (videos is None or box(n)[1] < box(videos)[1])]
+    if len(seen) != 1:
+        raise AssertionError(f"HealthyGamerGG is listed {len(seen)} times")
+    # Looking at a show and listening to it, without following it first.
+    hit(seen[0])
+    if wait("^Oldest first$", 40) is None:
+        note("podcasts: could not open HealthyGamerGG: " + " | ".join(words()[:12]))
+    else:
+        shot("podcast-show")
+        reach("^Play$")
+        tap("^Play$")
+        started = time.time()
+        while (state := playback())[0] not in ("PLAYING", "3", "ERROR", "7") and time.time() - started < 40:
+            time.sleep(2)
+        note(f"an episode from a real host: {state} after {time.time() - started:.0f} s")
+        sh("input keyevent 127")
+        time.sleep(1)
+        shot("podcast-show-playing")
+        hit(strip(), pause=2)
+        see("^Close the player$")
+        shot("podcast-real-player")
+        back(2)
+    reach("^On YouTube$", 25)
+    down()
+    shot("podcast-search-youtube")
+
+
+def strip():
+    """The player strip under the podcast and audiobook screens: whatever stands beside its button to go back."""
+    nodes = tree()
+    button = find("^Back 10 seconds$", nodes)
+    if button is None:
+        return None
+    middle = (box(button)[1] + box(button)[3]) // 2
+    beside = [n for n in nodes if n.get("text") and box(n)[2] <= box(button)[0] and abs((box(n)[1] + box(n)[3]) // 2 - middle) < H * 0.03]
+    return beside[0] if beside else None
+
+
+def episode_player(title):
+    """From the strip to the whole screen. Paused, because a moving screen cannot be read."""
+    sounding(title)
+    sh("input keyevent 127")
+    time.sleep(1)
+    hit(strip(), pause=2)
+    see("^Close the player$")
+    see(f"^{re.escape(title)}$")
+
+
+def where():
+    """The second the player stands at. Only right while it is paused."""
+    time.sleep(0.8)
+    return playback()[1] / 1000
+
+
+def go_to(digits):
+    tap("^Go to time$")
+    typed(digits)
+    tap("^Go$")
+
+
+def player():
+    """The player for podcasts: every way to move around in something long, and finding the place again."""
+    sh("mkdir -p /sdcard/Podcasts")
+    adb("push", WORK / "long/A long recording.m4a", "/sdcard/Podcasts/")
+    scan()
+    time.sleep(2)
+    screen("podcast.ui.PodcastsActivity")
+    reach("^On this phone$")
+    shot("podcasts")
+    hit([n for n in tree() if n.get("text") == "On this phone"][-1])  # the first one is the heading
+    tap("^A long recording$")
+    episode_player("A long recording")
+    shot("player-no-chapters")
+    at = where()
+    tap(r"^\+5 min$")
+    close(where() - at, 300, 1, "5 minutes ahead")
+    tap("^.5 min$")
+    close(where() - at, 0, 1, "and 5 back")
+    # Headphones and the notification. An episode is alone in its queue: "next" must not start it over.
+    sh("input keyevent 87")
+    close(where() - at, 30, 1, '"next" on the headphones')
+    sh("input keyevent 88")
+    close(where() - at, 20, 1, '"previous" on the headphones')
+    sh("cmd statusbar expand-notifications")
+    time.sleep(2)
+    shot("player-notification")
+    tap("^Forward 30 seconds$")
+    close(where() - at, 50, 1, "30 ahead in the notification")
+    tap("^Back 10 seconds$")
+    close(where() - at, 40, 1, "10 back in the notification")
+    sh("cmd statusbar collapse")
+    time.sleep(1)
+    if not DEBUG:
+        return  # the test's web server has no certificate, which only the debug version puts up with
+
+    screen("podcast.ui.PodcastsActivity")
+    hit(field())
+    typed(WEB + "feed.xml")
+    sh("input keyevent 66")
+    see("^Two people who cannot stop talking", 30)
+    tap("^Follow$")
+    shot("show")
+    tap("^All about chapters$")
+    episode_player("All about chapters")
+    shot("player")
+    at = where()
+    tap("^Forward 30 seconds$")
+    close(where() - at, 30, 1, "30 seconds ahead")
+    tap("^Back 10 seconds$")
+    close(where() - at, 20, 1, "and 10 back")
+    tap("^Position$")
+    close(where(), 750, 15, "a tap in the middle of the line")
+    see(r"^Back to 0:\d\d$")
+    shot("player-jumped")
+    tap(r"^Back to 0:\d\d$")
+    close(where() - at, 20, 1, "taken back")
+    for button, second in (("Next", 300), ("Next", 720), ("Previous", 300)):
+        tap(f"^{button}$")
+        close(where(), second, 1, f"chapter with {button}")
+    tap("^Chapters$", pause=1.5)
+    shot("player-chapters")
+    tap("^Letters$", pause=1.5)
+    close(where(), 720, 1, "a chapter from the list")
+    tap("^1×$")
+    tap(r"^1\.5×$")
+    shot("player-speed")
+    back()
+    at = where()
+    sh("input keyevent 126")
+    time.sleep(10)
+    sh("input keyevent 127")
+    if not 12.5 < where() - at < 20:
+        raise AssertionError(f"10 seconds at 1.5× went {where() - at:.1f} s")
+    tap("^Go to time$")
+    typed("2000")
+    shot("player-go-to")
+    tap("^Go$")
+    close(where(), 1200, 1, "20:00 typed")
+    tap("^Download$")
+    see("^Downloaded$", 90)
+    shot("player-downloaded")
+    sh("settings put system accelerometer_rotation 0; settings put system user_rotation 1")
+    time.sleep(3)
+    shot("player-sideways")
+    sh("settings put system user_rotation 0; cmd uimode night yes")
+    time.sleep(3)
+    shot("player-dark")
+    sh("cmd uimode night no")
+
+    # It has been streaming so far. Without a connection it has to go on from the download.
+    asked = Web.asked.count("/talk-1.mp3")
+    sh("cmd connectivity airplane-mode enable")
+    try:
+        time.sleep(2)
+        go_to("500")
+        sh("input keyevent 126")
+        sounding("without a connection")
+        sh("input keyevent 127")
+        close(where(), 306, 9, "went on from the file")
+    finally:
+        sh("cmd connectivity airplane-mode disable")
+        shot("player-offline")
+    go_to("2000")
+
+    # It was paused at 20:00 when the app went away. That is where it has to go on, and from the file.
+    restart()
+    see("^Continue listening$", 40)
+    shot("home-continue")
+    close(where(), 1200, 1, "found again after a restart")
+    # Gramophone's own strip knows what it holds, and leads to the right player.
+    tap("^Forward 30 seconds$")
+    close(where(), 1230, 1, "30 ahead in Gramophone's strip")
+    hit(in_strip("All about chapters"), pause=2)
+    see("^Close the player$")
+    sh("input keyevent 126")
+    sounding("after a restart")
+    sh("input keyevent 127")
+    close(where(), 1240, 12, "went on where it was")
+
+    # Android throws the app out of memory. Later somebody presses "play" on the headphones.
+    at = where()
+    sh("input keyevent 3")
+    time.sleep(2)
+    sh(f"kill -9 $(pidof {PK})")
+    time.sleep(5)
+    sh("input keyevent 126")
+    sounding("play on the headphones while the app is gone")
+    sh("input keyevent 127")
+    close(where() - at, 10, 12, "went on where it was")
+
+    # The card on Home, which lies half behind the strip until the page is scrolled.
+    launch()
+    reach("^Continue listening$")
+    swipe(0.5, 0.7, 0.5, 0.4)
+    shot("home-continue-lower")
+    hit(min((n for n in tree() if n.get("text") == "All about chapters"), key=lambda n: box(n)[1]), pause=1)
+    sounding("the card on Home")
+    sh("input keyevent 127")
+    if Web.asked.count("/talk-1.mp3") > asked:
+        raise AssertionError("played from the net although it is on the phone")
+    # Swiped up instead of tapped, the strip has to lead there too, and be back afterwards.
+    launch()
+    y = box(in_strip("All about chapters"))[1] / H
+    swipe(0.4, y, 0.4, 0.25, 250)
+    time.sleep(2)
+    shot("strip-swiped-up")
+    tap("^Close the player$", pause=2)
+    in_strip("All about chapters")
+    if find("^Repeat mode$") is not None:
+        raise AssertionError("the song player is open behind the episode player")
+    screen("podcast.ui.EpisodePlayerActivity")
+    see("^Close the player$")
+    go_to("2455")
+    sh("input keyevent 126")
+    time.sleep(9)
+    shot("player-ended")
+    tap("^The Long Talk Show$", pause=2)
+    see("Finished")
+    shot("show-finished")
+    tap("^All about chapters$")
+    episode_player("All about chapters")
+    if (at := where()) > 40:
+        raise AssertionError(f"a finished episode starts at {at:.0f} s instead of its beginning")
+    play("Levitating")
+    sounding("a song afterwards")
+    speed = re.search(r"speed=([\d.]+)", session())
+    if float(speed[1]) != 1:
+        raise AssertionError(f"the song plays at {speed[1]}×")
+
+
+def books():
+    """Audiobooks: what a search and a page tell about one, and a book of three parts from beginning to end."""
+    screen("podcast.ui.AudiobooksActivity")
+    see("^Find something new$")
+    shot("books-empty")
+    tap("^Sherlock Holmes$")
+    if wait("views", 40) is None:
+        shot("books-search")
+        note("audiobook search: " + " | ".join(words()))
+    else:
+        shot("books-search")
+        down(3)
+        shot("books-search-lower")
+        top()
+        tap("^Playlists$", pause=8)
+        shot("books-playlists")
+        if (row := find("views|parts")) is not None:
+            hit(row)
+            see("^Listen$", 30)
+            time.sleep(8)
+            shot("book-page-playlist")
+            down(2)
+            shot("book-page-playlist-lower")
+            back()
+        tap("^Most watched$", pause=2)
+        hit(see("views", 40))
+        see("^Listen$", 30)
+        wait("What listeners say|Top comments", 15)
+        shot("book-page")
+        down()
+        shot("book-page-lower")
+        down(3)
+        shot("book-page-end")
+        top()
+        tap("^Audiobooks$")
+        see("^In Audiobooks$")
+        tap("^Listen$", pause=2)
+        started = time.time()
+        while (state := playback())[0] not in ("PLAYING", "3", "ERROR", "7") and time.time() - started < 60:
+            time.sleep(2)
+        shot("book-page-listening")
+        note(f"listening to an audiobook: {state} after {time.time() - started + 2:.0f} s")
+        sh("input keyevent 127")
+        tap("^In Audiobooks$", pause=2)
+        shot("book-added")
+        back()
+        shot("books-shelf")
+    if not DEBUG:
+        return
+
+    # Shuffle and "repeat one" are for music. A book would play its parts in any order, or one of them for ever.
+    play("Levitating")
+    full_player("Levitating")
+    tap("^Shuffle$")
+    tap("^Repeat mode$")
+    tap("^Repeat mode$")
+    shot("music-modes")
+    back()
+
+    ask("book", url=",".join(f"{WEB}part-{i}.mp3" for i in (1, 2, 3)), seconds=60, cover=WEB + "cover.jpg")
+    screen("podcast.ui.AudiobooksActivity", "--es book yt:book:TESTBOOK")
+    see("^The Lighthouse Keeper$")
+    shot("book")
+    tap("^Listen$")
+    episode_player("Chapter 1")
+    see("^Part 1 of 3")
+    shot("book-player")
+    tap("^Parts$", pause=1.5)
+    shot("book-parts")
+    back()
+    go_to("55")
+    sh("input keyevent 126")
+    time.sleep(8)
+    sounding("the next part, by itself")
+    sh("input keyevent 127")
+    see("^Chapter 2$")
+    shot("book-part-2")
+    at = where()
+    asked = sum("/part-" in p for p in Web.asked)
+    restart()
+    see("^Continue listening$", 40)
+    see("^The Lighthouse Keeper$")
+    shot("home-book")
+    if sum("/part-" in p for p in Web.asked) > asked:
+        raise AssertionError("fetched the audio before anybody pressed play")
+    sh("input keyevent 126")
+    sounding("play on the headphones after a restart")
+    sh("input keyevent 127")
+    close(where() - at, 8, 12, "went on where it was")
+    screen("podcast.ui.AudiobooksActivity")
+    see("^Part 2 of 3")
+    shot("books-shelf-begun")
+    tap("^The Lighthouse Keeper$")
+    see("heard, .* left$")
+    shot("book-begun")
+    tap("^Download all$")
+    see("^Downloaded$", 90)
+    shot("book-downloaded")
+    tap("^More$")
+    shot("book-menu")
+    tap("^Start over$")
+    episode_player("Chapter 1")
+    if (at := where()) > 40:
+        raise AssertionError(f"started over, but at {at:.0f} s")
+
+    play("Levitating")
+    full_player("Levitating")
+    shot("music-modes-again")
+    # Tapping "repeat one" turns it off; "repeat all" would become "repeat one".
+    for button in ("Shuffle", "Repeat mode"):
+        if see(f"^{button}$").get("checked") != "true":
+            raise AssertionError(f"{button} did not come back after the book")
+        tap(f"^{button}$")
+        if see(f"^{button}$").get("checked") == "true":
+            raise AssertionError(f"{button} is not what it was before the book")
 
 
 def levels():
@@ -593,7 +955,7 @@ def swap():
     """Upgrade and undo on a real file: the one thing here that changes somebody's music."""
     if not DEBUG:
         return
-    web = "http://10.0.2.2:8000/"
+    web = WEB
     ask("import", url=web + "mine.mp3")
     print("   import:", job(web + "mine.mp3"))
     mine = rows("_data LIKE '%Gramophone/%'", ["_id", "_data", "title"])[-1]
@@ -756,7 +1118,9 @@ def downloader():
     back()
 
 
-STEPS = [home, plays, heart, stats, wrapped, measured, levels, headphones, podcasts, swap, upgrade, streams, similar, downloader]
+STEPS = [
+    home, plays, heart, stats, wrapped, measured, levels, headphones, podcasts, player, books, swap, upgrade, streams, similar, downloader,
+]
 
 
 def troubles():
@@ -783,10 +1147,13 @@ def troubles():
 class Web(SimpleHTTPRequestHandler):
     """Python's own web server, plus sending only a part of a file, which the player asks for."""
 
+    asked = []
+
     def log_message(self, *_):
         pass
 
     def send_head(self):
+        self.asked.append(self.path)
         part = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         path = Path(self.translate_path(self.path))
         if not part or not path.is_file():

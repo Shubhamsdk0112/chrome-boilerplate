@@ -30,6 +30,23 @@ SONGS = [
 ]
 
 
+WEB = "http://10.0.2.2:8000/"  # this machine, seen from the emulator
+FEED = f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+<title>The Long Talk Show</title><itunes:author>The Test Band</itunes:author>
+<itunes:image href="{WEB}cover.jpg"/>
+<description>Two people who cannot stop talking.</description>
+<item><title>All about chapters</title><guid>talk-1</guid><pubDate>Mon, 21 Dec 2026 08:00:00 +0000</pubDate>
+<itunes:duration>25:00</itunes:duration>
+<description><![CDATA[<p>What we talk about:</p><p>(00:00) Hello<br>(05:00) Sleep<br>(12:00) Letters</p>]]></description>
+<enclosure url="{WEB}talk-1.mp3" type="audio/mpeg" length="6000000"/></item>
+<item><title>One long story</title><guid>talk-2</guid><pubDate>Mon, 14 Dec 2026 08:00:00 +0000</pubDate>
+<itunes:duration>25:00</itunes:duration><description>No chapters in this one.</description>
+<enclosure url="{WEB}talk-2.mp3" type="audio/mpeg" length="6000000"/></item>
+</channel></rss>
+"""
+
+
 def ffmpeg(*args):
     done = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-y", *map(str, args)], capture_output=True, text=True, errors="replace")
     if done.returncode:
@@ -94,6 +111,21 @@ if __name__ == "__main__":
     pieces = ["-movflags", "empty_moov+default_base_moof+global_sidx", "-frag_duration", "5000000"]
     make(out / "web", 6, "stream-1.m4a", "x", "x", "x", 60, -10, AAC + ["-b:a", "128k", *pieces], None, None, None)
     make(out / "web", 7, "stream-2.webm", "x", "x", "x", 60, -10, OPUS + ["-b:a", "128k"], None, None, None)
+    # For the player of podcasts and audiobooks: a show, the three parts of a book, and a long file on the phone.
+    # One tone with few bits, so that 25 minutes are made in a second or two.
+    (out / "long").mkdir(exist_ok=True)
+    talk = lambda path, seconds, tone, *encoder: ffmpeg(
+        "-f", "lavfi", "-i", f"sine=frequency={tone}:sample_rate=22050:duration={seconds}", "-ac", "1", *encoder,
+        "-metadata", f"title={path.stem}", "-metadata", "artist=The Test Band", path)
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(lambda job: talk(*job), [
+            (out / "web/talk-1.mp3", 1500, 300, *MP3, "-b:a", "32k"), (out / "web/talk-2.mp3", 1500, 400, *MP3, "-b:a", "32k"),
+            (out / "long/A long recording.m4a", 1500, 500, *AAC, "-b:a", "32k"),
+            *((out / f"web/part-{i}.mp3", 60, 300 + 50 * i, *MP3, "-b:a", "32k") for i in (1, 2, 3)),
+        ]))
+    shutil.copy(picture(out / "web", 21), out / "web/cover.jpg")
+    (out / "web/feed.xml").write_text(FEED, encoding="utf-8")
+
     (out / "songs/lossless.lrc").write_text("".join(f"[00:{s:02d}.00]Line {s // 3 + 1} of the test lyrics\n" for s in range(0, 60, 3)))
     (out / "songs.json").write_text(json.dumps(made, indent=1))
     for m in made:

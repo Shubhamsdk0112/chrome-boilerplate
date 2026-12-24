@@ -26,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.akanework.gramophone.extras.importer.AudioFormat
 import org.akanework.gramophone.extras.importer.CatalogLink
@@ -39,6 +40,10 @@ import org.akanework.gramophone.extras.library.LibraryUpgrade
 import org.akanework.gramophone.extras.library.UpgradePlan
 import org.akanework.gramophone.extras.player.YouTubeStream
 import org.akanework.gramophone.extras.player.eq.HeadphoneSound
+import org.akanework.gramophone.extras.podcast.Audiobooks
+import org.akanework.gramophone.extras.podcast.Episode
+import org.akanework.gramophone.extras.podcast.Podcast
+import org.akanework.gramophone.extras.podcast.PodcastStore
 import org.akanework.gramophone.extras.suggest.Suggestions
 import org.json.JSONObject
 import java.io.File
@@ -84,6 +89,23 @@ class TestReceiver : BroadcastReceiver() {
                         }
                         Suggestions.play(app, tracks, 0, library = null)
                         JSONObject().put("streams", tracks.size)
+                    }
+                    // An audiobook as it would be after "Add to Audiobooks", with its parts on the test's web server.
+                    "book" -> {
+                        val feed = Audiobooks.FEED_PREFIX + "TESTBOOK"
+                        val seconds = intent.getIntExtra("seconds", 0)
+                        val parts = intent.getStringExtra("url")!!.split(",").mapIndexed { i, url ->
+                            Episode("test:part-${i + 1}", feed, "Chapter ${i + 1}", url, 0, seconds, null, null)
+                        }
+                        val store = PodcastStore.get(app)
+                        store.loaded.first { it }
+                        store.subscribe(
+                            Podcast(
+                                feed, "The Lighthouse Keeper", "The Test Band", intent.getStringExtra("cover"),
+                                "A book in three parts, for the test.", parts, System.currentTimeMillis(),
+                            ),
+                        )
+                        JSONObject().put("book", feed)
                     }
                     "undo" -> JSONObject().put("undone", LibraryUpgrade.undo(app, LibraryUpgrade.past(app).first { it.songId == song }))
                     "jobs" -> JSONObject().put(

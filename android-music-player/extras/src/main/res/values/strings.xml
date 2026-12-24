@@ -260,7 +260,7 @@
     <string name="youtube_link_video">Only this video</string>
     <string name="youtube_fact_views">views</string>
     <string name="youtube_fact_playlist_views">list views</string>
-    <string name="youtube_fact_first_part">views, part 1</string>
+    <string name="youtube_fact_first_part">on part 1</string>
     <string name="youtube_fact_likes">likes</string>
     <string name="youtube_fact_comments">comments</string>
     <string name="youtube_fact_length">long</string>

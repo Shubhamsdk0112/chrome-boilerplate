@@ -37,6 +37,16 @@ internal fun lengthText(ms: Long): String {
     }
 }
 
+/** The same for a narrow field: "88 h", "9 h 59 m", "45 min". From ten hours on nobody counts minutes. */
+internal fun shortLengthText(ms: Long): String {
+    val minutes = (ms / 60_000).coerceAtLeast(0)
+    return when {
+        minutes >= 600 -> "${(minutes + 30) / 60} h"
+        minutes > 60 && minutes % 60 > 0 -> "${minutes / 60} h ${minutes % 60} m"
+        else -> lengthText(ms)
+    }
+}
+
 /** 1.25 → "1.25×", 2.0 → "2×". */
 internal fun speedText(speed: Float): String =
     String.format(Locale.US, "%.2f", speed).trimEnd('0').trimEnd('.') + "×"

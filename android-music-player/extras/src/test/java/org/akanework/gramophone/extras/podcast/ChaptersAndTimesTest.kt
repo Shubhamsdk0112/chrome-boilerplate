@@ -83,6 +83,11 @@ class ChaptersAndTimesTest {
         assertEquals("45 min", lengthText(45 * 60_000L))
         assertEquals("2 h", lengthText(120 * 60_000L))
         assertEquals("14 h 3 min", lengthText((14 * 60 + 3) * 60_000L))
+        assertEquals("88 h", shortLengthText((88 * 60 + 13) * 60_000L))
+        assertEquals("10 h", shortLengthText(600 * 60_000L))
+        assertEquals("9 h 59 m", shortLengthText(599 * 60_000L))
+        assertEquals("1 h", shortLengthText(60 * 60_000L))
+        assertEquals("45 min", shortLengthText(45 * 60_000L))
         assertEquals(listOf("1×", "1.25×", "0.8×", "2×"), listOf(1f, 1.25f, 0.8f, 2f).map(::speedText))
     }
 

@@ -116,7 +116,7 @@ import org.akanework.gramophone.extras.podcast.PodcastPlayer
 import org.akanework.gramophone.extras.podcast.PodcastStore
 import org.akanework.gramophone.extras.podcast.YouTubeChannels
 import org.akanework.gramophone.extras.podcast.clock
-import org.akanework.gramophone.extras.podcast.lengthText
+import org.akanework.gramophone.extras.podcast.shortLengthText
 import org.akanework.gramophone.extras.ui.ExtrasTheme
 import org.akanework.gramophone.extras.ui.whyNot
 import org.akanework.gramophone.extras.youtube.PlaylistPage
@@ -551,7 +551,7 @@ private fun Facts(state: YouTubePageModel.State) {
         if (item.isPlaylist) {
             state.playlist?.views?.let { add(YouTubeSearch.shortCount(it) to R.string.youtube_fact_playlist_views) }
             state.parts.firstOrNull()?.views?.let { add(YouTubeSearch.shortCount(it) to R.string.youtube_fact_first_part) }
-            if (state.complete) add(lengthText(state.parts.sumOf { it.durationSec * 1000L }) to R.string.youtube_fact_length)
+            if (state.complete) add(shortLengthText(state.parts.sumOf { it.durationSec * 1000L }) to R.string.youtube_fact_length)
         } else {
             item.views?.let { add(YouTubeSearch.shortCount(it) to R.string.youtube_fact_views) }
             state.video?.likes?.let { add(YouTubeSearch.shortCount(it) to R.string.youtube_fact_likes) }

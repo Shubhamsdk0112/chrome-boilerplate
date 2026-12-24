@@ -7,7 +7,8 @@ module, `:extras`, that adds what a phone music library is missing in 2026:
 | | |
 |---|---|
 | **Add from YouTube** | Share a link from the YouTube app (or paste one). yt-dlp downloads the audio, real album art is found, the file is tagged and lands in your library. Batches are paced so YouTube does not rate-limit you; a stale yt-dlp updates itself; the queue survives the app being killed. |
-| **Podcasts** | Paste a YouTube link to a long video and it becomes an episode with **chapters**, in its own section, never mixed with songs. Or search shows by name / paste an RSS feed. Stream or download, pick up where you left off, skip chapter by chapter. Long audio already on the phone shows up here too. |
+| **Podcasts** | Search shows by name, or paste an RSS feed or a YouTube link. Listen right away or download, in a full-screen player made for long recordings: **chapters**, 10 seconds back and 30 ahead, any speed, go to a time, take a jump back. Every episode goes on where you left it, and none of them is ever mixed with songs. |
+| **Audiobooks** | Free audiobooks and storybooks from YouTube. Before you add one you see how often it was watched, how many liked it, how many listeners are still there at the last part and what they say about the voice, and you can listen to a bit of it. The parts play one after the other. |
 | **Filter library** | Hides WhatsApp voice notes, call recordings, ringtones, videos and other non-music from the library — with the reason and a Keep button per file. Optional AI pass (your OpenRouter key) for anything the rules cannot place. |
 | **Similar songs** | From any song: the rest of its album, the artist's most played songs and a mix that goes well with it. Listen without downloading, or keep the ones you like. |
 | **Best source** | Search shows the official songs first, and a music video is swapped for the album version, without the intro talk and sound effects. |
@@ -48,7 +49,7 @@ the screenshots are kept with the run.
 ## Layout
 
 ```
-extras/                       the module: importer/, podcast/, filter/, history/, library/, player/, suggest/, ui/
+extras/                       the module: importer/, youtube/, podcast/, filter/, history/, library/, player/, suggest/, home/, ui/
 integrate/integrate.py        wires :extras into an upstream checkout (anchored patches)
 integrate/palette.py          the colour palette, applied to upstream and Compose alike
 setup.sh · verify.sh          bootstrap and SDK-free tests

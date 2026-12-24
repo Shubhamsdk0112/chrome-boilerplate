@@ -98,6 +98,7 @@ internal object JobStore {
                 put("podcast", s.podcast)
                 put("chapters", s.chapters)
                 put("doneEpisodeGuid", s.episodeGuid)
+                put("book", s.book)
             }
             is JobStage.Failed -> {
                 put("stage", "failed")
@@ -122,6 +123,7 @@ internal object JobStore {
                 podcast = o.optBoolean("podcast", false),
                 chapters = o.optInt("chapters", 0),
                 episodeGuid = o.optString("doneEpisodeGuid").takeIf { it.isNotBlank() },
+                book = o.optBoolean("book", false),
             )
             "failed" -> JobStage.Failed(
                 o.optString("message").ifBlank { "The download failed." },

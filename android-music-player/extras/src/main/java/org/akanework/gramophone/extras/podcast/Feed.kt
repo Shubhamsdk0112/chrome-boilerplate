@@ -32,7 +32,9 @@ data class Podcast(
     val description: String?,
     val episodes: List<Episode>,
     val refreshedAt: Long,
-)
+) {
+    val isBook: Boolean get() = feedUrl.startsWith(Audiobooks.FEED_PREFIX)
+}
 
 /** A named section of an episode, as YouTube or a feed describes it. */
 data class Chapter(val title: String, val startMs: Long, val endMs: Long)
@@ -40,7 +42,7 @@ data class Chapter(val title: String, val startMs: Long, val endMs: Long)
 /** Where an episode came from; decides what Play and Download mean for it. */
 object EpisodeSource {
     const val RSS = "rss"
-    /** Downloaded from YouTube by yt-dlp; cannot be streamed, only re-downloaded. */
+    /** A YouTube video, played or downloaded through yt-dlp. */
     const val YOUTUBE = "youtube"
     /** A long file already on the phone, read straight from MediaStore. */
     const val LOCAL = "local"
@@ -58,9 +60,15 @@ data class Episode(
     val description: String?,
     val chapters: List<Chapter> = emptyList(),
     val source: String = EpisodeSource.RSS,
+    /** How often watched on YouTube, when it is from there. */
+    val views: Long? = null,
 ) {
-    /** Whether Play can start without a downloaded file. */
-    val streamable: Boolean get() = source != EpisodeSource.YOUTUBE
+    /** The video, when it is one. */
+    val videoId: String? get() = guid.takeIf { source == EpisodeSource.YOUTUBE && it.startsWith("yt:") }?.removePrefix("yt:")
+
+    /** Listened to the end, or so close to it that nobody comes back for the rest. */
+    fun isFinishedAt(positionMs: Long): Boolean =
+        durationSeconds > 0 && positionMs >= durationSeconds * 1000L - minOf(30_000L, durationSeconds * 100L)
 
     /** The chapter that contains [positionMs], if the episode has chapters. */
     fun chapterAt(positionMs: Long): Chapter? =

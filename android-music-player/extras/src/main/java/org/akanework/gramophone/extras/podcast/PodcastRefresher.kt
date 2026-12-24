@@ -58,19 +58,11 @@ object PodcastRefresher {
         val now = System.currentTimeMillis()
         var failed = 0
         for (show in store.podcasts.value) {
+            if (show.isBook) continue // complete as it is
             val channel = YouTubeChannels.channelId(show.feedUrl)
             val wantsAvatar = channel != null && YouTubeChannels.needsAvatar(show.imageUrl)
             if (onlyStale && now - show.refreshedAt < STALE_MS && !wantsAvatar) continue
-            val ok = when {
-                show.feedUrl.startsWith(PodcastStore.YOUTUBE_FEED_PREFIX) ->
-                    // Shows filed under a channel name (no id from yt-dlp) have no feed to ask.
-                    channel == null || YouTubeChannels.refresh(app, show) != null
-                show.feedUrl.startsWith("http") ->
-                    runCatching { PodcastSearch.fetchFeed(show.feedUrl) }
-                        .onSuccess { store.subscribe(it) }
-                        .isSuccess
-                else -> true
-            }
+            val ok = refresh(app, show)
             if (!ok) {
                 failed++
                 Log.d(TAG, "could not refresh ${show.title}")
@@ -78,4 +70,19 @@ object PodcastRefresher {
         }
         failed
     }
+
+    /** Asks for the episodes of one show. False when it could not be reached. */
+    suspend fun refresh(context: Context, show: Podcast): Boolean = when {
+        show.feedUrl.startsWith(PodcastStore.YOUTUBE_FEED_PREFIX) ->
+            // Shows filed under a channel name (no id from yt-dlp) have no feed to ask.
+            YouTubeChannels.channelId(show.feedUrl) == null || YouTubeChannels.refresh(context, show) != null
+        show.feedUrl.startsWith("http") ->
+            runCatching { PodcastSearch.fetchFeed(show.feedUrl) }
+                .onSuccess { PodcastStore.get(context).refreshed(it) }
+                .isSuccess
+        else -> true
+    }
+
+    /** Whether [show] is one that can be asked for new episodes. */
+    fun canRefresh(show: Podcast): Boolean = show.feedUrl.startsWith("http") || YouTubeChannels.channelId(show.feedUrl) != null
 }

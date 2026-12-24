@@ -38,12 +38,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.akanework.gramophone.extras.library.LibraryUpgrade
 import org.akanework.gramophone.extras.library.UpgradePlan
+import org.akanework.gramophone.extras.podcast.Audiobooks
 import org.akanework.gramophone.extras.podcast.Episode
 import org.akanework.gramophone.extras.podcast.EpisodeDownloader
 import org.akanework.gramophone.extras.podcast.EpisodeSource
 import org.akanework.gramophone.extras.podcast.Podcast
 import org.akanework.gramophone.extras.podcast.PodcastSearch
 import org.akanework.gramophone.extras.podcast.PodcastStore
+import org.akanework.gramophone.extras.youtube.YouTubeItem
 import java.io.File
 import java.util.UUID
 
@@ -120,6 +122,8 @@ sealed interface JobStage {
         val chapters: Int = 0,
         /** Podcast jobs: the episode's guid, for tap-to-play. */
         val episodeGuid: String? = null,
+        /** Filed under Audiobooks, not Podcasts. */
+        val book: Boolean = false,
     ) : JobStage
     data class Failed(val message: String, val botCheck: Boolean = false) : JobStage
     data object Cancelled : JobStage
@@ -577,7 +581,7 @@ class DownloadRepository(private val context: Context) {
             // resumable playback. Also whenever the user asked for that.
             val longVideo = meta.durationSeconds >= PodcastStore.LONG_AUDIO_MINUTES * 60
             // ...unless it is long *music*: a soundtrack, a mix, a full album.
-            val longTalk = longVideo && !MetadataProbe.looksLikeMusic(meta)
+            val longTalk = longVideo && (Audiobooks.looksLikeOne(meta.rawTitle) || !MetadataProbe.looksLikeMusic(meta))
             if (job.asPodcast || (longTalk && Pacing.longVideosToPodcasts(context))) {
                 importAsEpisode(job, meta, audio, workDir)
                 return
@@ -616,50 +620,62 @@ class DownloadRepository(private val context: Context) {
 
     /**
      * A YouTube download that is a podcast episode rather than a song: the
-     * channel becomes the show, the video its episode, chapters and all. The
-     * file lives under the app's Podcasts directory and the song library never
-     * sees it.
+     * channel becomes the show, the video its episode, chapters and all. A
+     * part of a saved audiobook goes to its place in the book, and an upload
+     * that calls itself an audiobook becomes one. The file lives under the
+     * app's Podcasts directory and the song library never sees it.
      */
     private suspend fun importAsEpisode(job: DownloadJob, meta: TrackMetadata, audio: File, workDir: File) {
         val jobId = job.id
-        update(jobId) { it.copy(stage = JobStage.FindingArtwork) }
-        val artwork = ArtworkFinder.thumbnailOnly(meta)
-        val coverFile = artwork?.let { File(workDir, "cover.jpg").apply { writeBytes(it.jpeg) } }
-
-        update(jobId) { it.copy(stage = JobStage.Tagging) }
-        val showTitle = meta.channel ?: meta.artist ?: "YouTube"
-        val tagged = Ffmpeg.applyCoverAndTags(
-            context = context,
-            audio = audio,
-            cover = coverFile,
-            meta = meta.copy(title = meta.rawTitle, artist = showTitle, album = showTitle),
-            artwork = artwork,
-        )
-
-        update(jobId) { it.copy(stage = JobStage.Importing) }
         val store = PodcastStore.get(context)
         store.loaded.first { it }
-        val feedUrl = PodcastStore.YOUTUBE_FEED_PREFIX + (meta.channelId ?: showTitle)
+        val guid = "yt:${meta.videoId}"
+        val channel = meta.channel ?: meta.artist ?: "YouTube"
+        val book = store.bookWith(guid)
+        val asBook = book != null || (store.episode(guid) == null && Audiobooks.looksLikeOne(meta.rawTitle))
+        val feedUrl = when {
+            book != null -> book.feedUrl
+            asBook -> Audiobooks.FEED_PREFIX + meta.videoId
+            else -> PodcastStore.YOUTUBE_FEED_PREFIX + (meta.channelId ?: channel)
+        }
         val show = store.podcast(feedUrl) ?: Podcast(
             feedUrl = feedUrl,
-            title = showTitle,
-            author = null,
+            title = if (asBook) meta.rawTitle else channel,
+            author = channel.takeIf { asBook },
             imageUrl = meta.thumbnailUrl,
             description = null,
             episodes = emptyList(),
             refreshedAt = System.currentTimeMillis(),
         )
+        update(jobId) { it.copy(stage = JobStage.FindingArtwork) }
+        val artwork = ArtworkFinder.thumbnailOnly(meta)
+        val coverFile = artwork?.let { File(workDir, "cover.jpg").apply { writeBytes(it.jpeg) } }
+
+        update(jobId) { it.copy(stage = JobStage.Tagging) }
+        val tagged = Ffmpeg.applyCoverAndTags(
+            context = context,
+            audio = audio,
+            cover = coverFile,
+            meta = meta.copy(title = meta.rawTitle, artist = channel, album = show.title),
+            artwork = artwork,
+        )
+
+        update(jobId) { it.copy(stage = JobStage.Importing) }
+        // What was known about it before stays: its views, chapters from its description.
+        val listed = show.episodes.firstOrNull { it.guid == guid }
         val episode = Episode(
-            guid = "yt:${meta.videoId}",
+            guid = guid,
             feedUrl = feedUrl,
-            title = meta.rawTitle,
-            audioUrl = job.url,
-            publishedAt = meta.uploadedAt.takeIf { it > 0 } ?: System.currentTimeMillis(),
-            durationSeconds = meta.durationSeconds,
-            imageUrl = meta.thumbnailUrl,
-            description = null,
-            chapters = meta.chapters,
+            title = listed?.title ?: meta.rawTitle,
+            audioUrl = YouTubeItem.videoUrl(meta.videoId),
+            // The parts of a book are in the order of the story, and none of them is news.
+            publishedAt = if (asBook) 0 else meta.uploadedAt.takeIf { it > 0 } ?: System.currentTimeMillis(),
+            durationSeconds = meta.durationSeconds.takeIf { it > 0 } ?: listed?.durationSeconds ?: 0,
+            imageUrl = meta.thumbnailUrl ?: listed?.imageUrl,
+            description = listed?.description,
+            chapters = meta.chapters.ifEmpty { listed?.chapters.orEmpty() },
             source = EpisodeSource.YOUTUBE,
+            views = listed?.views,
         )
         val target = store.targetFile(show, episode).let { wanted ->
             // Keep the extension yt-dlp produced (m4a/opus/mp3), not the URL's.
@@ -673,23 +689,27 @@ class DownloadRepository(private val context: Context) {
                 tagged.delete()
             }
         }
-        store.upsertEpisode(show, episode)
+        when {
+            listed != null -> store.updateEpisode(guid) { episode.copy(feedUrl = it.feedUrl, publishedAt = it.publishedAt) }
+            asBook -> store.subscribe(show.copy(episodes = listOf(episode)))
+            else -> store.upsertEpisode(show, episode)
+        }
         store.recordDownload(episode.guid, target)
         ImportIndex.record(context, meta.videoId, Uri.fromFile(target))
         // A channel seen for the first time gets its avatar and its latest
         // uploads (listed, not downloaded) in the background.
         store.podcast(feedUrl)?.takeIf {
-            org.akanework.gramophone.extras.podcast.YouTubeChannels.needsAvatar(it.imageUrl)
+            !asBook && org.akanework.gramophone.extras.podcast.YouTubeChannels.needsAvatar(it.imageUrl)
         }?.let { fresh ->
             scope.launch { runCatching { org.akanework.gramophone.extras.podcast.YouTubeChannels.refresh(context, fresh) } }
         }
         update(jobId) {
             it.copy(
                 title = episode.title,
-                artist = showTitle,
+                artist = channel,
                 stage = JobStage.Done(
                     Uri.fromFile(target), null,
-                    podcast = true, chapters = episode.chapters.size, episodeGuid = episode.guid,
+                    podcast = true, chapters = episode.chapters.size, episodeGuid = episode.guid, book = asBook,
                 ),
             )
         }

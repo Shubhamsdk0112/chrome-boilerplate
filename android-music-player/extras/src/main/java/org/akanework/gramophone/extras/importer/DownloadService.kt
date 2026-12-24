@@ -40,6 +40,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.akanework.gramophone.extras.R
 
 /**
@@ -103,13 +104,13 @@ class DownloadService : Service() {
     }
 
     /** The card's poster as the notification's large icon, decoded once per job. */
-    private fun coverOf(job: DownloadJob): Bitmap? {
+    private suspend fun coverOf(job: DownloadJob): Bitmap? {
         val file = job.thumbnail ?: return null
         if (coverFor != file.path) {
+            cover = withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 2 }) }.getOrNull()
+            }
             coverFor = file.path
-            cover = runCatching {
-                BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 2 })
-            }.getOrNull()
         }
         return cover
     }
@@ -125,7 +126,11 @@ class DownloadService : Service() {
             jobs.size == 1 && done.size == 1 -> {
                 val stage = done[0].stage as JobStage.Done
                 getString(
-                    if (stage.podcast) R.string.ytdlp_notification_done_one_podcast else R.string.ytdlp_notification_done_one,
+                    when {
+                        stage.book -> R.string.ytdlp_notification_done_one_book
+                        stage.podcast -> R.string.ytdlp_notification_done_one_podcast
+                        else -> R.string.ytdlp_notification_done_one
+                    },
                     done[0].label,
                 )
             }

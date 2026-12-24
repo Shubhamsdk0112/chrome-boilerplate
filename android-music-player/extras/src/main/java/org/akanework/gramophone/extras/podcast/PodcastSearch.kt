@@ -21,6 +21,7 @@ import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
@@ -48,12 +49,11 @@ object PodcastSearch {
     private const val UA = "Gramophone/1.0 (Android; podcast)"
     private const val TIMEOUT_MS = 15_000
 
+    /** Throws when the directory cannot be reached. */
     suspend fun search(query: String): List<SearchResult> = withContext(Dispatchers.IO) {
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         val url = "https://itunes.apple.com/search?media=podcast&entity=podcast&limit=25&term=$q"
-        val body = Http.text(url) ?: return@withContext emptyList()
-        runCatching { parseResults(body) }
-            .onFailure { Log.w(TAG, "search parse failed", it) }.getOrDefault(emptyList())
+        parseResults(Http.text(url) ?: throw IOException("the podcast directory did not answer"))
     }
 
     /**
@@ -81,15 +81,26 @@ object PodcastSearch {
     suspend fun fetchFeed(feedUrl: String): Podcast = withContext(Dispatchers.IO) {
         Http.open(feedUrl).use { connection ->
             val code = connection.responseCode
-            if (code !in 200..299) throw java.io.IOException("HTTP $code for $feedUrl")
+            if (code !in 200..299) throw IOException("HTTP $code for $feedUrl")
             connection.inputStream.use { RssParser.parse(feedUrl, it) }
         }
     }
 
     /** Small HTTP helper shared by the podcast code. */
     internal object Http {
+
+        /**
+         * Android lets no app use plain http unless it asks for that. Feeds are
+         * full of such addresses, and nearly every host answers to https as
+         * well. One with a port is a server at home, which mostly does not.
+         */
+        fun secure(url: String): String =
+            if (PLAIN.containsMatchIn(url)) "https" + url.substring(4) else url
+
+        private val PLAIN = Regex("""^http://[^/:]+(/|$)""", RegexOption.IGNORE_CASE)
+
         fun open(url: String): Connection {
-            val connection = (URI(url).toURL().openConnection() as HttpURLConnection).apply {
+            val connection = (URI(secure(url)).toURL().openConnection() as HttpURLConnection).apply {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
                 instanceFollowRedirects = true

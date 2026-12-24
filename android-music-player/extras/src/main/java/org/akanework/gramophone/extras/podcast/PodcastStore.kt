@@ -28,6 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,15 +39,15 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Everything the podcast feature remembers, in one JSON file.
+ * Everything the podcast and audiobook features remember, in two JSON files.
  *
- *  - subscriptions, each with its cached episode list (newest 300);
- *  - where each downloaded episode lives on disk;
- *  - how far into each episode the user got.
+ *  - The shows and books, each with its episodes (a show's newest 300), and
+ *    where each downloaded one lives on disk. Written when one of them changes.
+ *  - How far into each episode the user got. Written every few seconds while
+ *    one plays, which is why it is a small file of its own.
  *
  * Episode files live under the app's external files dir, which MediaStore
- * never indexes, so they stay out of the music library. Small enough to
- * rewrite whole; every write goes through [persist] on IO.
+ * never indexes, so they stay out of the music library. All writing is on IO.
  */
 class PodcastStore private constructor(private val context: Context) {
 
@@ -54,7 +55,8 @@ class PodcastStore private constructor(private val context: Context) {
     private val lock = Mutex()
     // Lazy: filesDir touches the disk, and the store is first created on the
     // main thread by a Compose screen. Every user of it runs on IO.
-    private val file by lazy { File(context.filesDir, "extras_podcasts.json") }
+    private val file by lazy { File(context.filesDir, FILE) }
+    private val positionsFile by lazy { File(context.filesDir, POSITIONS_FILE) }
 
     private val _podcasts = MutableStateFlow<List<Podcast>>(emptyList())
     val podcasts: StateFlow<List<Podcast>> = _podcasts.asStateFlow()
@@ -71,6 +73,10 @@ class PodcastStore private constructor(private val context: Context) {
     private val _playedAt = MutableStateFlow<Map<String, Long>>(emptyMap())
     val playedAt: StateFlow<Map<String, Long>> = _playedAt.asStateFlow()
 
+    /** Whether the user wants audiobooks to stay in Podcasts. Null until the store has been read. */
+    private val _booksLeft = MutableStateFlow<Boolean?>(null)
+    val booksLeftInPodcasts: StateFlow<Boolean?> = _booksLeft.asStateFlow()
+
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
@@ -80,9 +86,32 @@ class PodcastStore private constructor(private val context: Context) {
 
     // ------------------------------------------------------------------
 
+    /** Adds a show or a book, or puts it in place of the one with the same address. */
     fun subscribe(podcast: Podcast) {
+        val most = if (podcast.isBook) Audiobooks.MAX_PARTS else MAX_EPISODES
+        val show = podcast.copy(episodes = podcast.episodes.take(most))
         _podcasts.update { list ->
-            list.filterNot { it.feedUrl == podcast.feedUrl } + podcast.copy(episodes = podcast.episodes.take(MAX_EPISODES))
+            if (list.none { it.feedUrl == show.feedUrl }) list + show
+            else list.map { if (it.feedUrl == show.feedUrl) show else it }
+        }
+        persist()
+    }
+
+    /**
+     * What a feed lists now. A show that was removed while it was being asked
+     * for does not come back, and what the feed no longer lists stays as long
+     * as it is on the phone or half heard.
+     */
+    fun refreshed(show: Podcast) {
+        val listed = show.episodes.mapTo(HashSet()) { it.guid }
+        _podcasts.update { list ->
+            list.map { old ->
+                if (old.feedUrl != show.feedUrl) return@map old
+                val kept = old.episodes.filter { e ->
+                    e.guid !in listed && (e.guid in _downloads.value || (position(e.guid) > 0 && !isFinished(e)))
+                }
+                show.copy(episodes = (show.episodes.take(MAX_EPISODES) + kept).sortedByDescending { it.publishedAt })
+            }
         }
         persist()
     }
@@ -94,9 +123,45 @@ class PodcastStore private constructor(private val context: Context) {
 
     fun podcast(feedUrl: String): Podcast? = _podcasts.value.firstOrNull { it.feedUrl == feedUrl }
 
+    /** The book that has this episode as a part. */
+    fun bookWith(guid: String): Podcast? = _podcasts.value.firstOrNull { p -> p.isBook && p.episodes.any { it.guid == guid } }
+
+    /** Changes an episode wherever it is listed, for what is only found out later. */
+    fun updateEpisode(guid: String, change: (Episode) -> Episode) {
+        if (_podcasts.value.none { p -> p.episodes.any { it.guid == guid } }) return
+        _podcasts.update { list ->
+            list.map { p ->
+                if (p.episodes.none { it.guid == guid }) p
+                else p.copy(episodes = p.episodes.map { if (it.guid == guid) change(it) else it })
+            }
+        }
+        persist()
+    }
+
+    fun leaveBooksInPodcasts() {
+        _booksLeft.value = true
+        persist()
+    }
+
+    /** Files an episode as a book of its own. */
+    fun moveToBooks(show: Podcast, episode: Episode) {
+        subscribe(Audiobooks.book(show, episode))
+        removeEpisode(show.feedUrl, episode.guid)
+    }
+
+    /** The other way round: its parts become episodes of the channel they are from. */
+    fun moveToPodcasts(book: Podcast) {
+        val channel = book.author ?: book.title
+        val feedUrl = YOUTUBE_FEED_PREFIX + channel
+        book.episodes.forEach { part ->
+            upsertEpisode(Podcast(feedUrl, channel, null, book.imageUrl, null, emptyList(), 0), part.copy(feedUrl = feedUrl))
+        }
+        unsubscribe(book.feedUrl)
+    }
+
     /**
      * Adds one episode to a show, creating the show when it is new. Used for
-     * YouTube downloads, where "the show" is the channel.
+     * YouTube videos, where "the show" is the channel.
      */
     fun upsertEpisode(show: Podcast, episode: Episode) {
         _podcasts.update { list ->
@@ -109,7 +174,6 @@ class PodcastStore private constructor(private val context: Context) {
                     episodes = (listOf(episode) + existing.episodes.filterNot { it.guid == episode.guid })
                         .sortedByDescending { it.publishedAt }
                         .take(MAX_EPISODES),
-                    refreshedAt = System.currentTimeMillis(),
                 )
             }
             list.filterNot { it.feedUrl == show.feedUrl } + merged
@@ -121,7 +185,7 @@ class PodcastStore private constructor(private val context: Context) {
         _podcasts.update { list ->
             list.map { p ->
                 if (p.feedUrl != feedUrl) p else p.copy(episodes = p.episodes.filterNot { it.guid == guid })
-            }.filterNot { it.episodes.isEmpty() && it.feedUrl.startsWith(YOUTUBE_FEED_PREFIX) }
+            }.filterNot { it.episodes.isEmpty() && (it.isBook || it.feedUrl.startsWith(YOUTUBE_FEED_PREFIX)) }
         }
         persist()
     }
@@ -142,6 +206,14 @@ class PodcastStore private constructor(private val context: Context) {
         persist()
     }
 
+    /** Deletes the files of these episodes. They stay listed. */
+    suspend fun deleteDownloads(episodes: List<Episode>) {
+        val guids = episodes.mapTo(HashSet()) { it.guid }
+        withContext(Dispatchers.IO) { guids.forEach { downloadedFile(it)?.delete() } }
+        _downloads.update { it - guids }
+        persist()
+    }
+
     fun position(guid: String): Long = _positions.value[guid] ?: 0L
 
     fun savePosition(guid: String, positionMs: Long) {
@@ -149,7 +221,15 @@ class PodcastStore private constructor(private val context: Context) {
         if (_positions.value[guid] == rounded) return
         _positions.update { it + (guid to rounded) }
         _playedAt.update { it + (guid to System.currentTimeMillis()) }
-        persist()
+        persistPositions()
+    }
+
+    /** Forgets where somebody was in these episodes. */
+    fun forgetPlaces(episodes: List<Episode>) {
+        val guids = episodes.mapTo(HashSet()) { it.guid }
+        _positions.update { it - guids }
+        _playedAt.update { it - guids }
+        persistPositions()
     }
 
     data class StorageStats(val bytes: Long, val count: Int, val finishedBytes: Long, val finishedCount: Int)
@@ -186,12 +266,7 @@ class PodcastStore private constructor(private val context: Context) {
         freed
     }
 
-    /** Listened to the end, or close enough that nobody resumes the last half minute. */
-    fun isFinished(episode: Episode): Boolean {
-        val duration = episode.durationSeconds * 1000L
-        val position = position(episode.guid)
-        return duration > 0 && position >= duration - 30_000L
-    }
+    fun isFinished(episode: Episode): Boolean = episode.isFinishedAt(position(episode.guid))
 
     /**
      * Long audio already on the phone — audiobooks, mixes, recorded talks —
@@ -246,50 +321,73 @@ class PodcastStore private constructor(private val context: Context) {
     fun targetFile(podcast: Podcast, episode: Episode): File {
         val root = context.getExternalFilesDir("Podcasts") ?: File(context.filesDir, "Podcasts")
         val show = File(root, safe(podcast.title))
-        return File(show, "${safe(episode.title)}.${episode.extension}")
+        // Parts of a book can all be called the same.
+        val number = if (podcast.isBook && podcast.episodes.size > 1) "%03d ".format(podcast.episodes.indexOfFirst { it.guid == episode.guid } + 1) else ""
+        return File(show, "$number${safe(episode.title)}.${episode.extension}")
     }
 
     // ------------------------------------------------------------------
 
-    private fun persist() {
+    private fun persist() = write({ file }) {
+        JSONObject()
+            .put("podcasts", JSONArray().also { arr -> _podcasts.value.forEach { arr.put(podcastJson(it)) } })
+            .put("downloads", JSONObject(_downloads.value))
+            .put("booksLeft", _booksLeft.value == true)
+    }
+
+    private fun persistPositions() = write({ positionsFile }, ::positionsJson)
+
+    private fun positionsJson() =
+        JSONObject().put("positions", JSONObject(_positions.value)).put("playedAt", JSONObject(_playedAt.value))
+
+    private fun write(file: () -> File, content: () -> JSONObject) {
         scope.launch {
-            lock.withLock {
-                val root = JSONObject()
-                root.put("podcasts", JSONArray().also { arr ->
-                    _podcasts.value.forEach { arr.put(podcastJson(it)) }
-                })
-                root.put("downloads", JSONObject(_downloads.value))
-                root.put("positions", JSONObject(_positions.value))
-                root.put("playedAt", JSONObject(_playedAt.value))
-                val tmp = File(file.parentFile, file.name + ".tmp")
-                runCatching {
-                    tmp.writeText(root.toString())
-                    if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
-                }.onFailure { Log.w(TAG, "could not write ${file.name}", it) }
-            }
+            loaded.first { it } // what is on disk has to be read before it is written over
+            lock.withLock { writeNow(file(), content()) }
         }
     }
 
-    private fun load() {
-        if (!file.isFile) return
+    private fun writeNow(file: File, content: JSONObject) {
+        val tmp = File(file.parentFile, file.name + ".tmp")
         runCatching {
-            val root = JSONObject(file.readText())
+            tmp.writeText(content.toString())
+            if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+        }.onFailure { Log.w(TAG, "could not write ${file.name}", it) }
+    }
+
+    /** What is in a file; one that cannot be read is put aside, not written over. */
+    private fun read(file: File): JSONObject? {
+        if (!file.isFile) return null
+        return runCatching { JSONObject(file.readText()) }.onFailure {
+            Log.w(TAG, "could not read ${file.name}, starting empty", it)
+            file.renameTo(File(file.parentFile, file.name + ".unreadable"))
+        }.getOrNull()
+    }
+
+    private fun load() {
+        val root = read(file)
+        _booksLeft.compareAndSet(null, root?.optBoolean("booksLeft") == true)
+        // Up to 0.4.0 the positions were in the same file as the shows, which
+        // the next change to a show writes without them. A backup from then
+        // has them there as well.
+        val separate = read(positionsFile)
+        fun numbers(name: String): Map<String, Long> = listOfNotNull(root, separate).fold(emptyMap()) { all, places ->
+            all + places.optJSONObject(name)?.let { o -> o.keys().asSequence().associateWith { o.optLong(it) } }.orEmpty()
+        }
+        // Joined, not replaced: something may have been added in the meantime.
+        _positions.update { numbers("positions") + it }
+        _playedAt.update { numbers("playedAt") + it }
+        if (root?.has("positions") == true) writeNow(positionsFile, positionsJson())
+        if (root == null) return
+        runCatching {
             val podcasts = root.optJSONArray("podcasts")?.let { arr ->
                 (0 until arr.length()).mapNotNull { i -> podcastFrom(arr.getJSONObject(i)) }
             }.orEmpty()
             val downloads = root.optJSONObject("downloads")?.let { o ->
                 o.keys().asSequence().associateWith { o.getString(it) }
             }.orEmpty()
-            val positions = root.optJSONObject("positions")?.let { o ->
-                o.keys().asSequence().associateWith { o.getLong(it) }
-            }.orEmpty()
-            val playedAt = root.optJSONObject("playedAt")?.let { o ->
-                o.keys().asSequence().associateWith { o.getLong(it) }
-            }.orEmpty()
-            _podcasts.value = podcasts
-            _downloads.value = downloads
-            _positions.value = positions
-            _playedAt.value = playedAt
+            _podcasts.update { added -> podcasts.filterNot { old -> added.any { it.feedUrl == old.feedUrl } } + added }
+            _downloads.update { downloads + it }
         }.onFailure { Log.w(TAG, "could not read ${file.name}, starting empty", it) }
     }
 
@@ -311,6 +409,7 @@ class PodcastStore private constructor(private val context: Context) {
                     put("imageUrl", e.imageUrl)
                     put("description", e.description)
                     put("source", e.source)
+                    put("views", e.views)
                     if (e.chapters.isNotEmpty()) {
                         put("chapters", JSONArray().also { ch ->
                             e.chapters.forEach { c ->
@@ -339,6 +438,7 @@ class PodcastStore private constructor(private val context: Context) {
                     imageUrl = e.optString("imageUrl").takeIf { it.isNotBlank() },
                     description = e.optString("description").takeIf { it.isNotBlank() },
                     source = e.optString("source").ifBlank { EpisodeSource.RSS },
+                    views = e.optLong("views").takeIf { it > 0 },
                     chapters = e.optJSONArray("chapters")?.let { ch ->
                         (0 until ch.length()).map { j ->
                             val c = ch.getJSONObject(j)
@@ -361,6 +461,8 @@ class PodcastStore private constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "PodcastStore"
+        const val FILE = "extras_podcasts.json"
+        const val POSITIONS_FILE = "extras_podcast_positions.json"
         private const val MAX_EPISODES = 300
         /** Anything this long is not a song; see the filter's long-audio rule. */
         const val LONG_AUDIO_MINUTES = 10

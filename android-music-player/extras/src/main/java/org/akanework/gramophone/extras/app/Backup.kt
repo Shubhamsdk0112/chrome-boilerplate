@@ -55,7 +55,7 @@ object Backup {
     const val AUTO_FILE_NAME = "extras-backup.json"
 
     /** Private files that make up the state. */
-    private val FILES = listOf("extras_podcasts.json", "extras_history.json", "extras_playlists.json", "extras_plays.jsonl", "extras_listened.json", "extras_headphones.json")
+    private val FILES = listOf("extras_podcasts.json", "extras_podcast_positions.json", "extras_history.json", "extras_playlists.json", "extras_plays.jsonl", "extras_listened.json", "extras_headphones.json")
 
     /** SharedPreferences files owned by the extras. */
     private val PREFS = listOf("extras_filter", "extras_importer", "extras_podcasts", "extras_imports", "extras_app")

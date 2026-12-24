@@ -82,7 +82,7 @@ object ImageCache {
     }
 }
 
-/** A cover from a URL, with a placeholder while it loads or when it cannot. */
+/** A cover from a URL, with a placeholder while it loads or when it cannot. [fallback] is for when there is nothing at [url]. */
 @Composable
 fun Cover(
     url: String?,
@@ -90,10 +90,11 @@ fun Cover(
     modifier: Modifier = Modifier,
     corner: Dp = 10.dp,
     placeholder: androidx.compose.ui.graphics.vector.ImageVector = Icons.Default.Podcasts,
+    fallback: String? = null,
 ) {
     val context = LocalContext.current
-    val file by produceState<File?>(initialValue = null, url) {
-        value = url?.let { ImageCache.file(context, it) }
+    val file by produceState<File?>(initialValue = null, url, fallback) {
+        value = url?.let { ImageCache.file(context, it) } ?: fallback?.let { ImageCache.file(context, it) }
     }
     Box(
         modifier = modifier

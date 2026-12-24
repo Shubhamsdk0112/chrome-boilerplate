@@ -182,4 +182,13 @@ class RssParserTest {
         assertEquals("untitled", PodcastStore.safe("???"))
         assertEquals(80, PodcastStore.safe("x".repeat(200)).length)
     }
+
+    @Test
+    fun `old http addresses are asked for over https`() {
+        val secure = PodcastSearch.Http::secure
+        assertEquals("https://www.archive.org/download/emma/emma_01.mp3", secure("http://www.archive.org/download/emma/emma_01.mp3"))
+        assertEquals("https://feeds.example.com", secure("HTTP://feeds.example.com"))
+        assertEquals("https://a.com/x?u=http://b.com/", secure("https://a.com/x?u=http://b.com/"))
+        assertEquals("http://192.168.1.10:13378/feed", secure("http://192.168.1.10:13378/feed")) // somebody's own server
+    }
 }

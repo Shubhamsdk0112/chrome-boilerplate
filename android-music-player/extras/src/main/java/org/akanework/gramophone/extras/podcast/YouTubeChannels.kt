@@ -22,6 +22,9 @@ import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.akanework.gramophone.extras.youtube.VideoPage
+import org.akanework.gramophone.extras.youtube.YouTubeItem
+import org.akanework.gramophone.extras.youtube.YouTubePages
 import org.json.JSONArray
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
@@ -35,17 +38,16 @@ import java.util.TimeZone
  *
  * New uploads come from the channel's public Atom feed
  * (`/feeds/videos.xml?channel_id=…`): one small HTTP request, no yt-dlp, no
- * rate-limit exposure. They are listed as not-yet-downloaded episodes; the
- * Download button then goes through yt-dlp like any YouTube link. Shorts
- * are left out — the feed marks them with a /shorts/ link.
- *
- * The show's cover is the channel avatar, which only yt-dlp can see
- * (one --flat-playlist request with zero entries). Until it is fetched the
- * show uses its first video's thumbnail.
+ * rate-limit exposure. Shorts are left out — the feed marks them with a
+ * /shorts/ link. How long the videos are and how often they were watched is
+ * not in it; that comes from the channel's own page, see [YouTubePages], and
+ * so does the channel's picture. Should the page not tell, yt-dlp knows the
+ * picture too; until then the show uses its first video's.
  */
 object YouTubeChannels {
 
     private const val TAG = "YouTubeChannels"
+    private const val MAX_NOTES = 1_000
 
     fun channelId(feedUrl: String): String? =
         feedUrl.removePrefix(PodcastStore.YOUTUBE_FEED_PREFIX)
@@ -65,7 +67,8 @@ object YouTubeChannels {
             val id = channelId(show.feedUrl) ?: return@withContext null
             val latest = PodcastSearch.Http.text("https://www.youtube.com/feeds/videos.xml?channel_id=$id")
                 ?.let { runCatching { parseFeed(show.feedUrl, it) }.getOrNull() }
-            val avatar = if (needsAvatar(show.imageUrl) && avatarAttemptDue(id)) {
+            val page = runCatching { YouTubePages.channel(id) }.onFailure { Log.d(TAG, "no page for $id", it) }.getOrNull()
+            val avatar = page?.avatarUrl ?: if (needsAvatar(show.imageUrl) && avatarAttemptDue(id)) {
                 runCatching {
                     org.akanework.gramophone.extras.importer.YtDlp.ensureInitialized(context)
                     avatar(id, org.akanework.gramophone.extras.importer.Cookies.path(context))
@@ -76,13 +79,33 @@ object YouTubeChannels {
             val known = current.episodes.map { it.guid }.toSet()
             val merged = current.copy(
                 imageUrl = avatar ?: current.imageUrl,
-                episodes = (current.episodes + latest.orEmpty().filter { it.guid !in known })
+                episodes = withPage(current.episodes + latest.orEmpty().filter { it.guid !in known }, page?.videos?.items.orEmpty())
                     .sortedByDescending { it.publishedAt },
                 refreshedAt = System.currentTimeMillis(),
             )
-            store.subscribe(merged)
+            store.refreshed(merged)
             merged
         }
+
+    /** Pure: a video as the only episode so far of the channel it is from, the way a download files it. */
+    fun show(video: YouTubeItem, page: VideoPage?, now: Long = System.currentTimeMillis()): Podcast {
+        val channel = page?.channel ?: video.channel ?: "YouTube"
+        val feedUrl = PodcastStore.YOUTUBE_FEED_PREFIX + (page?.channelId ?: channel)
+        val episode = Audiobooks.part(feedUrl, video, page).copy(
+            publishedAt = page?.publishedAt?.takeIf { it > 0 } ?: now,
+            description = page?.description?.take(MAX_NOTES)?.ifBlank { null },
+        )
+        return Podcast(feedUrl, channel, null, video.imageUrl, null, listOf(episode), refreshedAt = 0) // the channel itself has not been asked yet
+    }
+
+    /** Pure: lengths and views from the channel's page, for the episodes it still shows. */
+    fun withPage(episodes: List<Episode>, videos: List<YouTubeItem>): List<Episode> {
+        val byGuid = videos.associateBy { "yt:${it.id}" }
+        return episodes.map { e ->
+            val video = byGuid[e.guid] ?: return@map e
+            e.copy(durationSeconds = e.durationSeconds.takeIf { it > 0 } ?: video.durationSec, views = video.views ?: e.views)
+        }
+    }
 
     private val avatarTried = HashMap<String, Long>()
 

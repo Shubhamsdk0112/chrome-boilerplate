@@ -726,8 +726,10 @@ def troubles():
 
 def main():
     prepare()
-    serve = partial(SimpleHTTPRequestHandler, directory=str(WORK / "web"))
-    threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", 8000), serve).serve_forever, daemon=True).start()
+    SimpleHTTPRequestHandler.log_message = lambda *_: None
+    web = ThreadingHTTPServer(("0.0.0.0", 8000), partial(SimpleHTTPRequestHandler, directory=str(WORK / "web")))
+    web.handle_error = lambda *_: None  # yt-dlp hangs up as soon as it has seen what kind of file it is
+    threading.Thread(target=web.serve_forever, daemon=True).start()
     launch()
     for step in STEPS:
         if ONLY and step.__name__ not in ONLY:

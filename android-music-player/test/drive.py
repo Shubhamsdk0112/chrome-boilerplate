@@ -486,6 +486,54 @@ def wrapped():
     sh("settings put global animator_duration_scale 0")
 
 
+def smart():
+    """Smart playlists lie in the Playlists tab like one's own and play like them. Switched off, none is left."""
+    def files():
+        return [f for f in sh('ls "/sdcard/Music/Smart playlists" 2>/dev/null').splitlines() if f.strip()]
+
+    def playlists():
+        restart()
+        row = box(see("^Songs$", 40))
+        y = (row[1] + row[3]) / 2 / H
+        for _ in range(4):
+            if find("^Playlists$") is not None:
+                break
+            swipe(0.85, y, 0.25, y)
+        tap("^Playlists$", pause=2)
+
+    screen("library.ui.LibraryToolsActivity")
+    hit(reach("^Update now$"), pause=4)
+    see("^Updated just now$")
+    shot("smart")
+    if len(files()) < 2:
+        raise AssertionError(f"smart playlists on the phone: {files()}")
+    playlists()
+    shot("smart-in-playlists")
+    tap("^Most played this month$", pause=2)
+    see("^Blinding Lights$")
+    shot("smart-playlist")
+    tap("^Blinding Lights$", pause=3)
+    sounding("a smart playlist")
+
+    def switch():
+        screen("library.ui.LibraryToolsActivity")
+        reach("^Smart playlists$")
+        hit([n for n in tree() if n.get("checkable") == "true"][-1], pause=4)
+
+    switch()
+    shot("smart-off")
+    if files():
+        raise AssertionError(f"switched off, but still there: {files()}")
+    playlists()
+    shot("smart-gone")
+    if find("^Most played this month$") is not None:
+        raise AssertionError("switched off, but still in the Playlists tab")
+    switch()
+    if len(files()) < 2:
+        raise AssertionError(f"switched on again, but on the phone: {files()}")
+    restart()
+
+
 def measured():
     """The app's own measurements against ffmpeg on this machine."""
     screen("library.ui.UpgradeActivity")
@@ -1145,7 +1193,7 @@ def downloader():
 
 
 STEPS = [
-    home, plays, heart, stats, wrapped, measured, levels, headphones, podcasts, player, books, swap, upgrade, streams, similar, downloader,
+    home, plays, heart, stats, wrapped, smart, measured, levels, headphones, podcasts, player, books, swap, upgrade, streams, similar, downloader,
 ]
 
 

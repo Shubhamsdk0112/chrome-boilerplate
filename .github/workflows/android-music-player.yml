@@ -98,7 +98,7 @@ jobs:
           if [ -n "$chosen" ]; then
             parts=$(jq -cn --arg steps "$chosen" '$steps | split(" ") | map(select(. != ""))')
           else
-            parts='["home heart stats wrapped", "plays measured levels", "headphones swap", "podcasts player", "books", "upgrade streams similar downloader"]'
+            parts='["home heart stats wrapped smart", "plays measured levels", "headphones swap", "podcasts player", "books", "upgrade streams similar downloader"]'
           fi
           echo "parts=$parts" | tee -a "$GITHUB_OUTPUT"
 

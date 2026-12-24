@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Importer screen -->
+    <string name="ytdlp_title">Add from YouTube</string>
+    <string name="ytdlp_url_hint">Search YouTube or paste a link</string>
+    <string name="ytdlp_search">Search</string>
+    <string name="ytdlp_results_for">Results for “%1$s”</string>
+    <string name="ytdlp_searching_first">Searching… the first search unpacks the yt-dlp runtime, give it a moment.</string>
+    <string name="ytdlp_no_results">Nothing found.</string>
+    <string name="ytdlp_clear_results">Clear results</string>
+    <string name="ytdlp_in_library">In your library</string>
+    <string name="ytdlp_to_podcasts">Goes to Podcasts</string>
+    <string name="ytdlp_added_links">Added %1$d links</string>
+    <string name="ytdlp_part_of_playlist">Downloading this song. It is part of a playlist.</string>
+    <string name="ytdlp_import_playlist_action">Import playlist</string>
+    <string name="ytdlp_playlist_reading">Reading playlist…</string>
+    <string name="ytdlp_playlist_failed">Could not read that playlist</string>
+    <string name="ytdlp_playlist_title">Import playlist</string>
+    <string name="ytdlp_playlist_name">Playlist name</string>
+    <string name="ytdlp_playlist_summary">%1$d songs · %2$d already in your library</string>
+    <string name="ytdlp_playlist_estimate">About %1$d min with %2$s pacing. Every song becomes its own tagged file, and the playlist fills up under Playlists as they land.</string>
+    <string name="ytdlp_playlist_empty">That playlist has no songs that can be downloaded (private or deleted videos are skipped).</string>
+    <string name="ytdlp_playlist_import">Import %1$d songs</string>
+    <string name="ytdlp_playlist_started">Importing “%1$s” — it fills up under Playlists as songs finish</string>
+    <string name="ytdlp_playlist_progress">Playlist “%1$s”: %2$d of %3$d added</string>
+    <string name="ytdlp_add">Add to library</string>
+    <string name="ytdlp_empty">Search for a song, paste a link, a playlist, or several links at once — or share a video from the YouTube app to Gramophone.\n\nThe first download unpacks the yt-dlp runtime and takes a moment longer than the rest.</string>
+    <string name="ytdlp_clear_finished">Clear finished</string>
+
+    <!-- Stages -->
+    <string name="ytdlp_queued">Waiting…</string>
+    <string name="ytdlp_preparing">Preparing…</string>
+    <string name="ytdlp_reading">Reading video info…</string>
+    <string name="ytdlp_downloading">Downloading — %1$d%%</string>
+    <string name="ytdlp_finding_artwork">Looking for album art…</string>
+    <string name="ytdlp_tagging">Writing tags…</string>
+    <string name="ytdlp_importing">Adding to library…</string>
+    <string name="ytdlp_done">Added to your library</string>
+    <string name="ytdlp_done_with_art">Added to your library · art from %1$s</string>
+    <string name="ytdlp_already_imported">Already in your library</string>
+    <string name="ytdlp_cancelled">Cancelled</string>
+    <string name="ytdlp_progress_eta">%1$d%% · %2$s left</string>
+    <string name="ytdlp_progress_only">%1$d%%</string>
+    <string name="ytdlp_section_active">In progress</string>
+    <string name="ytdlp_section_done">Finished</string>
+    <string name="ytdlp_retry">Retry</string>
+    <string name="ytdlp_cancel">Cancel</string>
+    <string name="ytdlp_play">Play</string>
+    <string name="ytdlp_paste">Paste link</string>
+    <string name="ytdlp_retrying">Retrying in %1$d s (try %2$d of 3)…</string>
+    <string name="ytdlp_retry_all">Retry all failed</string>
+    <string name="ytdlp_pacing">Waiting %1$d s before the next download…</string>
+    <string name="ytdlp_pacing_menu">Download pacing: %1$s</string>
+    <string name="ytdlp_pacing_title">Download pacing</string>
+    <string name="ytdlp_pacing_explainer">A random pause between YouTube downloads, so a batch does not look like a bot to YouTube. Slower, but it keeps this phone off their rate limits.</string>
+    <string name="ytdlp_pacing_off">Off</string>
+    <string name="ytdlp_pacing_quick">Quick</string>
+    <string name="ytdlp_pacing_safe">Safe (recommended)</string>
+    <string name="ytdlp_pacing_cautious">Cautious</string>
+    <string name="ytdlp_pacing_off_detail">No pauses. Fine for one or two songs.</string>
+    <string name="ytdlp_pacing_detail">%1$d–%2$d seconds between songs</string>
+    <string name="ytdlp_prefer_album">Album version instead of music video</string>
+    <string name="ytdlp_official">Official songs</string>
+    <string name="ytdlp_official_hint">The album\'s own sound, no intro or talking.</string>
+    <string name="ytdlp_videos">Videos</string>
+    <string name="ytdlp_done_album">Added the album version to your library</string>
+    <string name="ytdlp_long_to_podcasts">Videos over 10 min go to Podcasts</string>
+    <string name="ytdlp_done_podcast">Saved to Podcasts</string>
+    <string name="ytdlp_done_book">Saved to Audiobooks</string>
+    <plurals name="ytdlp_done_podcast_chapters">
+        <item quantity="one">Saved to Podcasts · %1$d chapter</item>
+        <item quantity="other">Saved to Podcasts · %1$d chapters</item>
+    </plurals>
+    <string name="ytdlp_nothing_to_paste">Nothing on the clipboard looks like a link</string>
+
+    <!-- yt-dlp maintenance -->
+    <string name="ytdlp_update">Update yt-dlp</string>
+    <string name="ytdlp_cookies_menu">YouTube cookies</string>
+    <string name="ytdlp_cookies_title">YouTube cookies</string>
+    <string name="ytdlp_cookies_explainer">When YouTube flags your network as a bot, a signed-in session still gets through. In a browser signed in to a spare Google account, export the cookies while on youtube.com (the Cookie-Editor extension\'s JSON export, or a Netscape cookies.txt), then paste the text here or pick the file. Every download is tied to that account, so not your main one.</string>
+    <string name="ytdlp_cookies_none">No cookies saved.</string>
+    <string name="ytdlp_cookies_status">%1$d cookies saved · signed in · valid until %2$s</string>
+    <string name="ytdlp_cookies_status_session">%1$d cookies saved · signed in</string>
+    <string name="ytdlp_cookies_status_anon">%1$d cookies saved, but none of them is a login — export from a browser that is signed in.</string>
+    <string name="ytdlp_cookies_paste_hint">Paste the export here</string>
+    <string name="ytdlp_cookies_pick">Pick file</string>
+    <string name="ytdlp_cookies_remove">Remove</string>
+    <string name="ytdlp_cookies_save">Save</string>
+    <string name="ytdlp_cookies_saved">Cookies saved</string>
+    <plurals name="ytdlp_cookies_saved_retrying">
+        <item quantity="one">Cookies saved · retrying %1$d blocked download</item>
+        <item quantity="other">Cookies saved · retrying %1$d blocked downloads</item>
+    </plurals>
+    <string name="ytdlp_cookies_removed">Cookies removed</string>
+    <string name="ytdlp_cookies_read_failed">Could not read that file</string>
+    <string name="ytdlp_updating">Updating yt-dlp…</string>
+    <string name="ytdlp_updated">yt-dlp is now %1$s</string>
+    <string name="ytdlp_update_failed">Could not update yt-dlp</string>
+
+    <!-- Notification -->
+    <string name="ytdlp_notification_title">Importing music</string>
+    <string name="ytdlp_notification_count">Adding %1$d of %2$d</string>
+    <string name="ytdlp_notification_next">Next: %1$s</string>
+    <string name="ytdlp_notification_cancel_all">Cancel all</string>
+    <string name="ytdlp_notification_done_channel">Finished imports</string>
+    <string name="ytdlp_notification_done_one">Added “%1$s”</string>
+    <string name="ytdlp_notification_done_one_podcast">Saved “%1$s” to Podcasts</string>
+    <string name="ytdlp_notification_done_one_book">Saved “%1$s” to Audiobooks</string>
+    <string name="ytdlp_notification_done_many">Added %1$d of %2$d</string>
+    <string name="ytdlp_notification_done_failed">%1$d could not be downloaded — tap to see why</string>
+    <string name="ytdlp_notification_done_all">Tap to open</string>
+    <string name="ytdlp_notification_channel">Music import</string>
+
+    <!-- Settings entry, referenced from the app module -->
+    <string name="ytdlp_settings_title">Add from YouTube</string>
+    <string name="ytdlp_settings_summary">Download songs with yt-dlp and add them to your library</string>
+
+    <!-- ============ Podcasts ============ -->
+    <string name="podcast_title">Podcasts</string>
+    <string name="podcast_search_hint">Search, or paste a link</string>
+    <string name="podcast_downloading">Downloading</string>
+    <string name="podcast_preparing">Preparing…</string>
+    <string name="podcast_local">On this phone</string>
+    <plurals name="podcast_chapter_count">
+        <item quantity="one">%1$d chapter</item>
+        <item quantity="other">%1$d chapters</item>
+    </plurals>
+    <string name="podcast_show_chapters">Chapters</string>
+    <string name="podcast_results">Podcasts</string>
+    <string name="podcast_following">Following</string>
+    <string name="podcast_follow">Follow</string>
+    <string name="podcast_followed">Following %1$s</string>
+    <string name="podcast_feed_failed">Could not load that feed</string>
+    <string name="podcast_no_results">Nothing found.</string>
+    <string name="podcast_refresh">Refresh</string>
+    <string name="podcast_refresh_failed">%1$d feed(s) could not be refreshed</string>
+    <string name="podcast_empty">Search for a show or a long video. Before you add it you can see how often it was watched and listen to a bit.\n\nPaste an RSS link to follow a podcast that is in no directory.</string>
+    <plurals name="podcast_storage">
+        <item quantity="one">Downloads: %1$s in %2$d episode</item>
+        <item quantity="other">Downloads: %1$s in %2$d episodes</item>
+    </plurals>
+    <string name="podcast_cleanup">Delete finished (%1$s)</string>
+    <string name="podcast_cleanup_title">Delete finished episodes?</string>
+    <string name="podcast_cleanup_body">%1$d episodes you listened to the end take %2$s. They stay listed, and can be streamed or downloaded again.</string>
+    <string name="podcast_cleanup_done">Freed %1$s</string>
+    <string name="podcast_speed">Playback speed</string>
+    <plurals name="podcast_episode_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <string name="podcast_play">Play</string>
+    <string name="podcast_resume">Resume</string>
+    <string name="podcast_download">Download</string>
+    <string name="podcast_downloaded">Downloaded</string>
+    <string name="podcast_delete_download">Delete download</string>
+    <string name="podcast_results_youtube">On YouTube</string>
+    <string name="podcast_no_connection">Could not reach the podcast directory. Check the connection and try again.</string>
+    <string name="podcast_newest">newest %1$s</string>
+    <string name="podcast_search_episodes">Search these episodes</string>
+    <string name="podcast_oldest_first">Oldest first</string>
+    <string name="podcast_only_open">Not finished</string>
+    <string name="podcast_no_episodes">No episode fits.</string>
+    <string name="podcast_add">Add to Podcasts</string>
+    <string name="podcast_add_short">Podcasts</string>
+    <string name="podcast_added">In Podcasts</string>
+    <string name="podcast_move_to_books">Move to Audiobooks</string>
+    <string name="podcast_moved_to_books">“%1$s” is in Audiobooks now</string>
+    <string name="podcast_moved_open">Open</string>
+    <string name="podcast_settings_title">Podcasts</string>
+    <string name="podcast_settings_summary">Follow shows, download episodes, pick up where you left off</string>
+
+    <!-- ============ The player for podcasts and audiobooks ============ -->
+    <string name="episode_player_title">Player</string>
+    <string name="episode_loading">Loading…</string>
+    <string name="episode_left">%1$s left</string>
+    <string name="episode_left_at_speed">%1$s left at %2$s</string>
+    <string name="episode_whole">%1$s of %2$s</string>
+    <string name="episode_undo">Back to %1$s</string>
+    <string name="episode_position">Position</string>
+    <string name="episode_back">Back 10 seconds</string>
+    <string name="episode_forward">Forward 30 seconds</string>
+    <string name="episode_back_minutes">−5 min</string>
+    <string name="episode_forward_minutes">+5 min</string>
+    <string name="episode_previous">Previous</string>
+    <string name="episode_next">Next</string>
+    <string name="episode_go_to">Go to time</string>
+    <string name="episode_go_to_help">Type the digits only: 21540 is 2:15:40</string>
+    <string name="episode_go_to_help_length">Type the digits only: 21540 is 2:15:40. This one is %1$s long.</string>
+    <string name="episode_go">Go</string>
+    <string name="episode_slower">Slower</string>
+    <string name="episode_faster">Faster</string>
+    <string name="episode_youtube">YouTube</string>
+    <string name="episode_no_browser">There is no app on this phone that opens YouTube.</string>
+    <string name="episode_close">Close the player</string>
+    <string name="episode_more">More</string>
+    <string name="episode_restart">Start over</string>
+    <string name="episode_open_book">Open the book</string>
+    <string name="episode_open_show">Open the show</string>
+    <string name="episode_stats">Views and comments</string>
+    <string name="episode_download_title">Download all of it?</string>
+    <plurals name="episode_download_size">
+        <item quantity="one">That is about %2$s.</item>
+        <item quantity="other">%1$d parts, about %2$s.</item>
+    </plurals>
+    <string name="episode_download_room">%1$s are free on this phone.</string>
+    <string name="episode_download_no_room">It does not fit: only %1$s are free on this phone. You can listen without downloading.</string>
+
+    <!-- ============ Audiobooks ============ -->
+    <string name="books_title">Audiobooks</string>
+    <string name="books_settings_summary">Free audiobooks from YouTube: judge the voice, listen, download</string>
+    <string name="books_search_hint">Title, author or link</string>
+    <string name="books_search_clear">Clear the search</string>
+    <string name="books_find_best">Long videos</string>
+    <string name="books_find_most_watched">Most watched</string>
+    <string name="books_find_playlists">Playlists</string>
+    <string name="books_show_more">Show more</string>
+    <string name="books_nothing_found">Nothing found. Try the title without the author, or the other way round.</string>
+    <string name="books_empty">Free audiobooks and storybooks from YouTube. Every one shows how often it was watched and what listeners say about the voice, and you can listen to a bit before you add or download it.</string>
+    <string name="books_find_new">Find something new</string>
+    <string name="books_mine">My audiobooks</string>
+    <string name="books_more_of_mine">More of my audiobooks</string>
+    <plurals name="books_part_count">
+        <item quantity="one">%1$d part</item>
+        <item quantity="other">%1$d parts</item>
+    </plurals>
+    <string name="books_part_of">Part %1$d of %2$d</string>
+    <string name="books_parts">Parts</string>
+    <string name="books_part_finished">Finished</string>
+    <string name="books_finished">Finished</string>
+    <string name="books_heard">%1$s heard, %2$s left</string>
+    <string name="books_continue">Continue</string>
+    <string name="books_again">Listen again</string>
+    <string name="books_download_all">Download all</string>
+    <string name="books_downloading">%1$d of %2$d here</string>
+    <string name="books_delete_downloads">Delete downloads</string>
+    <string name="books_open_youtube">Open on YouTube</string>
+    <string name="books_add">Add to Audiobooks</string>
+    <string name="books_add_short">Audiobooks</string>
+    <string name="books_added">In Audiobooks</string>
+    <string name="books_move_to_podcasts">Move to Podcasts</string>
+    <string name="books_remove">Remove this book</string>
+    <string name="books_remove_body">Its downloads (%1$s) are deleted from the phone.</string>
+    <string name="books_remove_body_none">It is taken off the list. Nothing of it is downloaded.</string>
+    <plurals name="books_in_podcasts">
+        <item quantity="one">%1$d audiobook is still in Podcasts</item>
+        <item quantity="other">%1$d audiobooks are still in Podcasts</item>
+    </plurals>
+    <string name="books_in_podcasts_move">Move to Audiobooks</string>
+    <string name="books_in_podcasts_leave">Leave them there</string>
+
+    <!-- ============ A video or playlist, looked at before it is added ============ -->
+    <string name="youtube_page_title">On YouTube</string>
+    <string name="youtube_listen">Listen</string>
+    <string name="youtube_verified">Verified channel</string>
+    <string name="youtube_not_a_video">This link does not lead to a YouTube video or playlist.</string>
+    <string name="youtube_video_gone">This video is private or was taken down.</string>
+    <string name="youtube_playlist_gone">This playlist is private, empty or was taken down.</string>
+    <string name="youtube_link_title">The video is part of a playlist</string>
+    <string name="youtube_link_playlist">The whole playlist</string>
+    <string name="youtube_link_video">Only this video</string>
+    <string name="youtube_fact_views">views</string>
+    <string name="youtube_fact_playlist_views">list views</string>
+    <string name="youtube_fact_first_part">on part 1</string>
+    <string name="youtube_fact_likes">likes</string>
+    <string name="youtube_fact_comments">comments</string>
+    <string name="youtube_fact_length">long</string>
+    <string name="youtube_fact_published">published</string>
+    <string name="youtube_liked">1 in %1$d viewers gave it a like.</string>
+    <string name="youtube_liked_first_part">1 in %1$d viewers gave the first part a like.</string>
+    <string name="youtube_staying">Of 100 people who start it, about %1$d are still there at the last part.</string>
+    <string name="youtube_views_per_part">Views of each part, from the first to the last</string>
+    <string name="youtube_read_by">Read by %1$s</string>
+    <string name="youtube_reader_unknown">It does not say who reads it.</string>
+    <string name="youtube_computer_voice">Read by a computer, it seems. The description says: “%1$s”</string>
+    <string name="youtube_comments_voice">What listeners say about the voice</string>
+    <string name="youtube_comments">Top comments</string>
+    <string name="youtube_description">About</string>
+    <string name="youtube_show_all">Show all %1$d</string>
+    <string name="youtube_refused">YouTube does not want to answer right now. The connection is fine. Try again in a few minutes.</string>
+
+    <!-- ============ Listening history ============ -->
+    <string name="history_title">Listening history</string>
+    <string name="history_recent">Recently played</string>
+    <string name="history_most">Most played</string>
+    <string name="history_empty">Songs you play for at least 30 seconds show up here.</string>
+    <string name="history_play_all">Play all (%1$d)</string>
+    <plurals name="history_plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <string name="history_clear">Clear history</string>
+    <string name="history_settings_title">Listening history</string>
+    <string name="history_settings_summary">Recently played and most played</string>
+
+    <!-- ============ Library filter ============ -->
+    <string name="filter_title">Filter library</string>
+    <string name="filter_explainer">Hides things that are not music — WhatsApp voice notes, call recordings, ringtones, video files — so your library only shows songs.\n\nNothing is ever deleted. Hidden files stay on your phone and you can put any of them back.</string>
+
+    <string name="filter_enable">Hide non-music</string>
+    <string name="filter_enable_summary">Turning this off shows everything again straight away</string>
+
+    <string name="filter_what_to_hide">What counts as junk</string>
+    <string name="filter_voice_notes">Voice notes and recordings</string>
+    <string name="filter_voice_notes_summary">WhatsApp, Telegram, Signal, call and voice recorders</string>
+    <string name="filter_ringtones">Ringtones, alarms and notification sounds</string>
+    <string name="filter_video">Video files</string>
+    <string name="filter_short">Short untagged clips</string>
+    <string name="filter_short_summary">Under 30 seconds with no artist or album. Tagged short tracks are kept.</string>
+    <string name="filter_long_audio">Long audio (10 min and over)</string>
+    <string name="filter_long_audio_summary">Audiobooks, mixes, recorded talks. Still playable under Podcasts › On this phone.</string>
+    <string name="filter_podcasts">Podcasts and audiobooks</string>
+    <string name="filter_podcasts_summary">Off by default — these are real audio, just not songs</string>
+
+    <string name="filter_auto">Keep it clean automatically</string>
+    <string name="filter_auto_summary">Re-check when new audio appears, so new voice notes never pile up. Only new files are looked at.</string>
+
+    <string name="filter_ai">Ask an AI about the leftovers</string>
+    <string name="filter_ai_summary">Only for files the rules above cannot place. Usually a handful.</string>
+    <string name="filter_api_key">OpenRouter API key</string>
+    <string name="filter_api_key_help">Stored only on this device. Get one at openrouter.ai/keys</string>
+    <string name="filter_model">Model</string>
+    <string name="filter_model_help">Any OpenRouter model id. Default: %1$s</string>
+    <string name="filter_privacy">Only filenames, folders, durations and tags are sent. Your audio never leaves the phone.</string>
+
+    <string name="filter_scan">Scan library</string>
+    <string name="filter_scanning">Scanning…</string>
+    <string name="filter_stage_querying">Reading your library…</string>
+    <string name="filter_stage_classifying">Sorting %1$d of %2$d…</string>
+    <string name="filter_stage_ai">Asking the AI about %1$d of %2$d…</string>
+    <string name="filter_stage_saving">Applying…</string>
+
+    <string name="filter_result_hidden">Hid %1$d of %2$d files</string>
+    <string name="filter_result_kept">%1$d kept as music, %2$d left visible because they were unclear</string>
+    <string name="filter_result_ai">The AI settled %1$d of %2$d unclear files</string>
+    <string name="filter_result_deferred">%1$d more were held back to keep the cost down — scan again to continue</string>
+    <string name="filter_unhide_all">Show everything again</string>
+    <string name="filter_review">Hidden files</string>
+    <string name="filter_keep">Keep</string>
+
+    <string name="filter_settings_title">Filter library</string>
+    <string name="filter_settings_summary">Hide voice notes, recordings and other non-music</string>
+
+    <!-- Playback (patched into upstream Behaviour settings) -->
+    <string name="extras_resume_title">Resume after other apps finish playing</string>
+    <string name="extras_resume_summary">When a video or another app takes over the sound, start playing again once it has been quiet for a few seconds. Calls always pause and resume on their own.</string>
+
+    <!-- Home tab -->
+    <string name="home_tab">Home</string>
+    <string name="home_continue">Continue listening</string>
+    <string name="home_recently_added">Recently added</string>
+    <string name="home_most_played">Your most played</string>
+    <string name="home_new_episodes">New episodes</string>
+    <string name="home_add_songs">Add songs</string>
+    <string name="home_podcasts">Podcasts</string>
+    <string name="home_history">History</string>
+    <string name="home_empty_title">Home fills up as you listen</string>
+    <string name="home_empty_body">Songs you play, podcasts and books you are halfway through, and everything new in your library show up here.</string>
+
+    <!-- Updates & backup -->
+    <string name="app_settings_title">Updates &amp; backup</string>
+    <string name="app_settings_summary">New versions, and a copy of your podcasts, history and settings</string>
+    <string name="app_title">Updates &amp; backup</string>
+    <string name="app_updates">Updates</string>
+    <string name="app_version">You have version %1$s</string>
+    <string name="app_checking">Checking GitHub for a newer version…</string>
+    <string name="app_check_failed">Could not reach GitHub.</string>
+    <string name="app_check_again">Check again</string>
+    <string name="app_up_to_date">You have the latest version.</string>
+    <string name="app_update_available">Version %1$s is available</string>
+    <string name="app_update_tap">Tap to see what is new and download it</string>
+    <string name="app_install_over">Install it over this one — do not uninstall first, or your podcasts and history go with it.</string>
+    <string name="app_download_apk">Download APK</string>
+    <string name="app_release_page">Release page</string>
+    <string name="app_auto_check">Check automatically</string>
+    <string name="app_auto_check_summary">Once a day; a notification when there is something new</string>
+    <string name="app_updates_channel">App updates</string>
+    <string name="app_backup">Backup</string>
+    <string name="app_backup_explainer">Followed podcasts, where you are in each episode, listening history, imported playlists and settings. Songs are files in Music/ and are safe on their own; downloaded episodes and YouTube cookies are not in the backup.</string>
+    <string name="app_backup_now">Back up to a file</string>
+    <string name="app_restore">Restore</string>
+    <string name="app_backup_saved">Backup saved</string>
+    <string name="app_backup_failed">Could not do that</string>
+    <string name="app_auto_backup">Daily backup to Download/Gramophone</string>
+    <string name="app_auto_backup_summary">So an uninstall does not lose it all: reinstall, Restore, pick extras-backup.json</string>
+    <string name="app_auto_backup_last">Last copy %1$s</string>
+    <string name="app_restore_title">Restore this backup?</string>
+    <string name="app_restore_body">Made %1$s. Followed shows: %2$d. Songs in listening history: %3$d.\n\nIt replaces what is here now, and the app restarts.</string>
+    <string name="app_restore_confirm">Restore and restart</string>
+
+    <!-- v0.3.1 -->
+    <string name="podcast_move_to_songs">Move to songs</string>
+    <string name="podcast_move_to_songs_started">Moving “%1$s” to your songs</string>
+    <string name="podcast_remove_episode">Remove from Podcasts</string>
+    <string name="podcast_remove_show">Remove show</string>
+    <string name="podcast_remove_show_title">Remove “%1$s”?</string>
+    <string name="podcast_remove_show_body">It disappears from Podcasts and its downloaded episodes (%1$s) are deleted. Songs in your library are not touched.</string>
+    <string name="podcast_remove_show_body_none">It disappears from Podcasts. Nothing downloaded is deleted.</string>
+    <string name="podcast_remove">Remove</string>
+    <string name="ytdlp_dismiss">Remove from list</string>
+    <string name="extras_interruption_title">When another app plays sound</string>
+    <string name="extras_duck_title">Music volume underneath</string>
+    <string name="extras_duck_summary">Percent, for “lower the volume”. Calls and meetings always pause.</string>
+    <plurals name="ytdlp_notification_more">
+        <item quantity="one">%1$d more queued</item>
+        <item quantity="other">%1$d more queued</item>
+    </plurals>
+
+    <!-- v0.3.2: library tools, stats, fades -->
+    <string name="tools_settings_title">Library tools</string>
+    <string name="tools_settings_summary">Add missing covers, smart playlists</string>
+    <string name="tools_title">Library tools</string>
+    <string name="tools_covers_title">Missing covers</string>
+    <string name="tools_covers_explainer">Finds songs with no album art, looks each one up on iTunes and Deezer by its artist and title, and adds the cover to the file. You see every cover before anything changes, and Android asks once before files from other apps are touched.</string>
+    <string name="tools_covers_find">Find missing covers</string>
+    <string name="tools_covers_scanning">Checking songs… %1$d of %2$d</string>
+    <string name="tools_covers_looking">Looking up covers… %1$d of %2$d</string>
+    <string name="tools_covers_writing">Adding covers… %1$d of %2$d</string>
+    <string name="tools_covers_none_missing">Every song already has a cover.</string>
+    <string name="tools_covers_summary">%1$d songs have no cover. Found one for %2$d — untick any that look wrong.</string>
+    <string name="tools_covers_summary_none">%1$d songs have no cover, and iTunes and Deezer had no match for any of them.</string>
+    <string name="tools_covers_no_match">No match found for %1$d.</string>
+    <string name="tools_covers_unsupported">%1$d are Opus/Ogg files, which cannot take a cover this way.</string>
+    <plurals name="tools_covers_apply">
+        <item quantity="one">Add %1$d cover</item>
+        <item quantity="other">Add %1$d covers</item>
+    </plurals>
+    <plurals name="tools_covers_done">
+        <item quantity="one">Added a cover to %1$d song.</item>
+        <item quantity="other">Added covers to %1$d songs.</item>
+    </plurals>
+    <string name="tools_covers_again">Check again</string>
+    <string name="tools_covers_denied">Nothing was changed — Android did not get permission to edit the files.</string>
+    <string name="tools_smart_title">Smart playlists</string>
+    <string name="tools_smart_explainer">Playlists that keep themselves up to date, in the Playlists tab like your own. Switching this off deletes them.</string>
+    <plurals name="tools_smart_count">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="tools_smart_last">Updated %1$s</string>
+    <string name="tools_smart_just_now">just now</string>
+    <string name="tools_smart_never">Not made yet</string>
+    <string name="tools_smart_update">Update now</string>
+    <string name="stats_title">Your stats</string>
+    <string name="stats_all_time">All time</string>
+    <string name="stats_empty">Nothing played in this time. Older play counts are under All time.</string>
+    <string name="stats_minutes_label">Minutes listened</string>
+    <string name="stats_hours">That is %1$s hours</string>
+    <string name="stats_plays">plays</string>
+    <string name="stats_songs">songs</string>
+    <string name="stats_artists">artists</string>
+    <string name="stats_top_artists">Top artists</string>
+    <string name="stats_top_songs">Top songs</string>
+    <string name="stats_top_albums">Top albums</string>
+    <string name="stats_when">When you listen</string>
+    <string name="stats_peak_hour">Mostly around %1$s</string>
+    <string name="stats_streak">%1$d days in a row — your longest streak</string>
+    <string name="home_stats">Your stats</string>
+    <string name="extras_crossfade_title">Fade between songs (seconds)</string>
+    <string name="extras_crossfade_summary">Seconds; 0 is off</string>
+
+    <!-- v0.4.0: same volume, album versions, better copies, headphone EQ, suggestions, wrapped -->
+    <string name="extras_same_volume_title">Same volume for every song</string>
+    <string name="extras_same_volume_summary">Quiet and loud songs play equally loud. Song files are not changed.</string>
+    <string name="extras_same_volume_measuring">Listening to your songs once: %1$d of %2$d done. The rest use a good guess.</string>
+    <string name="eq_title">Headphone sound</string>
+    <string name="eq_row_summary">Correct the sound of your headphone model</string>
+    <string name="eq_row_on">On for %1$s</string>
+    <string name="eq_row_off">Off for %1$s</string>
+    <string name="eq_intro">Every headphone adds its own colour: too much bass, sharp treble. Pick your model and the app evens it out.</string>
+    <string name="eq_connect_title">Connect your headphones first</string>
+    <string name="eq_connect_body">Then pick your model here. Each pair remembers its own, and the phone speaker is never changed.</string>
+    <string name="eq_wired">Wired headphones</string>
+    <string name="eq_no_model">No model picked yet</string>
+    <string name="eq_use">Use %1$s</string>
+    <string name="eq_search">Search your model</string>
+    <string name="eq_not_found">No such model in the list. Try fewer words, or a model from the same series.</string>
+    <string name="eq_change">Change model</string>
+    <string name="eq_remove">Remove</string>
+    <string name="eq_quieter">Plays a little quieter, because lifting the bass needs room. Turn the volume up a step before you compare.</string>
+    <string name="eq_others">Your other headphones</string>
+    <string name="eq_bass">Bass</string>
+    <string name="eq_treble">Treble</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_next">Next song</string>
+    <string name="player_offline">No internet connection, and this is not downloaded.</string>
+    <string name="suggest_title">Similar songs</string>
+    <string name="suggest_looking">Looking for songs that go with this one…</string>
+    <string name="suggest_unknown">YouTube Music does not know this song, so there is nothing to compare it with. Songs with a clear title and artist work best.</string>
+    <string name="suggest_no_connection">Could not reach YouTube. Check the connection and try again.</string>
+    <string name="suggest_incomplete">YouTube did not give the whole list this time.</string>
+    <string name="suggest_retry">Try again</string>
+    <string name="suggest_radio">Play a mix like this</string>
+    <string name="suggest_album">From the same album: %1$s</string>
+    <string name="suggest_popular">Popular by %1$s</string>
+    <string name="suggest_similar">Goes well with it</string>
+    <string name="suggest_more">Show all</string>
+    <string name="suggest_loading_more">Loading…</string>
+    <string name="suggest_plays">%1$s plays</string>
+    <string name="suggest_starting">Starting…</string>
+    <string name="suggest_download">Download</string>
+    <string name="suggest_downloading">Downloading %1$s</string>
+    <string name="home_suggested">Suggested for you</string>
+    <string name="home_wrap_line">%1$s min · %2$s</string>
+    <string name="stats_week">Week</string>
+    <string name="stats_month">Month</string>
+    <string name="stats_year">Year</string>
+    <string name="stats_earlier">Earlier</string>
+    <string name="stats_later">Later</string>
+    <string name="stats_open_wrap">Open your Wrapped</string>
+    <string name="wrap_this_week">Your week</string>
+    <string name="wrap_last_week">Your last week</string>
+    <string name="wrap_week">Your week</string>
+    <string name="wrap_your">Your %1$s</string>
+    <string name="wrap_so_far">so far</string>
+    <string name="wrap_empty">Nothing played in this time yet. Play some music and come back.</string>
+    <string name="wrap_close">Close</string>
+    <string name="wrap_listened">You listened for</string>
+    <string name="wrap_minutes">minutes</string>
+    <plurals name="wrap_hours">
+        <item quantity="one">That is about %1$s hour.</item>
+        <item quantity="other">That is about %1$s hours.</item>
+    </plurals>
+    <string name="wrap_same_as_before">About the same as the time before.</string>
+    <string name="wrap_times_before">%1$s times as much as the time before.</string>
+    <string name="wrap_more_than_before">%1$d%% more than the time before.</string>
+    <string name="wrap_less_than_before">%1$d%% less than the time before.</string>
+    <string name="wrap_top_song">Your top song</string>
+    <plurals name="wrap_played">
+        <item quantity="one">Played once</item>
+        <item quantity="other">Played %1$s times</item>
+    </plurals>
+    <string name="wrap_top_songs">Your top songs</string>
+    <string name="wrap_top_artist">Your top artist</string>
+    <plurals name="wrap_plays">
+        <item quantity="one">%1$s play</item>
+        <item quantity="other">%1$s plays</item>
+    </plurals>
+    <string name="wrap_you_are">You are</string>
+    <string name="wrap_morning">a morning listener</string>
+    <string name="wrap_afternoon">an afternoon listener</string>
+    <string name="wrap_evening">an evening listener</string>
+    <string name="wrap_night">a night owl</string>
+    <string name="wrap_day_part">%1$d%% of your songs played between %2$s and %3$s.</string>
+    <string name="wrap_found">You found</string>
+    <plurals name="wrap_new_songs">
+        <item quantity="one">new song</item>
+        <item quantity="other">new songs</item>
+    </plurals>
+    <string name="wrap_share">Share</string>
+    <string name="wrap_share_failed">Could not make the picture.</string>
+    <string name="upgrade_title">Upgrade my library</string>
+    <string name="upgrade_row">Finds weak songs and music videos, and offers the album version.</string>
+    <string name="upgrade_intro">Finds songs that sound weak, or that were made from a music video, and looks for the album version. You tick what to change. Title, cover, playlists and play counts stay as they are, and the old sound is kept for two weeks.</string>
+    <string name="upgrade_best">Best quality</string>
+    <string name="upgrade_good">Good, the most YouTube gives</string>
+    <string name="upgrade_weak">Weak</string>
+    <string name="upgrade_measured">All songs are checked.</string>
+    <string name="upgrade_measuring">Checked %1$d of %2$d songs so far. The rest follow by themselves while the app is open.</string>
+    <string name="upgrade_look">Find better versions</string>
+    <string name="upgrade_look_again">Look again</string>
+    <string name="upgrade_listening">The app listens to every song first. That takes a few minutes, only this once.</string>
+    <string name="upgrade_dont_wait">Show what is ready now</string>
+    <string name="upgrade_looking">Looking… %1$d of %2$d</string>
+    <string name="upgrade_none">Nothing to improve: no better version was found for any song.</string>
+    <string name="upgrade_none_yet">Nothing to improve among the songs checked so far.</string>
+    <plurals name="upgrade_found">
+        <item quantity="one">%1$d song can be better</item>
+        <item quantity="other">%1$d songs can be better</item>
+    </plurals>
+    <plurals name="upgrade_no_match">
+        <item quantity="one">%1$d weak song has no sure match on YouTube Music, so it is left alone.</item>
+        <item quantity="other">%1$d weak songs have no sure match on YouTube Music, so they are left alone.</item>
+    </plurals>
+    <plurals name="upgrade_other_format">
+        <item quantity="one">%1$d song is in a format that cannot be swapped.</item>
+        <item quantity="other">%1$d songs are in a format that cannot be swapped.</item>
+    </plurals>
+    <string name="upgrade_start">Upgrade %1$d</string>
+    <string name="upgrade_tick_all">Tick all</string>
+    <string name="upgrade_untick_all">Untick all</string>
+    <string name="upgrade_why_weak">Weak sound (%1$d kbps)</string>
+    <string name="upgrade_why_video">Made from a music video</string>
+    <string name="upgrade_to">New: %1$s</string>
+    <string name="upgrade_listen">Listen to the new version</string>
+    <string name="upgrade_working">Getting the better version…</string>
+    <string name="upgrade_done">Upgraded</string>
+    <plurals name="upgrade_notification">
+        <item quantity="one">%1$d song sounds better now</item>
+        <item quantity="other">%1$d songs sound better now</item>
+    </plurals>
+    <string name="upgrade_denied">Nothing was changed. Android did not get permission to edit the songs.</string>
+    <string name="upgrade_past">Upgraded songs</string>
+    <string name="upgrade_past_explainer">The old sound can be put back for two weeks.</string>
+    <string name="upgrade_put_back">Put back</string>
+    <string name="upgrade_restored">%1$s has its old sound back.</string>
+    <string name="upgrade_restore_failed">Could not put the old sound of %1$s back. Try again.</string>
+    <string name="upgrade_interrupted">%1$s was cut off while it was being upgraded. Put its old sound back to repair it.</string>
+    <string name="eq_credit">%1$s models, measured and corrected by the AutoEq project (Jaakko Pasanen, MIT licence).</string>
+</resources>

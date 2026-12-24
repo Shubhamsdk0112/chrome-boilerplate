@@ -1,0 +1,72 @@
+{
+ "payloads": [
+  {
+   "commentEntityPayload": {
+    "properties": {
+     "content": {
+      "content": "Great story, heard it twice on the train."
+     },
+     "publishedTime": "2 years ago",
+     "replyLevel": 0
+    },
+    "author": {
+     "displayName": "@listener0"
+    },
+    "toolbar": {
+     "likeCountNotliked": "1.2K"
+    }
+   }
+  },
+  {
+   "commentEntityPayload": {
+    "properties": {
+     "content": {
+      "content": "The narrator gives every character a voice of their own."
+     },
+     "publishedTime": "4 weeks ago",
+     "replyLevel": 0
+    },
+    "author": {
+     "displayName": "@listener1"
+    },
+    "toolbar": {
+     "likeCountNotliked": "245"
+    }
+   }
+  },
+  {
+   "commentEntityPayload": {
+    "properties": {
+     "content": {
+      "content": "Is this an AI voice?"
+     },
+     "publishedTime": "2 years ago",
+     "replyLevel": 0
+    },
+    "author": {
+     "displayName": "@listener2"
+    },
+    "toolbar": {
+     "likeCountNotliked": " "
+    }
+   }
+  },
+  {
+   "commentEntityPayload": {
+    "properties": {
+     "content": {
+      "content": "I answer somebody else about the voice."
+     },
+     "publishedTime": "2 years ago",
+     "replyLevel": 1
+    },
+    "author": {
+     "displayName": "@listener3"
+    },
+    "toolbar": {
+     "likeCountNotliked": "9"
+    }
+   }
+  }
+ ]
+}

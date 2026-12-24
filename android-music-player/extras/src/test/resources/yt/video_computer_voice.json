@@ -1,0 +1,249 @@
+{
+ "contents": [
+  {
+   "videoPrimaryInfoRenderer": {
+    "title": {
+     "runs": [
+      {
+       "text": "The Blue Castle by L.M. Montgomery | Full Audiobook"
+      }
+     ]
+    },
+    "viewCount": {
+     "videoViewCountRenderer": {
+      "viewCount": {
+       "simpleText": "58,297 views"
+      },
+      "shortViewCount": {
+       "simpleText": "58K views"
+      },
+      "originalViewCount": "0"
+     }
+    },
+    "dateText": {
+     "simpleText": "Oct 23, 2026"
+    },
+    "relativeDateText": {
+     "simpleText": "2 months ago"
+    },
+    "videoActions": {
+     "likeButtonViewModel": {
+      "buttonViewModel": {
+       "iconName": "LIKE",
+       "title": "515",
+       "accessibilityText": "like this video along with 515 other people"
+      }
+     }
+    }
+   }
+  },
+  {
+   "videoSecondaryInfoRenderer": {
+    "owner": {
+     "videoOwnerRenderer": {
+      "title": {
+       "runs": [
+        {
+         "text": "Gates of Imagination",
+         "navigationEndpoint": {
+          "browseEndpoint": {
+           "browseId": "UC61NF20ZcIsbzJB7_IyURsQ"
+          }
+         }
+        }
+       ]
+      },
+      "subscriberCountText": {
+       "simpleText": "241K subscribers"
+      }
+     }
+    },
+    "attributedDescription": {
+     "content": "The Blue Castle by L.M. Montgomery - full unabridged audiobook. A heartwarming classic romance from the beloved author of Anne of Green Gables, about a woman who decides, at last, to live life on her own terms.\n\nValancy Stirling is twenty-nine, unmarried, and utterly overlooked. She lives under the thumb of her domineering mother and a judgmental family in a small Ontario town, escaping only into daydreams of her imaginary Blue Castle. Then a doctor's letter tells her she has only a year to live – and Valancy stops being afraid. She speaks her mind, scandalizes her relatives, leaves home, and makes a bold choice that leads her to the wild lakes and forests of Muskoka and to the mysterious, much-gossiped-about Barney Snaith.\n\nFirst published in 1926, The Blue Castle is one of Lucy Maud Montgomery's few novels written for adults, and today it is a cult favorite among readers who love slow-burn romance, found freedom, nature writing, and gentle humor. Often called the perfect comfort read, it is a story about courage, self-discovery, and finding joy in an ordinary life.\n\nPerfect for relaxing, bedtime listening, commuting, or anyone who loved Anne of Green Gables, Emily of New Moon, Jane Austen, or cozy classic literature.\n\n📖 About the author\nLucy Maud Montgomery (1874–1942) was a Canadian novelist best known for Anne of Green Gables. Her books, full of vivid landscapes, warm humor, and memorable heroines, have been read by millions around the world.\n\n⏱️ Chapters\n00:00:00 Introduction\n00:00:11 Chapter I\n00:21:55 Chapter II\n00:29:07 Chapter III\n00:39:34 Chapter IV\n00:44:11 Chapter V\n00:52:53 Chapter VI\n01:03:28 Chapter VII\n01:16:36 Chapter VIII\n01:35:41 Chapter IX\n01:44:38 Chapter X\n01:57:02 Chapter XI\n02:21:56 Chapter XII\n02:25:13 Chapter XIII\n02:30:23 Chapter XIV\n02:43:54 Chapter XV\n02:50:03 Chapter XVI\n02:55:29 Chapter XVII\n03:03:03 Chapter XVIII\n03:14:47 Chapter XIX\n03:27:16 Chapter XX\n03:45:21 Chapter XXI\n03:59:07 Chapter XXII\n04:03:20 Chapter XXIII\n04:10:07 Chapter XXIV\n04:16:21 Chapter XXV\n04:24:49 Chapter XXVI\n04:34:47 Chapter XXVII\n04:57:01 Chapter XXVIII\n05:05:05 Chapter XXIX\n05:13:41 Chapter XXX\n05:21:07 Chapter XXXI\n05:35:18 Chapter XXXII\n05:44:31 Chapter XXXIII\n05:49:10 Chapter XXXIV\n05:56:05 Chapter XXXV\n06:04:05 Chapter XXXVI\n06:07:26 Chapter XXXVII\n06:14:08 Chapter XXXVIII\n06:35:12 Chapter XXXIX\n06:41:36 Chapter XL\n06:54:46 Chapter XLI\n06:59:07 Chapter XLII\n07:17:28 Chapter XLIII\n07:20:18 Chapter XLIV\n07:22:20 Chapter XLV\n\n🎙️ About the narration\nThis audiobook is narrated using AI text-to-speech. \"Olivia Lane\" is the name of the synthetic voice, not a real human narrator.\n\n🏰 About Us\nGates of Imagination brings classic literature back to life as full-length audiobooks: romance, adventure, mystery, horror, and timeless classics, free for everyone. If you enjoy our work and want to help us create more, you can support us here:\n☕ Buy Me a Coffee: https://buymeacoffee.com/goi.audiobooks\n🎧 Patreon (extra audiobooks for supporters):   / gates_of_imagination  \n\nFollow us:\nFacebook:   / gates.of.imagination.fb  \nX: https://x.com/gates_of_imagin\n\n#audiobook #TheBlueCastle #LMMontgomery #classicromance #fullaudiobook"
+    }
+   }
+  },
+  {
+   "itemSectionRenderer": {
+    "contents": [
+     {
+      "continuationItemRenderer": {
+       "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+       "continuationEndpoint": {
+        "continuationCommand": {
+         "token": "Eg0SC09SWjlfcTZmNGJvGAYyJSIRIgtPUlo5X3E2ZjRibzAAeAJCEGNvbW1lbnRzLXNlY3Rpb24%3D",
+         "request": "CONTINUATION_REQUEST_TYPE_WATCH_NEXT"
+        }
+       }
+      }
+     }
+    ],
+    "header": {
+     "commentsHeaderRenderer": {
+      "countText": {
+       "runs": [
+        {
+         "text": "Comments"
+        }
+       ]
+      },
+      "screenReaderOnly": true
+     }
+    },
+    "sectionIdentifier": "comment-item-section",
+    "targetId": "comments-section"
+   }
+  }
+ ],
+ "engagementPanels": [
+  {
+   "engagementPanelTitleHeaderRenderer": {
+    "title": {
+     "runs": [
+      {
+       "text": "Comments"
+      }
+     ]
+    },
+    "contextualInfo": {
+     "runs": [
+      {
+       "text": "28"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "engagementPanelTitleHeaderRenderer": {
+    "title": {
+     "runs": [
+      {
+       "text": "In this video"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Introduction"
+    },
+    "timeDescription": {
+     "simpleText": "0:00"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter I"
+    },
+    "timeDescription": {
+     "simpleText": "0:11"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter II"
+    },
+    "timeDescription": {
+     "simpleText": "21:55"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter III"
+    },
+    "timeDescription": {
+     "simpleText": "29:07"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter IV"
+    },
+    "timeDescription": {
+     "simpleText": "39:34"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter V"
+    },
+    "timeDescription": {
+     "simpleText": "44:11"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Introduction"
+    },
+    "timeDescription": {
+     "simpleText": "0:00"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter I"
+    },
+    "timeDescription": {
+     "simpleText": "0:11"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter II"
+    },
+    "timeDescription": {
+     "simpleText": "21:55"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter III"
+    },
+    "timeDescription": {
+     "simpleText": "29:07"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter IV"
+    },
+    "timeDescription": {
+     "simpleText": "39:34"
+    }
+   }
+  },
+  {
+   "macroMarkersListItemRenderer": {
+    "title": {
+     "simpleText": "Chapter V"
+    },
+    "timeDescription": {
+     "simpleText": "44:11"
+    }
+   }
+  }
+ ]
+}

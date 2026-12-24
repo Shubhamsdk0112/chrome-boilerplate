@@ -1,0 +1,831 @@
+{
+ "metadata": {
+  "channelMetadataRenderer": {
+   "title": "Gates of Imagination",
+   "avatar": {
+    "thumbnails": [
+     {
+      "url": "https://yt3.googleusercontent.com/52NVYVK4tcGZ3QzwW8W906mB9KjPyEinY4KGsex1_00VLgrgJNqG25rlZVywxo81Zsav5_6O=s900-c-k-c0x00ffffff-no-rj",
+      "width": 900,
+      "height": 900
+     }
+    ]
+   }
+  }
+ },
+ "contents": [
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/arGYp6EBYzs/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDahPuDUogYsPILT6VWJPoz_uNuyg",
+         "width": 360,
+         "height": 202
+        },
+        {
+         "url": "https://i.ytimg.com/vi/arGYp6EBYzs/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCzKJQjI-uM6rLmx_Jf-EFnhxc3vw",
+         "width": 720,
+         "height": 404
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "5:44",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "arGYp6EBYzs",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "animatedThumbnailOverlayViewModel": {
+         "thumbnail": {
+          "sources": [
+           {
+            "url": "https://i.ytimg.com/an_webp/arGYp6EBYzs/mqdefault_6s.webp?du=3000&sqp=CJPhsdkG&rs=AOn4CLC1SeOkSMro4-Q3-PHhL35v6NhuVQ",
+            "width": 320,
+            "height": 180
+           }
+          ]
+         }
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "YouTube Demonetized Us Again – Here’s the Whole Story"
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "31K views"
+            }
+           },
+           {
+            "text": {
+             "content": "1 month ago"
+            },
+            "accessibilityLabel": "1 month ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "arGYp6EBYzs",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+    "themedPalette": {
+     "lightThemePalette": {
+      "baseBackground": 4294440951,
+      "raisedBackground": 4294440951,
+      "additiveBackground": 562530183,
+      "textPrimary": 4280295456,
+      "textSecondary": 4283716692,
+      "outline": 858796080,
+      "keyLight": 4291085508,
+      "collectionStack": 4289111718,
+      "invertedBackground": 4283716692,
+      "textPrimaryInverse": 4294440951,
+      "textDisabled": 2133864496,
+      "dropShadow": 428312455,
+      "cardOutline": 176654215,
+      "overlayBackground": 3424657440,
+      "overlayTextPrimary": 4294440951,
+      "solidWash": 4281348144,
+      "solidRim": 4280295456,
+      "overlaySolidWash": 4293783021,
+      "overlaySolidRim": 4294440951,
+      "tonalWash": 2583164919,
+      "tonalRim": 201852936,
+      "overlayTonalWash": 435681271,
+      "overlayTonalRim": 435681271,
+      "outlineRim": 1278226480,
+      "overlayOutlineRim": 870244062,
+      "solidWashInverse": 4292796126,
+      "solidRimInverse": 2146299373,
+      "tonalWashInverse": 653785079,
+      "tonalRimInverse": 653127149,
+      "outlineRimInverse": 653785079,
+      "solidBackground": 4281348144,
+      "solidBackgroundInverse": 4289111718,
+      "tonalBackground": 866559654,
+      "tonalBackgroundInverse": 434036446,
+      "outlineInverse": 871230957,
+      "directionalLightStopPrimary": 4293783021,
+      "directionalLightStopSecondary": 4294440951,
+      "primary": 4278716424,
+      "filledStateLayer": 4280295456,
+      "tonalTouchLight": 4294440951,
+      "tonalHoverLight": 3438145005,
+      "tonalStateLayer": 419956744,
+      "overlayDisabledContainer": 870244062,
+      "overlayTonalTouchLight": 1290661357,
+      "overlayTonalHoverLight": 1290661357,
+      "overlayTonalStateLayer": 435681271,
+      "disabledContainer": 419956744,
+      "filledTouchLight": 4283716692,
+      "filledHoverLight": 4282532418,
+      "onOverlayDisabledContainer": 2583164919,
+      "overlayTonalContainer": 2582506989,
+      "overlayOutline": 871888887,
+      "onFilledContainer": 4294440951,
+      "filledContainer": 4279176975,
+      "tonalContainer": 639639584,
+      "overlayPrimary": 4294440951,
+      "onOverlayFilledContainer": 4278716424,
+      "overlayFilledTouchLight": 4294440951,
+      "overlayFilledHoverLight": 4293783021,
+      "overlayFilledStateLayer": 4291085508,
+      "overlayFilledContainer": 4292796126,
+      "onDisabledContainer": 1711802376,
+      "temporaryOutline": 858796080
+     },
+     "darkThemePalette": {
+      "baseBackground": 4279176975,
+      "raisedBackground": 4280295456,
+      "additiveBackground": 730302343,
+      "textPrimary": 4293783021,
+      "textSecondary": 4291085508,
+      "outline": 1071570654,
+      "keyLight": 4282532418,
+      "collectionStack": 4283716692,
+      "invertedBackground": 4289111718,
+      "textPrimaryInverse": 4279176975,
+      "textDisabled": 2145312478,
+      "dropShadow": 428312455,
+      "cardOutline": 176654215,
+      "overlayBackground": 3424657440,
+      "overlayTextPrimary": 4294440951,
+      "solidWash": 4293783021,
+      "solidRim": 4294440951,
+      "overlaySolidWash": 4293783021,
+      "overlaySolidRim": 4294440951,
+      "tonalWash": 215932638,
+      "tonalRim": 217577463,
+      "overlayTonalWash": 435681271,
+      "overlayTonalRim": 435681271,
+      "outlineRim": 870244062,
+      "overlayOutlineRim": 870244062,
+      "solidWashInverse": 4283716692,
+      "solidRimInverse": 870244062,
+      "tonalWashInverse": 871888887,
+      "tonalRimInverse": 868533444,
+      "outlineRimInverse": 1291319287,
+      "solidBackground": 4289111718,
+      "solidBackgroundInverse": 4281348144,
+      "tonalBackground": 434036446,
+      "tonalBackgroundInverse": 866559654,
+      "outlineInverse": 858796080,
+      "directionalLightStopPrimary": 4280295456,
+      "directionalLightStopSecondary": 4279176975,
+      "primary": 4294440951,
+      "filledStateLayer": 4291085508,
+      "tonalTouchLight": 1072557549,
+      "tonalHoverLight": 653127149,
+      "tonalStateLayer": 435681271,
+      "overlayDisabledContainer": 870244062,
+      "overlayTonalTouchLight": 1290661357,
+      "overlayTonalHoverLight": 1290661357,
+      "overlayTonalStateLayer": 435681271,
+      "disabledContainer": 435681271,
+      "filledTouchLight": 4294440951,
+      "filledHoverLight": 4293783021,
+      "onOverlayDisabledContainer": 2583164919,
+      "overlayTonalContainer": 2582506989,
+      "overlayOutline": 871888887,
+      "onFilledContainer": 4278716424,
+      "filledContainer": 4292796126,
+      "tonalContainer": 434036446,
+      "overlayPrimary": 4294440951,
+      "onOverlayFilledContainer": 4278716424,
+      "overlayFilledTouchLight": 4294440951,
+      "overlayFilledHoverLight": 4293783021,
+      "overlayFilledStateLayer": 4291085508,
+      "overlayFilledContainer": 4292796126,
+      "onDisabledContainer": 1727526903,
+      "temporaryOutline": 870244062
+     }
+    }
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/sU0MS8ohL-s/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLC75D0UxzGy2Q236oxcewjexAeNxw",
+         "width": 360,
+         "height": 202
+        },
+        {
+         "url": "https://i.ytimg.com/vi/sU0MS8ohL-s/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCPGCwKIItwi4TS_RgVFZR_XbeQ7Q",
+         "width": 720,
+         "height": 404
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "1:17:29",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "sU0MS8ohL-s",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "animatedThumbnailOverlayViewModel": {
+         "thumbnail": {
+          "sources": [
+           {
+            "url": "https://i.ytimg.com/an_webp/sU0MS8ohL-s/mqdefault_6s.webp?du=3000&sqp=CIHpsdkG&rs=AOn4CLArTz3mRaADB2E5glYc7SdIBeDwIA",
+            "width": 320,
+            "height": 180
+           }
+          ]
+         }
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "The Legend of Sleepy Hollow 🎃 Washington Irving | Full Halloween Audiobook"
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "18K views"
+            }
+           },
+           {
+            "text": {
+             "content": "1 month ago"
+            },
+            "accessibilityLabel": "1 month ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "sU0MS8ohL-s",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+    "themedPalette": {
+     "lightThemePalette": {
+      "baseBackground": 4294964208,
+      "raisedBackground": 4294964208,
+      "additiveBackground": 566845765,
+      "textPrimary": 4281733898,
+      "textSecondary": 4285416762,
+      "outline": 860561686,
+      "keyLight": 4292720300,
+      "collectionStack": 4290811531,
+      "invertedBackground": 4287574553,
+      "textPrimaryInverse": 4294964208,
+      "textDisabled": 2135630102,
+      "dropShadow": 432628037,
+      "cardOutline": 180969797,
+      "overlayBackground": 3426095882,
+      "overlayTextPrimary": 4294964208,
+      "solidWash": 4283113750,
+      "solidRim": 4281733898,
+      "overlaySolidWash": 4294633184,
+      "overlaySolidRim": 4294964208,
+      "tonalWash": 2583688176,
+      "tonalRim": 202310400,
+      "overlayTonalWash": 436204528,
+      "overlayTonalRim": 436204528,
+      "outlineRim": 1279992086,
+      "overlayOutlineRim": 871551690,
+      "solidWashInverse": 4294103754,
+      "solidRimInverse": 2147149536,
+      "tonalWashInverse": 654308336,
+      "tonalRimInverse": 653977312,
+      "outlineRimInverse": 654308336,
+      "solidBackground": 4283113750,
+      "solidBackgroundInverse": 4290811531,
+      "tonalBackground": 868259467,
+      "tonalBackgroundInverse": 435344074,
+      "outlineInverse": 872081120,
+      "directionalLightStopPrimary": 4294633184,
+      "directionalLightStopSecondary": 4294964208,
+      "primary": 4279173888,
+      "filledStateLayer": 4281733898,
+      "tonalTouchLight": 4294964208,
+      "tonalHoverLight": 3438995168,
+      "tonalStateLayer": 420414208,
+      "overlayDisabledContainer": 871551690,
+      "overlayTonalTouchLight": 1291511520,
+      "overlayTonalHoverLight": 1291511520,
+      "overlayTonalStateLayer": 436204528,
+      "disabledContainer": 420414208,
+      "filledTouchLight": 4285416762,
+      "filledHoverLight": 4284298024,
+      "onOverlayDisabledContainer": 2583688176,
+      "overlayTonalContainer": 2583357152,
+      "overlayOutline": 872412144,
+      "onFilledContainer": 4294964208,
+      "filledContainer": 4280027138,
+      "tonalContainer": 641078026,
+      "overlayPrimary": 4294964208,
+      "onOverlayFilledContainer": 4279173888,
+      "overlayFilledTouchLight": 4294964208,
+      "overlayFilledHoverLight": 4294633184,
+      "overlayFilledStateLayer": 4292720300,
+      "overlayFilledContainer": 4294103754,
+      "onDisabledContainer": 1712259840,
+      "temporaryOutline": 860561686
+     },
+     "darkThemePalette": {
+      "baseBackground": 4280027138,
+      "raisedBackground": 4281733898,
+      "additiveBackground": 734617925,
+      "textPrimary": 4294633184,
+      "textSecondary": 4292720300,
+      "outline": 1072878282,
+      "keyLight": 4284298024,
+      "collectionStack": 4285416762,
+      "invertedBackground": 4293104252,
+      "textPrimaryInverse": 4280027138,
+      "textDisabled": 2146620106,
+      "dropShadow": 432628037,
+      "cardOutline": 180969797,
+      "overlayBackground": 3426095882,
+      "overlayTextPrimary": 4294964208,
+      "solidWash": 4294633184,
+      "solidRim": 4294964208,
+      "overlaySolidWash": 4294633184,
+      "overlaySolidRim": 4294964208,
+      "tonalWash": 217240266,
+      "tonalRim": 218100720,
+      "overlayTonalWash": 436204528,
+      "overlayTonalRim": 436204528,
+      "outlineRim": 871551690,
+      "overlayOutlineRim": 871551690,
+      "solidWashInverse": 4285416762,
+      "solidRimInverse": 871551690,
+      "tonalWashInverse": 872412144,
+      "tonalRimInverse": 870168236,
+      "outlineRimInverse": 1291842544,
+      "solidBackground": 4290811531,
+      "solidBackgroundInverse": 4283113750,
+      "tonalBackground": 435344074,
+      "tonalBackgroundInverse": 868259467,
+      "outlineInverse": 860561686,
+      "directionalLightStopPrimary": 4281733898,
+      "directionalLightStopSecondary": 4280027138,
+      "primary": 4294964208,
+      "filledStateLayer": 4292720300,
+      "tonalTouchLight": 1073407712,
+      "tonalHoverLight": 653977312,
+      "tonalStateLayer": 436204528,
+      "overlayDisabledContainer": 871551690,
+      "overlayTonalTouchLight": 1291511520,
+      "overlayTonalHoverLight": 1291511520,
+      "overlayTonalStateLayer": 436204528,
+      "disabledContainer": 436204528,
+      "filledTouchLight": 4294964208,
+      "filledHoverLight": 4294633184,
+      "onOverlayDisabledContainer": 2583688176,
+      "overlayTonalContainer": 2583357152,
+      "overlayOutline": 872412144,
+      "onFilledContainer": 4279173888,
+      "filledContainer": 4294103754,
+      "tonalContainer": 435344074,
+      "overlayPrimary": 4294964208,
+      "onOverlayFilledContainer": 4279173888,
+      "overlayFilledTouchLight": 4294964208,
+      "overlayFilledHoverLight": 4294633184,
+      "overlayFilledStateLayer": 4292720300,
+      "overlayFilledContainer": 4294103754,
+      "onDisabledContainer": 1728050160,
+      "temporaryOutline": 871551690
+     }
+    }
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/ORZ9_q6f4bo/hq720.jpg?sqp=-oaymwEcCOgCEMoBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLAFlDhaKTzVVzFbUpEW3EKWEcGVIA",
+         "width": 360,
+         "height": 202
+        },
+        {
+         "url": "https://i.ytimg.com/vi/ORZ9_q6f4bo/hq720.jpg?sqp=-oaymwEcCNAFEJQDSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBsl3QniuMzhlOCMNGE8VW5p8AM2A",
+         "width": 720,
+         "height": 404
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "7:24:05",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "ORZ9_q6f4bo",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "animatedThumbnailOverlayViewModel": {
+         "thumbnail": {
+          "sources": [
+           {
+            "url": "https://i.ytimg.com/an_webp/ORZ9_q6f4bo/mqdefault_6s.webp?du=3000&sqp=CJT9sdkG&rs=AOn4CLBPmgMM1tsB-AhC9vR2eiftBZsKSg",
+            "width": 320,
+            "height": 180
+           }
+          ]
+         }
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "The Blue Castle by L.M. Montgomery | Full Audiobook"
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "58K views"
+            }
+           },
+           {
+            "text": {
+             "content": "2 months ago"
+            },
+            "accessibilityLabel": "2 months ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "ORZ9_q6f4bo",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+    "themedPalette": {
+     "lightThemePalette": {
+      "baseBackground": 4293981695,
+      "raisedBackground": 4293981695,
+      "additiveBackground": 558198985,
+      "textPrimary": 4278720568,
+      "textSecondary": 4281223034,
+      "outline": 856761936,
+      "keyLight": 4289051364,
+      "collectionStack": 4286486989,
+      "invertedBackground": 4279845007,
+      "textPrimaryInverse": 4293981695,
+      "textDisabled": 2131830352,
+      "dropShadow": 423981257,
+      "cardOutline": 172323017,
+      "overlayBackground": 3423082552,
+      "overlayTextPrimary": 4293981695,
+      "solidWash": 4279314000,
+      "solidRim": 4278720568,
+      "overlaySolidWash": 4292864251,
+      "overlaySolidRim": 4293981695,
+      "tonalWash": 2582705663,
+      "tonalRim": 201327887,
+      "overlayTonalWash": 435222015,
+      "overlayTonalRim": 435222015,
+      "outlineRim": 1276192336,
+      "overlayOutlineRim": 868734709,
+      "solidWashInverse": 4291286773,
+      "solidRimInverse": 2145380603,
+      "tonalWashInverse": 653325823,
+      "tonalRimInverse": 652208379,
+      "outlineRimInverse": 653325823,
+      "solidBackground": 4279314000,
+      "solidBackgroundInverse": 4286486989,
+      "tonalBackground": 863934925,
+      "tonalBackgroundInverse": 432527093,
+      "outlineInverse": 870312187,
+      "directionalLightStopPrimary": 4292864251,
+      "directionalLightStopSecondary": 4293981695,
+      "primary": 4278191375,
+      "filledStateLayer": 4278720568,
+      "tonalTouchLight": 4293981695,
+      "tonalHoverLight": 3437226235,
+      "tonalStateLayer": 419431695,
+      "overlayDisabledContainer": 868734709,
+      "overlayTonalTouchLight": 1289742587,
+      "overlayTonalHoverLight": 1289742587,
+      "overlayTonalStateLayer": 435222015,
+      "disabledContainer": 419431695,
+      "filledTouchLight": 4281223034,
+      "filledHoverLight": 4280235877,
+      "onOverlayDisabledContainer": 2582705663,
+      "overlayTonalContainer": 2581588219,
+      "overlayOutline": 871429631,
+      "onFilledContainer": 4293981695,
+      "filledContainer": 4278323997,
+      "tonalContainer": 638064696,
+      "overlayPrimary": 4293981695,
+      "onOverlayFilledContainer": 4278191375,
+      "overlayFilledTouchLight": 4293981695,
+      "overlayFilledHoverLight": 4292864251,
+      "overlayFilledStateLayer": 4289051364,
+      "overlayFilledContainer": 4291286773,
+      "onDisabledContainer": 1711277327,
+      "temporaryOutline": 856761936
+     },
+     "darkThemePalette": {
+      "baseBackground": 4278323997,
+      "raisedBackground": 4278720568,
+      "additiveBackground": 725971145,
+      "textPrimary": 4292864251,
+      "textSecondary": 4289051364,
+      "outline": 1070061301,
+      "keyLight": 4280235877,
+      "collectionStack": 4281223034,
+      "invertedBackground": 4286357475,
+      "textPrimaryInverse": 4278323997,
+      "textDisabled": 2143803125,
+      "dropShadow": 423981257,
+      "cardOutline": 172323017,
+      "overlayBackground": 3423082552,
+      "overlayTextPrimary": 4293981695,
+      "solidWash": 4292864251,
+      "solidRim": 4293981695,
+      "overlaySolidWash": 4292864251,
+      "overlaySolidRim": 4293981695,
+      "tonalWash": 214423285,
+      "tonalRim": 217118207,
+      "overlayTonalWash": 435222015,
+      "overlayTonalRim": 435222015,
+      "outlineRim": 868734709,
+      "overlayOutlineRim": 868734709,
+      "solidWashInverse": 4281223034,
+      "solidRimInverse": 868734709,
+      "tonalWashInverse": 871429631,
+      "tonalRimInverse": 866499300,
+      "outlineRimInverse": 1290860031,
+      "solidBackground": 4286486989,
+      "solidBackgroundInverse": 4279314000,
+      "tonalBackground": 432527093,
+      "tonalBackgroundInverse": 863934925,
+      "outlineInverse": 856761936,
+      "directionalLightStopPrimary": 4278720568,
+      "directionalLightStopSecondary": 4278323997,
+      "primary": 4293981695,
+      "filledStateLayer": 4289051364,
+      "tonalTouchLight": 1071638779,
+      "tonalHoverLight": 652208379,
+      "tonalStateLayer": 435222015,
+      "overlayDisabledContainer": 868734709,
+      "overlayTonalTouchLight": 1289742587,
+      "overlayTonalHoverLight": 1289742587,
+      "overlayTonalStateLayer": 435222015,
+      "disabledContainer": 435222015,
+      "filledTouchLight": 4293981695,
+      "filledHoverLight": 4292864251,
+      "onOverlayDisabledContainer": 2582705663,
+      "overlayTonalContainer": 2581588219,
+      "overlayOutline": 871429631,
+      "onFilledContainer": 4278191375,
+      "filledContainer": 4291286773,
+      "tonalContainer": 432527093,
+      "overlayPrimary": 4293981695,
+      "onOverlayFilledContainer": 4278191375,
+      "overlayFilledTouchLight": 4293981695,
+      "overlayFilledHoverLight": 4292864251,
+      "overlayFilledStateLayer": 4289051364,
+      "overlayFilledContainer": 4291286773,
+      "onDisabledContainer": 1727067647,
+      "temporaryOutline": 868734709
+     }
+    }
+   }
+  }
+ ]
+}

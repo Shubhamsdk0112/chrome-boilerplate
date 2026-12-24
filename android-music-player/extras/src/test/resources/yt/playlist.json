@@ -1,0 +1,800 @@
+{
+ "header": {
+  "pageHeaderRenderer": {
+   "pageTitle": "Sherlock Holmes - The Complete Canon. All the novels and all the short stories. Audiobook Videos",
+   "content": {
+    "pageHeaderViewModel": {
+     "metadata": {
+      "contentMetadataViewModel": {
+       "metadataRows": [
+        {
+         "metadataParts": [
+          {
+           "avatarStack": {
+            "avatarStackViewModel": {
+             "text": {
+              "content": "by Sherlock Holmes Stories Magpie Audio"
+             }
+            }
+           }
+          }
+         ]
+        },
+        {
+         "metadataParts": [
+          {
+           "text": {
+            "content": "Playlist"
+           }
+          },
+          {
+           "text": {
+            "content": "78 videos"
+           }
+          },
+          {
+           "text": {
+            "content": "5,948,680 views"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "metadata": {
+  "playlistMetadataRenderer": {
+   "title": "Sherlock Holmes - The Complete Canon. All the novels and all the short stories. Audiobook Videos",
+   "description": "All the Sherlock Holmes recordings presented by Magpie Audio.  All read by Greg Wagland.  Including all 56 of the short stories from The Adventures of Sherlock Holmes, The Return of Sherlock Holmes and The Memoirs of Sherlock Holmes, His Last Bow and The Case-Book of Sherlock Holmes. Also, all four of the Sherlock Holmes novels: The Hound of the Baskervilles (either one complete recording or individual chapters), The Sign of (the) Four, A Study in Scarlet and The Valley of Fear (divided into two parts). \n\nOther playlists are available for the individual short story volumes, Conan Doyle's favourite dozen tales, many of his spooky supernatural stories, E. F. Benson, M. R. James, Pride & Prejudice (brilliantly read by Sally Ann Burnett), and G. K. Chesterton's Father Brown tales.\n\n©Magpie Audio 2012-2023"
+  }
+ },
+ "contents": [
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/9D0bGia4QrI/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLAa6VO83NWnlNY_X8WjK0f5U1Yt4Q",
+         "width": 168,
+         "height": 94
+        },
+        {
+         "url": "https://i.ytimg.com/vi/9D0bGia4QrI/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBl_82bPliJGsPQQC7bclsrx9JlAg",
+         "width": 336,
+         "height": 188
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "50:43",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "9D0bGia4QrI",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "1 A Scandal in Bohemia from The Adventures of Sherlock Holmes  (1892) Audiobook"
+      },
+      "image": {
+       "decoratedAvatarViewModel": {
+        "a11yLabel": "Go to channel Sherlock Holmes Stories Magpie Audio"
+       }
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes Stories Magpie Audio",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 36
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "1.2M views"
+            }
+           },
+           {
+            "text": {
+             "content": "9 years ago"
+            },
+            "accessibilityLabel": "9 years ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "9D0bGia4QrI",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/JniAN3RQcy8/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLA91aMTwQTd3dNii3x_y7jUficgfA",
+         "width": 168,
+         "height": 94
+        },
+        {
+         "url": "https://i.ytimg.com/vi/JniAN3RQcy8/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCgfGBpV-NVQ7g2nfCE3F015WgKRA",
+         "width": 336,
+         "height": 188
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "52:20",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "JniAN3RQcy8",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "2 The Red-Headed League from The Adventures of Sherlock Holmes  (1892) Audiobook"
+      },
+      "image": {
+       "decoratedAvatarViewModel": {
+        "a11yLabel": "Go to channel Sherlock Holmes Stories Magpie Audio"
+       }
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes Stories Magpie Audio",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 36
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "824K views"
+            }
+           },
+           {
+            "text": {
+             "content": "9 years ago"
+            },
+            "accessibilityLabel": "9 years ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "JniAN3RQcy8",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/C8zhDIFsFsI/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLBnsyGVbQ0HEkUaQANW3AHqUpS4lA",
+         "width": 168,
+         "height": 94
+        },
+        {
+         "url": "https://i.ytimg.com/vi/C8zhDIFsFsI/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLDzlucpK3AFPrV5c1s2xTr_OUq8DA",
+         "width": 336,
+         "height": 188
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "40:11",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "C8zhDIFsFsI",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "3 A Case of Identity from The Adventures of Sherlock Holmes  (1892) Audiobook"
+      },
+      "image": {
+       "decoratedAvatarViewModel": {
+        "a11yLabel": "Go to channel Sherlock Holmes Stories Magpie Audio"
+       }
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes Stories Magpie Audio",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 36
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "728K views"
+            }
+           },
+           {
+            "text": {
+             "content": "9 years ago"
+            },
+            "accessibilityLabel": "9 years ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "C8zhDIFsFsI",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/bcTgrYKA8cU/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLDZDVaITS82PZ5gMDkCVOMFUrQgYg",
+         "width": 168,
+         "height": 94
+        },
+        {
+         "url": "https://i.ytimg.com/vi/bcTgrYKA8cU/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLBwKW4pNoRWTF1dWznZ0I7TKPnV_w",
+         "width": 336,
+         "height": 188
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "57:57",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "bcTgrYKA8cU",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "4 The Boscombe Valley Mystery from The Adventures of Sherlock Holmes  (1892) Audiobook"
+      },
+      "image": {
+       "decoratedAvatarViewModel": {
+        "a11yLabel": "Go to channel Sherlock Holmes Stories Magpie Audio"
+       }
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes Stories Magpie Audio",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 36
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "768K views"
+            }
+           },
+           {
+            "text": {
+             "content": "9 years ago"
+            },
+            "accessibilityLabel": "9 years ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "bcTgrYKA8cU",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+   }
+  },
+  {
+   "lockupViewModel": {
+    "contentImage": {
+     "thumbnailViewModel": {
+      "image": {
+       "sources": [
+        {
+         "url": "https://i.ytimg.com/vi/JniAN3RQcy8/hqdefault.jpg?sqp=-oaymwEbCKgBEF5IVfKriqkDDggBFQAAiEIYAXABwAEG&rs=AOn4CLA91aMTwQTd3dNii3x_y7jUficgfA",
+         "width": 168,
+         "height": 94
+        },
+        {
+         "url": "https://i.ytimg.com/vi/JniAN3RQcy8/hqdefault.jpg?sqp=-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBg==&rs=AOn4CLCgfGBpV-NVQ7g2nfCE3F015WgKRA",
+         "width": 336,
+         "height": 188
+        }
+       ]
+      },
+      "overlays": [
+       {
+        "thumbnailBottomOverlayViewModel": {
+         "badges": [
+          {
+           "thumbnailBadgeViewModel": {
+            "text": "52:20",
+            "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
+            "animationActivationTargetId": "JniAN3RQcy8",
+            "animatedText": "Now playing",
+            "animationActivationEntitySelectorType": "THUMBNAIL_BADGE_ANIMATION_ENTITY_SELECTOR_TYPE_PLAYER_STATE"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "thumbnailHoverOverlayToggleActionsViewModel": {
+         "buttons": [
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "WATCH_LATER",
+              "accessibilityText": "Watch later",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          },
+          {
+           "toggleButtonViewModel": {
+            "defaultButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "ADD_TO_QUEUE_TAIL",
+              "accessibilityText": "Add to queue",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "toggledButtonViewModel": {
+             "buttonViewModel": {
+              "iconName": "CHECK",
+              "accessibilityText": "Added",
+              "style": "BUTTON_VIEW_MODEL_STYLE_OVERLAY_DARK",
+              "type": "BUTTON_VIEW_MODEL_TYPE_TONAL",
+              "buttonSize": "BUTTON_VIEW_MODEL_SIZE_COMPACT",
+              "state": "BUTTON_VIEW_MODEL_STATE_ACTIVE"
+             }
+            },
+            "isToggled": false
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "metadata": {
+     "lockupMetadataViewModel": {
+      "title": {
+       "content": "[Private video]"
+      },
+      "image": {
+       "decoratedAvatarViewModel": {
+        "a11yLabel": "Go to channel Sherlock Holmes Stories Magpie Audio"
+       }
+      },
+      "metadata": {
+       "contentMetadataViewModel": {
+        "metadataRows": [
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "Sherlock Holmes Stories Magpie Audio",
+             "commandRuns": [
+              {
+               "startIndex": 0,
+               "length": 36
+              }
+             ]
+            }
+           }
+          ]
+         },
+         {
+          "metadataParts": [
+           {
+            "text": {
+             "content": "824K views"
+            }
+           },
+           {
+            "text": {
+             "content": "9 years ago"
+            },
+            "accessibilityLabel": "9 years ago"
+           }
+          ]
+         }
+        ],
+        "delimiter": " • "
+       }
+      }
+     }
+    },
+    "contentId": "privatevid0",
+    "contentType": "LOCKUP_CONTENT_TYPE_VIDEO"
+   }
+  },
+  {
+   "continuationItemViewModel": {
+    "trigger": "CONTINUATION_TRIGGER_ON_ITEM_SHOWN",
+    "continuationCommand": {
+     "innertubeCommand": {
+      "continuationCommand": {
+       "token": "4qmFsgJbEiRWTFBMWnJDeUdfeE9IMWpDNXNpVnQ3NXdiR0d2UFJKbGVUUnkaDGtnRURDTGNMNEFzQpoCJFZMUExackN5R194T0gxakM1c2lWdDc1d2JHR3ZQUkpsZVRSeQ%3D%3D",
+       "request": "CONTINUATION_REQUEST_TYPE_BROWSE"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

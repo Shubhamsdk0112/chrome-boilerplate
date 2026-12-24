@@ -84,7 +84,7 @@ jobs:
           retention-days: 7
 
   emulator:
-    name: Try ${{ matrix.variant }} on an emulator
+    name: Try ${{ matrix.variant }} (${{ matrix.steps }})
     needs: build
     if: ${{ !cancelled() && needs.build.result != 'failure' }}
     runs-on: ubuntu-latest
@@ -94,8 +94,11 @@ jobs:
       fail-fast: false
       matrix:
         variant: ${{ fromJSON(contains(github.event.head_commit.message, '[release]') && '["Debug", "Release"]' || '["Debug"]') }}
+        # Side by side, each on its own emulator.
+        steps: ${{ fromJSON(contains(github.event.head_commit.message, '[steps ') && '["chosen"]' || '["home heart stats wrapped", "measured levels headphones", "swap", "upgrade similar downloader"]') }}
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
+      STEPS: ${{ matrix.steps }}
       PACKAGE: org.akanework.gramophone${{ matrix.variant == 'Debug' && '.debug' || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -114,8 +117,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
           python3 android-music-player/test/songs.py work
-      - name: Let the emulator use the processor directly
+      - name: Pick the steps, let the emulator use the processor directly
         run: |
+          [ "$STEPS" != chosen ] || STEPS=$(sed -n 's/.*\[steps \([a-z ]*\)\].*/\1/p' <<< "$MESSAGE" | head -1)
+          echo "CHOSEN=$STEPS" >> "$GITHUB_ENV"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
@@ -126,11 +131,11 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: python3 -u android-music-player/test/drive.py app.apk "$PACKAGE" work $(echo "$MESSAGE" | sed -n 's/.*\[steps \([a-z ]*\)\].*/\1/p' | head -1)
+          script: python3 -u android-music-player/test/drive.py app.apk "$PACKAGE" work $CHOSEN
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screens-${{ matrix.variant }}
+          name: screens-${{ matrix.variant }}-${{ strategy.job-index }}
           path: |
             work/shots
             work/logcat.txt

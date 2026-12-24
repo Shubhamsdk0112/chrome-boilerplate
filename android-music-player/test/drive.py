@@ -395,27 +395,40 @@ def measured():
     """The app's own measurements against ffmpeg on this machine."""
     screen("library.ui.UpgradeActivity")
     shot("upgrade-first")
-    started, end = time.time(), time.time() + 420
     if not DEBUG:
+        end = time.time() + 300
         while find(r"^Checked \d+ of") is not None and time.time() < end:
             time.sleep(3)
         return
+    started, reports = time.time(), all_measured()
+    print(f"   everything measured after {time.time() - started:.0f} s")
     for s in json.loads((WORK / "songs.json").read_text()):
-        while "grade" not in (got := ask("report", song=int(SONG[s["title"]]["_id"]))) and time.time() < end:
-            time.sleep(2)
+        got = reports[s["title"]]
         print("  ", s["title"], got)
         close(got["lufs"], s["lufs"], 0.4, f"loudness of {s['title']}")
         if s["grade"] and got["grade"] != s["grade"]:
             raise AssertionError(f"{s['title']} graded {got['grade']}, expected {s['grade']} (treble ends at {got.get('cutoff')})")
-    print(f"   everything measured after {time.time() - started:.0f} s")
     time.sleep(2)
     shot("upgrade-measured")
+
+
+def all_measured(seconds=300):
+    """Waits until the app has listened to every song; returns what it found. The steps after this rely on it."""
+    end, reports = time.time() + seconds, {}
+    for title, song in SONG.items():
+        while "grade" not in (got := ask("report", song=int(song["_id"]))):
+            if time.time() > end:
+                raise AssertionError(f"{title} was not measured within {seconds} s")
+            time.sleep(1)
+        reports[title] = got
+    return reports
 
 
 def levels():
     """Same volume: the quiet and the loud song must come out alike, and not when it is off."""
     if not DEBUG:
         return
+    all_measured()
     heard = {}
     for state in ("on", "off"):
         if state == "off":
@@ -446,6 +459,7 @@ def headphones():
         screen("player.ui.HeadphoneActivity")
         see("^Headphone sound$")
         return shot("headphones")
+    all_measured()
     ask("cable")
     screen("player.ui.HeadphoneActivity")
     see("^Wired headphones$")
@@ -571,6 +585,8 @@ def file_of(path, name):
 
 def upgrade():
     launch()
+    if DEBUG:
+        all_measured()
     screen("library.ui.LibraryToolsActivity")
     shot("library-tools")
     tap("^Upgrade my library$")
@@ -613,8 +629,10 @@ def similar():
     if find("Popular by|Goes well") is None:
         return note("similar songs: " + " | ".join(words()))
     popular = box(reach("^Popular by"))
-    first = next(n for n in tree() if n.get("clickable") == "true" and box(n)[1] >= popular[3] and box(n)[2] - box(n)[0] > W * 0.8)
-    hit(first, pause=3)
+    # One that is not on the phone, or it would simply play from there.
+    titles = [n for n in tree() if n.get("text") and n.get("text") not in SONG and popular[3] <= box(n)[1] < H * 0.8]
+    print("   tapping", titles[0].get("text"))
+    hit(titles[0], pause=3)
     shot("similar-starting")
     for _ in range(12):
         time.sleep(4)

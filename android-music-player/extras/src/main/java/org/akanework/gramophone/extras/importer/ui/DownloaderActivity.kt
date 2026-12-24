@@ -89,6 +89,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -206,6 +207,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
     val jobs by repository.jobs.collectAsStateWithLifecycle()
     val restored by repository.restored.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     val snackbars = remember { SnackbarHostState() }
 
     var url by rememberSaveable { mutableStateOf("") }
@@ -302,6 +304,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
     fun submit(target: String) {
         val text = target.trim()
         if (text.isBlank()) return
+        focus.clearFocus() // the keyboard would cover what comes next
         val links = YouTubeLinks.extractUrls(text)
         when {
             links.isEmpty() -> {

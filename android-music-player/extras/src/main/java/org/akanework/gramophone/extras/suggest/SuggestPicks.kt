@@ -43,6 +43,7 @@ object SuggestPicks {
     /** Every version of a song once, the one YouTube Music lists first. */
     fun distinct(tracks: List<CatalogTrack>): List<CatalogTrack> =
         tracks.distinctBy { BestSource.titleKey(it.title) to BestSource.artistKeys(it.artistText).firstOrNull() }
+            .distinctBy { it.videoId }
 
     /** Most heard first. Songs without a count keep their order at the end. */
     fun byPlays(tracks: List<CatalogTrack>): List<CatalogTrack> = tracks.sortedByDescending { it.plays ?: -1 }

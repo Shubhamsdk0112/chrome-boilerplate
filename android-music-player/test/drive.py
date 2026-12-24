@@ -51,13 +51,21 @@ def shot(name):
 
 def tree():
     """What is on screen. A screen that never stands still cannot be read; that gives an empty list."""
-    for _ in range(4):
+    for _ in range(6):
         sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml")
         text = adb("exec-out", "cat", "/sdcard/u.xml")
         try:
-            return list(ET.fromstring(text[text.index("<"):]).iter("node"))
+            nodes = list(ET.fromstring(text[text.index("<"):]).iter("node"))
         except (ValueError, ET.ParseError):
             time.sleep(0.6)
+            continue
+        # A slow emulator's own launcher hangs while it starts, and its message lies on top of the app.
+        hangs = next((n.get("text") for n in nodes if "isn't responding" in n.get("text", "")), None)
+        if hangs and "Gramophone" not in hangs and (button := find("^Close app$", nodes)) is not None:
+            print(f"   (closing: {hangs})", flush=True)
+            hit(button)
+            continue
+        return nodes
     return []
 
 
@@ -480,6 +488,24 @@ def all_measured(seconds=300):
     return reports
 
 
+def podcasts():
+    """Apple's directory lists some shows twice. Two rows with the same address used to take the app down."""
+    screen("podcast.ui.PodcastsActivity")
+    hit(field())
+    typed("Dr. K")
+    sh("input keyevent 66")
+    if wait("^HealthyGamerGG$", 30) is None:
+        note("podcasts: Apple's directory did not find HealthyGamerGG: " + " | ".join(words()[:12]))
+        return
+    shot("podcast-search")
+    seen = len([n for n in tree() if n.get("text") == "HealthyGamerGG"])
+    if seen != 1:
+        raise AssertionError(f"HealthyGamerGG is listed {seen} times")
+    back()  # the keyboard
+    down(4)
+    shot("podcast-search-end")
+
+
 def levels():
     """Same volume: the quiet and the loud song must come out alike, and not when it is off."""
     if not DEBUG:
@@ -725,7 +751,7 @@ def downloader():
     back()
 
 
-STEPS = [home, plays, heart, stats, wrapped, measured, levels, headphones, swap, upgrade, streams, similar, downloader]
+STEPS = [home, plays, heart, stats, wrapped, measured, levels, headphones, podcasts, swap, upgrade, streams, similar, downloader]
 
 
 def troubles():

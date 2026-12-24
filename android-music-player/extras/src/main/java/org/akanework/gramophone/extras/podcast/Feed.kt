@@ -107,6 +107,7 @@ object RssParser {
         var image: String? = null
         var description: String? = null
         val episodes = mutableListOf<Episode>()
+        val seen = HashSet<String>()
 
         var event = parser.eventType
         var inItem = false
@@ -163,13 +164,19 @@ object RssParser {
                 XmlPullParser.END_TAG -> when (parser.name) {
                     "item" -> {
                         inItem = false
-                        val audio = iAudio
-                        if (audio != null) {
+                        val audio = iAudio?.trim()
+                        // Some feeds list an episode twice, others give a new one the id of an
+                        // old one. Everything here goes by the id, so it has to be the only one.
+                        val guid = iGuid?.trim()?.takeIf { it.isNotEmpty() && it !in seen }
+                            ?: audio?.takeIf { it !in seen }
+                        if (audio != null && guid != null) {
+                            seen += guid
+                            seen += audio
                             episodes += Episode(
-                                guid = iGuid?.trim()?.takeIf { it.isNotEmpty() } ?: audio,
+                                guid = guid,
                                 feedUrl = feedUrl,
                                 title = iTitle?.trim()?.takeIf { it.isNotEmpty() } ?: "Untitled episode",
-                                audioUrl = audio.trim(),
+                                audioUrl = audio,
                                 publishedAt = parseDate(iDate),
                                 durationSeconds = parseDuration(iDuration),
                                 imageUrl = iImage,

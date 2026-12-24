@@ -220,6 +220,7 @@ private fun HomeScreen(listState: LazyListState) {
         podcasts.flatMap { p -> p.episodes.map { p to it } }
             .filter { (_, e) -> (positions[e.guid] ?: 0L) > 5_000L && !store.isFinished(e) }
             .sortedByDescending { (_, e) -> playedAt[e.guid] ?: 0L }
+            .distinctBy { (_, e) -> e.guid } // one show can be followed under two addresses
             .take(10)
             .map { (p, e) -> ContinueItem(p, e, positions[e.guid] ?: 0L) }
     }
@@ -228,6 +229,7 @@ private fun HomeScreen(listState: LazyListState) {
         podcasts.flatMap { p -> p.episodes.map { p to it } }
             .filter { (_, e) -> e.publishedAt >= since && (positions[e.guid] ?: 0L) == 0L }
             .sortedByDescending { (_, e) -> e.publishedAt }
+            .distinctBy { (_, e) -> e.guid }
             .take(10)
     }
     val nothingYet = recent.isEmpty() && recentlyAdded.isEmpty() && continueListening.isEmpty() && newEpisodes.isEmpty()

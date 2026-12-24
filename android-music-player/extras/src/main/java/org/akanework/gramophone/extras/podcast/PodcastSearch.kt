@@ -52,21 +52,29 @@ object PodcastSearch {
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         val url = "https://itunes.apple.com/search?media=podcast&entity=podcast&limit=25&term=$q"
         val body = Http.text(url) ?: return@withContext emptyList()
-        runCatching {
-            val results = JSONObject(body).optJSONArray("results") ?: return@withContext emptyList()
-            (0 until results.length()).mapNotNull { i ->
-                val r = results.getJSONObject(i)
-                val feed = r.optString("feedUrl").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                SearchResult(
-                    title = r.optString("collectionName").ifBlank { r.optString("trackName") },
-                    author = r.optString("artistName").takeIf { it.isNotBlank() },
-                    feedUrl = feed,
-                    imageUrl = r.optString("artworkUrl600").ifBlank { r.optString("artworkUrl100") }
-                        .takeIf { it.isNotBlank() },
-                    episodeCount = r.optInt("trackCount", 0),
-                )
-            }
-        }.onFailure { Log.w(TAG, "search parse failed", it) }.getOrDefault(emptyList())
+        runCatching { parseResults(body) }
+            .onFailure { Log.w(TAG, "search parse failed", it) }.getOrDefault(emptyList())
+    }
+
+    /**
+     * Each show once. Apple lists quite a few of them twice, under two ids
+     * with the same feed ("Dr. K" finds HealthyGamerGG that way), and a list
+     * on screen cannot hold two rows with the same feed.
+     */
+    internal fun parseResults(body: String): List<SearchResult> {
+        val results = JSONObject(body).optJSONArray("results") ?: return emptyList()
+        return (0 until results.length()).mapNotNull { i ->
+            val r = results.getJSONObject(i)
+            val feed = r.optString("feedUrl").takeIf { it.startsWith("http") } ?: return@mapNotNull null
+            SearchResult(
+                title = r.optString("collectionName").ifBlank { r.optString("trackName") },
+                author = r.optString("artistName").takeIf { it.isNotBlank() },
+                feedUrl = feed,
+                imageUrl = r.optString("artworkUrl600").ifBlank { r.optString("artworkUrl100") }
+                    .takeIf { it.isNotBlank() },
+                episodeCount = r.optInt("trackCount", 0),
+            )
+        }.distinctBy { it.feedUrl.substringAfter("://").trimEnd('/') }
     }
 
     /** Downloads and parses a feed. Throws on network or parse failure. */

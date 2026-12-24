@@ -54,6 +54,8 @@ class SuggestPicksTest {
     @Test fun `the same song listed twice is suggested once`() {
         val list = listOf(track("One", id = "a"), track("Two", id = "b"), track("One (Remastered 2011)", id = "c"), track("One", "Other", id = "d"))
         assertEquals(listOf("a", "b", "d"), SuggestPicks.distinct(list).map { it.videoId })
+        val renamed = listOf(track("One", id = "a"), track("Uno", id = "a"))
+        assertEquals("one video under two names", 1, SuggestPicks.distinct(renamed).size)
     }
 
     @Test fun `most heard first, unknown counts last in their old order`() {

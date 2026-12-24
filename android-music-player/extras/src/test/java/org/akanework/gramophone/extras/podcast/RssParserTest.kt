@@ -83,6 +83,43 @@ class RssParserTest {
     }
 
     @Test
+    fun `an id that is used twice never ends up twice in the list`() {
+        fun item(title: String, guid: String?, audio: String) =
+            "<item><title>$title</title>${guid?.let { "<guid>$it</guid>" }.orEmpty()}<enclosure url=\"$audio\" type=\"audio/mpeg\"/></item>"
+        val messy = "<rss><channel><title>Messy</title>" +
+            item("New one, old id", "ep-1", "https://cdn.example.com/2.mp3") +
+            item("Old one", "ep-1", "https://cdn.example.com/1.mp3") +
+            item("Old one again", "ep-1", "https://cdn.example.com/1.mp3") +
+            item("No id", null, "https://cdn.example.com/0.mp3") +
+            item("No id again", null, "https://cdn.example.com/0.mp3") +
+            "</channel></rss>"
+        val episodes = RssParser.parse("https://example.com/feed", messy.byteInputStream()).episodes
+        assertEquals(listOf("New one, old id", "Old one", "No id"), episodes.map { it.title })
+        assertEquals(
+            listOf("ep-1", "https://cdn.example.com/1.mp3", "https://cdn.example.com/0.mp3"),
+            episodes.map { it.guid },
+        )
+    }
+
+    @Test
+    fun `a show the directory lists twice is found once`() {
+        fun show(id: Int, name: String, feed: String?) =
+            "{\"collectionId\":$id,\"collectionName\":\"$name\",\"artistName\":\"Dr.K\",\"trackCount\":635${feed?.let { ",\"feedUrl\":\"$it\"" }.orEmpty()}}"
+        val found = PodcastSearch.parseResults(
+            "{\"resultCount\":5,\"results\":[" + listOf(
+                show(1, "Another", "https://feeds.example.com/another"),
+                show(1493025986, "HealthyGamerGG", "https://feeds.megaphone.fm/NSR7100634184"),
+                show(1708430629, "HealthyGamerGG", "https://feeds.megaphone.fm/NSR7100634184"),
+                show(3, "Another", "http://feeds.example.com/another/"),
+                show(4, "Without a feed", null),
+            ).joinToString(",") + "]}",
+        )
+        assertEquals(listOf("Another", "HealthyGamerGG"), found.map { it.title })
+        assertEquals("https://feeds.megaphone.fm/NSR7100634184", found[1].feedUrl)
+        assertEquals(635, found[1].episodeCount)
+    }
+
+    @Test
     fun `episode fields`() {
         val ep = parse().episodes.first()
         assertEquals("Episode 2: The Second One", ep.title)

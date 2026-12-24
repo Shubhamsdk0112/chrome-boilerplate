@@ -347,7 +347,7 @@ class PodcastStore private constructor(private val context: Context) {
                     }.orEmpty(),
                 )
             }
-        }.orEmpty()
+        }.orEmpty().distinctBy { it.guid } // saved before the parser saw to it
         return Podcast(
             feedUrl = feedUrl,
             title = o.optString("title").ifBlank { feedUrl },

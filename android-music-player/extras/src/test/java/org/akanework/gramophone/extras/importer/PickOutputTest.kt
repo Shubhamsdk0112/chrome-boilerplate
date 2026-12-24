@@ -52,6 +52,17 @@ class PickOutputTest {
     }
 
     @Test
+    fun `a link shared while the old list is still being read is kept`() {
+        fun job(id: String, url: String, stage: JobStage = JobStage.Queued) = DownloadJob(id, url, AudioFormat.M4A, stage)
+        val saved = listOf(job("1", "a", JobStage.Cancelled), job("2", "b"), job("3", "c"))
+        assertEquals(listOf("1", "2", "3"), DownloadRepository.joined(saved, emptyList()).map { it.id })
+        assertEquals(listOf("4"), DownloadRepository.joined(emptyList(), listOf(job("4", "d"))).map { it.id })
+        // "b" is still waiting from last time and is not downloaded twice; "a" ended, and is asked for again.
+        val now = listOf(job("4", "b"), job("5", "a"))
+        assertEquals(listOf("1", "3", "4", "5"), DownloadRepository.joined(saved, now).map { it.id })
+    }
+
+    @Test
     fun `partial downloads are never chosen`() {
         val partial = file("song.m4a.part", 9_000)
         val done = file("song.m4a", 1_000)

@@ -195,9 +195,10 @@ class DownloadRepository(private val context: Context) {
             // come back queued and go straight into the channel; yt-dlp resumes
             // the .part in the work directory, which is not cleared on a kill.
             val saved = JobStore.load(context)
-            _jobs.value = saved
+            // A link shared from another app starts this one, so it can be here before the list is.
+            _jobs.update { added -> joined(saved, added) }
             _restored.value = true
-            val resumed = saved.filterNot { it.stage.isTerminal }
+            val resumed = saved.filter { old -> !old.stage.isTerminal && _jobs.value.any { it.id == old.id } }
             if (resumed.isNotEmpty()) {
                 Log.i(TAG, "resuming ${resumed.size} interrupted job(s)")
                 resumed.forEach { queue.trySend(it.id) }
@@ -225,6 +226,7 @@ class DownloadRepository(private val context: Context) {
         pendingSave?.cancel()
         pendingSave = scope.launch {
             delay(400)
+            restored.first { it } // what is on disk has to be read before it is written over
             JobStore.save(context, _jobs.value)
         }
     }
@@ -246,11 +248,12 @@ class DownloadRepository(private val context: Context) {
         _jobs.value.firstOrNull { it.url == trimmed && !it.stage.isTerminal }
             ?.let { return it.id }
         val id = UUID.randomUUID().toString()
-        _jobs.value += DownloadJob(
+        val job = DownloadJob(
             id = id, url = trimmed, format = format, asPodcast = asPodcast,
             playlistId = playlistId, title = title, artist = artist, exactVideo = exactVideo,
             upgrade = upgrade,
         )
+        _jobs.update { it + job }
         scheduleSave()
         queue.trySend(id)
         return id
@@ -286,7 +289,7 @@ class DownloadRepository(private val context: Context) {
         _jobs.value.firstOrNull { it.episodeGuid == episode.guid && !it.stage.isTerminal }
             ?.let { return it.id }
         val id = UUID.randomUUID().toString()
-        _jobs.value += DownloadJob(
+        val job = DownloadJob(
             id = id,
             url = episode.audioUrl,
             format = AudioFormat.M4A,
@@ -296,6 +299,7 @@ class DownloadRepository(private val context: Context) {
             feedUrl = podcast.feedUrl,
             episodeGuid = episode.guid,
         )
+        _jobs.update { it + job }
         scheduleSave()
         queue.trySend(id)
         DownloadService.ensureRunning(context)
@@ -312,7 +316,7 @@ class DownloadRepository(private val context: Context) {
     }
 
     fun clearFinished() {
-        _jobs.value = _jobs.value.filterNot { it.stage.isTerminal }
+        _jobs.update { jobs -> jobs.filterNot { it.stage.isTerminal } }
         scheduleSave()
     }
 
@@ -379,10 +383,11 @@ class DownloadRepository(private val context: Context) {
         val store = PodcastStore.get(context)
         val videoId = episode.guid.removePrefix("yt:")
         val id = UUID.randomUUID().toString()
-        _jobs.value += DownloadJob(
+        val job = DownloadJob(
             id = id, url = episode.audioUrl, format = AudioFormat.M4A,
             stage = JobStage.Tagging, title = episode.title, artist = podcast.title, videoId = videoId,
         )
+        _jobs.update { it + job }
         scheduleSave()
         scope.launch {
             val workDir = File(context.cacheDir, "ytdlp-work/$id").apply { mkdirs() }
@@ -422,7 +427,7 @@ class DownloadRepository(private val context: Context) {
     fun dismiss(jobId: String) {
         val job = _jobs.value.firstOrNull { it.id == jobId } ?: return
         if (!job.stage.isTerminal) return
-        _jobs.value = _jobs.value.filterNot { it.id == jobId }
+        _jobs.update { jobs -> jobs.filterNot { it.id == jobId } }
         scheduleSave()
     }
 
@@ -503,7 +508,7 @@ class DownloadRepository(private val context: Context) {
     fun retry(jobId: String) {
         val old = _jobs.value.firstOrNull { it.id == jobId } ?: return
         if (!old.stage.isTerminal) return
-        _jobs.value = _jobs.value.filterNot { it.id == jobId }
+        _jobs.update { jobs -> jobs.filterNot { it.id == jobId } }
         if (old.kind == JobKind.PODCAST) {
             val store = PodcastStore.get(context)
             val podcast = old.feedUrl?.let { store.podcast(it) }
@@ -942,6 +947,10 @@ class DownloadRepository(private val context: Context) {
             return usable.firstOrNull { it.extension.equals(expectedExtension, ignoreCase = true) }
                 ?: usable.maxByOrNull { it.length() }
         }
+
+        /** What was saved last time plus what was [added] since, which wins over the same link still waiting in [saved]. */
+        internal fun joined(saved: List<DownloadJob>, added: List<DownloadJob>): List<DownloadJob> =
+            saved.filterNot { old -> !old.stage.isTerminal && added.any { it.url == old.url } } + added
 
         @Volatile
         private var instance: DownloadRepository? = null

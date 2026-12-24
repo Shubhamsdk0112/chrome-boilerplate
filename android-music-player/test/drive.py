@@ -361,6 +361,8 @@ def full_player(title):
     if not bar:
         raise AssertionError(f"{title} is not in the player bar")
     hit(bar[-1], pause=2)
+    sh("input keyevent 127")  # pause: the line under a playing song moves, and a moving screen cannot be read
+    time.sleep(1)
 
 
 def favourite():

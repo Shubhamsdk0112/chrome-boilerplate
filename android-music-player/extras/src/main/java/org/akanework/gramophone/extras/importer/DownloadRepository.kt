@@ -153,6 +153,10 @@ data class DownloadJob(
     val asPodcast: Boolean = false,
     /** Part of a playlist import (PlaylistImports id); the .m3u is rebuilt when it lands. */
     val playlistId: String? = null,
+    /** The user picked this very video, so its own sound is what they want. */
+    val exactVideo: Boolean = false,
+    /** The album audio was downloaded in place of the video at [url]. */
+    val albumVersion: Boolean = false,
 ) {
     val label: String get() = title ?: url
 }
@@ -225,6 +229,7 @@ class DownloadRepository(private val context: Context) {
         playlistId: String? = null,
         title: String? = null,
         artist: String? = null,
+        exactVideo: Boolean = false,
     ): String {
         val trimmed = url.trim()
         // A link that is already in flight (a double tap on Share, or the
@@ -235,7 +240,7 @@ class DownloadRepository(private val context: Context) {
         val id = UUID.randomUUID().toString()
         _jobs.value += DownloadJob(
             id = id, url = trimmed, format = format, asPodcast = asPodcast,
-            playlistId = playlistId, title = title, artist = artist,
+            playlistId = playlistId, title = title, artist = artist, exactVideo = exactVideo,
         )
         scheduleSave()
         queue.trySend(id)
@@ -334,6 +339,7 @@ class DownloadRepository(private val context: Context) {
             ?: throw YtDlpFailure("Could not add the file to your music library")
 
         ImportIndex.record(context, meta.videoId, uri)
+        albumOf.remove(jobId)?.let { ImportIndex.record(context, it, uri) }
         update(jobId) { it.copy(stage = JobStage.Done(uri, artwork?.source)) }
         keepVisibleIfLong(uri, meta)
     }
@@ -495,7 +501,7 @@ class DownloadRepository(private val context: Context) {
             val episode = old.episodeGuid?.let { store.episode(it) }
             if (podcast != null && episode != null) enqueueEpisode(podcast, episode) else enqueue(old.url, old.format)
         } else {
-            enqueue(old.url, old.format, old.asPodcast)
+            enqueue(old.url, old.format, old.asPodcast, old.playlistId, old.title, old.artist, old.exactVideo)
         }
     }
 
@@ -749,9 +755,11 @@ class DownloadRepository(private val context: Context) {
      */
     private suspend fun fetch(job: DownloadJob, workDir: File): Pair<TrackMetadata, File>? {
         val jobId = job.id
-        val meta = MetadataProbe.probe(job.url, Cookies.path(context))
+        val asked = MetadataProbe.probe(job.url, Cookies.path(context))
+        val album = if (wantsAlbumVersion(job, asked)) AlbumVersion.find(asked) else null
+        val meta = if (album != null) AlbumVersion.describe(asked, album) else asked
         update(jobId) {
-            it.copy(title = meta.title, artist = meta.artist, videoId = meta.videoId)
+            it.copy(title = meta.title, artist = meta.artist, videoId = meta.videoId, albumVersion = album != null)
         }
 
         // The card's poster. Small, cached per video, and not worth failing
@@ -769,16 +777,44 @@ class DownloadRepository(private val context: Context) {
 
         // Sharing the same video twice used to produce "Song (1).m4a". If a
         // previous import of it is still in the library, say so and stop.
-        ImportIndex.find(context, meta.videoId)?.let { existing ->
+        (ImportIndex.find(context, meta.videoId) ?: ImportIndex.find(context, asked.videoId))?.let { existing ->
+            // Playlists look songs up by the video they list.
+            ImportIndex.record(context, asked.videoId, existing)
             update(jobId) {
                 it.copy(stage = JobStage.Done(existing, null, alreadyImported = true))
             }
             return null
         }
 
+        if (album == null) return meta to download(job, job.url, workDir)
+        return try {
+            (meta to download(job, album.url, workDir)).also { albumOf[jobId] = asked.videoId }
+        } catch (e: YoutubeDLException) {
+            // Not released in this country, taken down since: the video still
+            // works. Anything that would fail the video too is passed on.
+            if (DownloadError.isBotCheck(e.message) || DownloadError.isTransient(e.message)) throw e
+            Log.w(TAG, "album version ${album.videoId} failed, using the video", e)
+            workDir.listFiles()?.forEach { it.delete() }
+            update(jobId) {
+                it.copy(title = asked.title, artist = asked.artist, videoId = asked.videoId, albumVersion = false)
+            }
+            asked to download(job, job.url, workDir)
+        }
+    }
+
+    /** Which video each album download stands in for, so sharing that video again is recognised. */
+    private val albumOf = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun wantsAlbumVersion(job: DownloadJob, meta: TrackMetadata): Boolean =
+        !job.exactVideo && !job.asPodcast && Pacing.preferAlbumVersion(context) &&
+            meta.durationSeconds < PodcastStore.LONG_AUDIO_MINUTES * 60
+
+    /** Runs yt-dlp on [url] and returns the audio file it leaves in [workDir]. */
+    private fun download(job: DownloadJob, url: String, workDir: File): File {
+        val jobId = job.id
         update(jobId) { it.copy(stage = JobStage.Downloading(0f, 0)) }
         val pacing = org.akanework.gramophone.extras.importer.Pacing.read(context)
-        val request = YoutubeDLRequest(job.url)
+        val request = YoutubeDLRequest(url)
             .addOption("--no-playlist")
             .addOption("--ignore-config")
             .addOption("--no-mtime")
@@ -826,9 +862,8 @@ class DownloadRepository(private val context: Context) {
             throw YtDlpFailure(DownloadError.humanize(response.err))
         }
 
-        val audio = pickOutput(workDir.listFiles()?.toList().orEmpty(), job.format.extension)
+        return pickOutput(workDir.listFiles()?.toList().orEmpty(), job.format.extension)
             ?: throw YtDlpFailure("yt-dlp reported success but produced no file")
-        return meta to audio
     }
 
     /** `Artist - Title.m4a`, sanitised for FAT-style filesystems. */

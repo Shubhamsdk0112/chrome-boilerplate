@@ -148,7 +148,7 @@ rm -rf out
 set +e
 "$KOTLINC" stubs/*.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/filter/"*.kt \
-    "$SRC/main/java/org/akanework/gramophone/extras/importer/"{YtDlp,TrackMetadata,ArtworkFinder,Ffmpeg,MusicImporter,DownloadRepository,DownloadError,ImportIndex,JobStore,Pacing,Cookies,YouTubeLinks,YouTubeSearch,PlaylistImports,CatalogParser,MusicCatalog,BestSource}.kt \
+    "$SRC/main/java/org/akanework/gramophone/extras/importer/"{YtDlp,TrackMetadata,ArtworkFinder,Ffmpeg,MusicImporter,DownloadRepository,DownloadError,ImportIndex,JobStore,Pacing,Cookies,YouTubeLinks,YouTubeSearch,PlaylistImports,CatalogParser,MusicCatalog,BestSource,AlbumVersion}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/podcast/"{Feed,PodcastSearch,PodcastStore,EpisodeDownloader,YouTubeChannels,PodcastRefresher}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/app/"{ExtrasVersion,Releases,Backup}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/history/PlayLog.kt" \

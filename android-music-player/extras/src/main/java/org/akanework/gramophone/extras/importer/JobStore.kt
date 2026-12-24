@@ -81,6 +81,8 @@ internal object JobStore {
         put("attempts", job.attempts)
         put("asPodcast", job.asPodcast)
         job.playlistId?.let { put("playlistId", it) }
+        put("exactVideo", job.exactVideo)
+        put("albumVersion", job.albumVersion)
         when (val s = job.stage) {
             is JobStage.Done -> {
                 put("stage", "done")
@@ -138,6 +140,8 @@ internal object JobStore {
             attempts = o.optInt("attempts", 0),
             asPodcast = o.optBoolean("asPodcast", false),
             playlistId = o.optString("playlistId").ifEmpty { null },
+            exactVideo = o.optBoolean("exactVideo", false),
+            albumVersion = o.optBoolean("albumVersion", false),
         )
     }
 }

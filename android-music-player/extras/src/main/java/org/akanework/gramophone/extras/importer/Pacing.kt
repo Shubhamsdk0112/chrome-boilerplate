@@ -52,6 +52,7 @@ enum class Pacing(val id: String, val minGapSeconds: Int, val maxGapSeconds: Int
         private const val FILE = "extras_importer"
         private const val KEY = "pacing"
         private const val KEY_LONG_TO_PODCASTS = "long_to_podcasts"
+        private const val KEY_ALBUM_VERSION = "prefer_album_version"
 
         /**
          * Whether a YouTube video at least LONG_AUDIO_MINUTES long is saved as a
@@ -65,6 +66,16 @@ enum class Pacing(val id: String, val minGapSeconds: Int, val maxGapSeconds: Int
         fun setLongVideosToPodcasts(context: Context, value: Boolean) {
             context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
                 .edit { putBoolean(KEY_LONG_TO_PODCASTS, value) }
+        }
+
+        /** Whether a music video or upload is swapped for the song's official album audio. */
+        fun preferAlbumVersion(context: Context): Boolean =
+            context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+                .getBoolean(KEY_ALBUM_VERSION, true)
+
+        fun setPreferAlbumVersion(context: Context, value: Boolean) {
+            context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+                .edit { putBoolean(KEY_ALBUM_VERSION, value) }
         }
 
         fun fromId(id: String?) = entries.firstOrNull { it.id == id } ?: SAFE

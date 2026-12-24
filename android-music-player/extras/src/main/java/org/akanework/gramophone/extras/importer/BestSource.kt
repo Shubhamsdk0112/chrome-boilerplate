@@ -151,7 +151,7 @@ object BestSource {
         val wanted = norm(coreTitle(candidate.title))
         if (wanted.isEmpty()) return null
 
-        if (!artistFits(video, candidate)) return null
+        if (!artistFits(video, candidate, wanted)) return null
 
         // The artist's own name is not a hint: DJ Snake, Live, The Piano Guys.
         val names = candidate.artists.map { norm(it.name) }
@@ -189,8 +189,11 @@ object BestSource {
 
     // ------------------------------------------------------------------
 
-    private fun artistFits(video: Video, candidate: CatalogTrack): Boolean {
-        val said = norm("${video.rawTitle} ${video.channel.orEmpty()} ${video.artist.orEmpty()}")
+    private fun artistFits(video: Video, candidate: CatalogTrack, title: String): Boolean {
+        // The song's own name is cut out once: cover bands call themselves
+        // after the song ("Get Lucky" by Get Lucky) to turn up in searches.
+        val said = " ${norm("${video.rawTitle} ${video.channel.orEmpty()} ${video.artist.orEmpty()}")} "
+            .replaceFirst(" $title ", " ").trim()
         val squashed = said.replace(" ", "") // "ArijitSinghVEVO"
         return candidate.artists.any { artist ->
             val name = norm(artist.name)

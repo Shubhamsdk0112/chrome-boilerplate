@@ -99,6 +99,13 @@ class BestSourceTest {
         )
     }
 
+    @Test fun `a cover band named after the song is not the artist`() {
+        val wanted = video("Daft Punk - Get Lucky (Official Video)", 259)
+        assertNull(BestSource.pick(wanted, listOf(track("Get Lucky (We're up All Night)", "Get Lucky", 259))))
+        val own = video("Black Sabbath - Black Sabbath", 380)
+        assertEquals("Black Sabbath", BestSource.pick(own, listOf(track("Black Sabbath", "Black Sabbath", 380)))?.title)
+    }
+
     @Test fun `artist names are not versions`() {
         assertEquals(
             "Let Me Love You",
@@ -156,8 +163,12 @@ class BestSourceTest {
     }
 
     @Test fun `search falls back to the uploader's title without the noise`() {
-        val q = BestSource.queries(video("Kesariya - Brahmāstra | Ranbir Kapoor | Official Video 4K", 170, "Sony Music India"))
-        assertEquals(2, q.size)
-        assertEquals("kesariya brahmastra ranbir kapoor", q[1])
+        val raw = "Kesariya - Brahmāstra | Ranbir Kapoor | Official Video 4K"
+        assertEquals(
+            listOf("Arijit Singh Kesariya", "kesariya brahmastra ranbir kapoor"),
+            BestSource.queries(BestSource.Video("Kesariya", "Arijit Singh", raw, "Sony Music India", 170)),
+        )
+        // When both would ask for the same words, once is enough.
+        assertEquals(1, BestSource.queries(video(raw, 170, "Sony Music India")).size)
     }
 }

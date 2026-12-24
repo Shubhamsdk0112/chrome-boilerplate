@@ -276,8 +276,9 @@ private fun UpgradeScreen(model: UpgradeModel) {
             }
 
             when (val s = state) {
-                UpgradeModel.State.Idle -> item(key = "look") {
-                    Button(onClick = model::look, enabled = (overview?.total ?: 0) > 0) { Text(stringResource(R.string.upgrade_look)) }
+                // Together with the card above it, which would push it away from under a finger otherwise.
+                UpgradeModel.State.Idle -> overview?.let {
+                    item(key = "look") { Button(onClick = model::look, enabled = it.total > 0) { Text(stringResource(R.string.upgrade_look)) } }
                 }
                 is UpgradeModel.State.Listening -> item(key = "listening") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -376,9 +377,10 @@ private fun UpgradeScreen(model: UpgradeModel) {
     LaunchedEffect(Unit) { AudioReports.start(context) }
 }
 
-/** How the whole library sounds: one bar, good to weak. */
+/** How the whole library sounds: one bar, good to weak. Keeps its height while songs are being checked, for the button below. */
 @Composable
 private fun Quality(o: LibraryUpgrade.Overview, measuring: AudioReports.Progress) {
+    if (o.total == 0) return
     val best = (o.grades[AudioReport.Grade.LOSSLESS] ?: 0) + (o.grades[AudioReport.Grade.BETTER] ?: 0)
     val good = o.grades[AudioReport.Grade.AS_GOOD] ?: 0
     val weak = o.grades[AudioReport.Grade.WEAK] ?: 0
@@ -386,24 +388,28 @@ private fun Quality(o: LibraryUpgrade.Overview, measuring: AudioReports.Progress
         Triple(R.string.upgrade_best, best, Color(0xFF2E9E6B)),
         Triple(R.string.upgrade_good, good, Color(0xFF4C8DF6)),
         Triple(R.string.upgrade_weak, weak, Color(0xFFE0852B)),
-    ).filter { it.second > 0 }
-    val more = measuring.total > 0 && !measuring.done
-    if (parts.isEmpty() && !more) return
+    )
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (parts.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    parts.forEach { (_, n, color) -> Box(Modifier.weight(n.toFloat()).fillMaxSize().background(color)) }
-                }
-                parts.forEach { (label, n, color) ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
-                        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                        Text("$n", style = MaterialTheme.typography.titleSmall)
-                    }
+            Row(
+                Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                parts.filter { it.second > 0 }.forEach { (_, n, color) -> Box(Modifier.weight(n.toFloat()).fillMaxSize().background(color)) }
+            }
+            parts.forEach { (label, n, color) ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+                    Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text("$n", style = MaterialTheme.typography.titleSmall)
                 }
             }
-            if (more) Muted(stringResource(R.string.upgrade_measuring, measuring.measured, measuring.total))
+            // Right after the start the app has not counted yet, but knows what it measured before.
+            val measured = maxOf(measuring.measured, best + good + weak)
+            Muted(
+                if (measuring.done || measured >= o.total) stringResource(R.string.upgrade_measured)
+                else stringResource(R.string.upgrade_measuring, measured, o.total),
+            )
         }
     }
 }

@@ -435,6 +435,7 @@
     <string name="upgrade_best">Best quality</string>
     <string name="upgrade_good">Good, the most YouTube gives</string>
     <string name="upgrade_weak">Weak</string>
+    <string name="upgrade_measured">All songs are checked.</string>
     <string name="upgrade_measuring">Checked %1$d of %2$d songs so far. The rest follow by themselves while the app is open.</string>
     <string name="upgrade_look">Find better versions</string>
     <string name="upgrade_look_again">Look again</string>

@@ -1441,10 +1441,12 @@ def main(root: Path) -> int:
     ))
     steps.append(patch(
         last_played,
-        anchor="""                callback(RestoredPlaylist(data, "LastPlayedManager" /* TODO(MQ) */,""",
+        anchor="""                callback(RestoredPlaylist(data, "LastPlayedManager" /* TODO(MQ) */,
+                    seed, ended, repeatMode,""",
         replacement="""                // :extras: a podcast or audiobook goes on where it was left, from its file if it is on the phone by now.
-                val current = org.akanework.gramophone.extras.podcast.EpisodeQueue.restored(context, data)
-                callback(RestoredPlaylist(current, "LastPlayedManager" /* TODO(MQ) */,""",
+                val current = org.akanework.gramophone.extras.podcast.EpisodeQueue.restored(context, data, ended)
+                callback(RestoredPlaylist(current.queue, "LastPlayedManager" /* TODO(MQ) */,
+                    seed, current.ended, repeatMode,""",
         marker="EpisodeQueue.restored",
     ))
     steps.append(patch(
@@ -1454,12 +1456,13 @@ def main(root: Path) -> int:
                                     .getBoolean("PrepareWhenReady", false)
                             } != null) {""",
         replacement="""                        // :extras: what comes from the net is opened when somebody presses play.
-                        if (!org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.currentMediaItem) &&
+                        // Asked of the ExoPlayer: the player around it hears of its new queue a moment later.
+                        if (!org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.exoPlayer?.currentMediaItem) &&
                             mediaSession?.connectedControllers?.find {
                                 it.connectionHints
                                     .getBoolean("PrepareWhenReady", false)
                             } != null) {""",
-        marker="""YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.currentMediaItem) &&
+        marker="""YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.exoPlayer?.currentMediaItem) &&
                             mediaSession""",
     ))
     steps.append(patch(
@@ -1469,7 +1472,7 @@ def main(root: Path) -> int:
         ) {""",
         replacement="""        if (controller.connectionHints.getBoolean("PrepareWhenReady", false) &&
             endedWorkaroundPlayer?.currentTimeline?.isEmpty == false &&
-            !org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.currentMediaItem)
+            !org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.exoPlayer?.currentMediaItem)
         ) {""",
         marker="""isEmpty == false &&
             !org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay""",

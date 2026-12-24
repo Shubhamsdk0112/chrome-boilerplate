@@ -83,8 +83,23 @@ object EpisodeQueue {
      * It writes the place down when something is paused; [PodcastStore] also
      * knows of a jump after that. And what the queue would stream may have
      * been downloaded since, or the file it would play deleted.
+     *
+     * A queue that had [ended] starts over with the next "play". The player
+     * can only do that with what it has opened, and it leaves a stream closed,
+     * see [YouTubeStream.waitsForPlay]: that one stands at its start instead.
      */
-    suspend fun restored(context: Context, queue: MediaItemsWithStartPosition): MediaItemsWithStartPosition {
+    suspend fun restored(context: Context, kept: MediaItemsWithStartPosition, ended: Boolean): Restored {
+        val queue = refreshed(context, kept)
+        val item = queue.mediaItems.getOrNull(queue.startIndex)
+        if (!YouTubeStream.waitsForPlay(item)) return Restored(queue, ended)
+        val end = item?.mediaMetadata?.durationMs ?: Long.MAX_VALUE
+        val over = ended || queue.startPositionMs >= end - 1000
+        return Restored(if (over) MediaItemsWithStartPosition(queue.mediaItems, queue.startIndex, 0) else queue, ended = false)
+    }
+
+    class Restored(val queue: MediaItemsWithStartPosition, val ended: Boolean)
+
+    private suspend fun refreshed(context: Context, queue: MediaItemsWithStartPosition): MediaItemsWithStartPosition {
         val current = guidOf(queue.mediaItems.getOrNull(queue.startIndex)) ?: return queue
         val store = PodcastStore.get(context)
         store.loaded.first { it }

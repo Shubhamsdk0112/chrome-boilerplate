@@ -858,6 +858,22 @@ def books():
     if (at := where()) > 40:
         raise AssertionError(f"started over, but at {at:.0f} s")
 
+
+    # Streamed to the very end, and the app closed after that: "play" starts the last part over.
+    tap("^Chapter 3$")
+    episode_player("Chapter 3")
+    go_to("57")
+    sh("input keyevent 126")
+    time.sleep(7)
+    restart()
+    see("^Chapter 3$", 40)
+    sh("input keyevent 126")
+    sounding("a stream that had ended, after a restart")
+    sh("input keyevent 127")
+    close(where(), 6, 10, "it started over")
+
+    screen("podcast.ui.AudiobooksActivity")
+    tap("^The Lighthouse Keeper$")
     play("Levitating")
     full_player("Levitating")
     shot("music-modes-again")

@@ -338,4 +338,23 @@
     <string name="extras_same_volume_title">Same volume for every song</string>
     <string name="extras_same_volume_summary">Quiet and loud songs play equally loud. Song files are not changed.</string>
     <string name="extras_same_volume_measuring">Listening to your songs once: %1$d of %2$d done. The rest use a good guess.</string>
+    <string name="eq_title">Headphone sound</string>
+    <string name="eq_row_summary">Correct the sound of your headphone model</string>
+    <string name="eq_row_on">On for %1$s</string>
+    <string name="eq_row_off">Off for %1$s</string>
+    <string name="eq_intro">Every headphone adds its own colour: too much bass, sharp treble. Pick your model and the app evens it out.</string>
+    <string name="eq_connect_title">Connect your headphones first</string>
+    <string name="eq_connect_body">Then pick your model here. Each pair remembers its own, and the phone speaker is never changed.</string>
+    <string name="eq_wired">Wired headphones</string>
+    <string name="eq_no_model">No model picked yet</string>
+    <string name="eq_use">Use %1$s</string>
+    <string name="eq_search">Search your model</string>
+    <string name="eq_not_found">No such model in the list. Try fewer words, or a model from the same series.</string>
+    <string name="eq_change">Change model</string>
+    <string name="eq_remove">Remove</string>
+    <string name="eq_quieter">Plays a little quieter, because lifting the bass needs room. Turn the volume up a step before you compare.</string>
+    <string name="eq_others">Your other headphones</string>
+    <string name="eq_bass">Bass</string>
+    <string name="eq_treble">Treble</string>
+    <string name="eq_credit">%1$s models, measured and corrected by the AutoEq project (Jaakko Pasanen, MIT licence).</string>
 </resources>

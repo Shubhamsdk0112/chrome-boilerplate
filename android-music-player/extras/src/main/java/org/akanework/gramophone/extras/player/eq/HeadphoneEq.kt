@@ -17,11 +17,13 @@
 
 package org.akanework.gramophone.extras.player.eq
 
+import java.nio.ByteBuffer
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.pow
+import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -106,6 +108,63 @@ class EqEngine(profile: HeadphoneProfile, sampleRate: Int, private val channels:
     }
 }
 
+/** The sample formats the player hands over, all little-endian. */
+enum class Pcm(val bytes: Int) { INT16(2), INT24(3), INT32(4), FLOAT(4) }
+
+/**
+ * Applies whichever profile is wanted to a stream of audio buffers. When that
+ * changes in the middle of a song it fades over, so switching does not click.
+ */
+class EqStream(private val sampleRate: Int, private val channels: Int, private val pcm: Pcm) {
+
+    private var profile: HeadphoneProfile? = null
+    private var engine: EqEngine? = null
+    private var leaving: EqEngine? = null
+    private val fadeFrames = sampleRate / 20
+    private var fadeLeft = 0
+    private var started = false
+
+    /** Moves everything in [input] to [output], shaped by [wanted], or untouched when that is null. */
+    fun process(input: ByteBuffer, output: ByteBuffer, wanted: HeadphoneProfile?) {
+        if (wanted !== profile) {
+            leaving = engine
+            fadeLeft = if (started) fadeFrames else 0
+            profile = wanted
+            engine = wanted?.let { EqEngine(it, sampleRate, channels) }
+        }
+        started = true
+        if (engine == null && fadeLeft == 0) {
+            output.put(input)
+            return
+        }
+        repeat(input.remaining() / (pcm.bytes * channels)) {
+            for (channel in 0 until channels) {
+                when (pcm) {
+                    Pcm.INT16 -> output.putShort(whole(shape(input.getShort().toDouble(), channel), 0x7fffL).toShort())
+                    Pcm.INT24 -> {
+                        val low = (input.get().toInt() and 0xff) or ((input.get().toInt() and 0xff) shl 8)
+                        val sample = low or (input.get().toInt() shl 16)
+                        val shaped = whole(shape(sample.toDouble(), channel), 0x7fffffL).toInt()
+                        output.put(shaped.toByte()).put((shaped shr 8).toByte()).put((shaped shr 16).toByte())
+                    }
+                    Pcm.INT32 -> output.putInt(whole(shape(input.getInt().toDouble(), channel), 0x7fffffffL).toInt())
+                    Pcm.FLOAT -> output.putFloat(shape(input.getFloat().toDouble(), channel).toFloat())
+                }
+            }
+            if (fadeLeft > 0 && --fadeLeft == 0) leaving = null
+        }
+    }
+
+    private fun shape(sample: Double, channel: Int): Double {
+        val arriving = engine?.process(sample, channel) ?: sample
+        if (fadeLeft == 0) return arriving
+        val before = leaving?.process(sample, channel) ?: sample
+        return arriving + (before - arriving) * fadeLeft / fadeFrames
+    }
+
+    private fun whole(value: Double, max: Long): Long = value.roundToLong().coerceIn(-max - 1, max)
+}
+
 /** AutoEq's list of models. Lines stay text until asked for: there are six thousand. */
 class HeadphoneList(text: String) {
 
@@ -120,7 +179,10 @@ class HeadphoneList(text: String) {
 
     val size: Int get() = rows.size
 
-    fun find(name: String): HeadphoneProfile? = rows.firstOrNull { it.name == name }?.let { parse(it.line) }
+    fun find(name: String): HeadphoneProfile? = line(name)?.let(::parse)
+
+    /** The model as it stands in the list, for [parse]. */
+    fun line(name: String): String? = rows.firstOrNull { it.name == name }?.line
 
     /** Models containing every word typed, shortest names first, so the plain model beats its variants. */
     fun search(query: String, limit: Int = 60): List<String> {

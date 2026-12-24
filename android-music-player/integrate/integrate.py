@@ -1147,7 +1147,8 @@ def main(root: Path) -> int:
         anchor="        setPreferencesFromResource(R.xml.settings_audio, rootKey)",
         replacement=(
             "        setPreferencesFromResource(R.xml.settings_audio, rootKey)\n"
-            "        org.akanework.gramophone.extras.player.SameVolume.bind(this)"
+            "        org.akanework.gramophone.extras.player.SameVolume.bind(this)\n"
+            "        org.akanework.gramophone.extras.player.eq.HeadphoneSound.bind(this)"
         ),
         marker="extras.player.SameVolume.bind",
     ))
@@ -1165,8 +1166,32 @@ def main(root: Path) -> int:
             app:iconSpaceReserved="false" />
 
         <Preference
+            android:key="extras_headphones"
+            android:layout="@layout/preference_basic"
+            android:summary="@string/eq_row_summary"
+            android:title="@string/eq_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
             android:key="replaygain\"""",
         marker="extras_same_volume",
+    ))
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/logic/utils/exoplayer/GramophoneRenderFactory.kt",
+        anchor="""        builder.setAudioProcessorChain(object : AudioProcessorChain {
+            override fun getAudioProcessors(inputFormat: Format): Array<out AudioProcessor> {
+                rgAp.setRootFormat(inputFormat)
+                return arrayOf(rgAp)
+            }""",
+        replacement="""        builder.setAudioProcessorChain(object : AudioProcessorChain {
+            // :extras: headphone correction, after the volume levelling.
+            private val eqAp = org.akanework.gramophone.extras.player.eq.EqAudioProcessor()
+
+            override fun getAudioProcessors(inputFormat: Format): Array<out AudioProcessor> {
+                rgAp.setRootFormat(inputFormat)
+                return arrayOf(rgAp, eqAp)
+            }""",
+        marker="extras.player.eq.EqAudioProcessor",
     ))
     steps.append(patch(
         application,
@@ -1174,7 +1199,9 @@ def main(root: Path) -> int:
         replacement=(
             "        org.akanework.gramophone.extras.library.SmartPlaylists.refreshIfDue(this)\n"
             "        // Measures how loud songs are, for \"Same volume for every song\".\n"
-            "        org.akanework.gramophone.extras.player.SameVolume.start(this)"
+            "        org.akanework.gramophone.extras.player.SameVolume.start(this)\n"
+            "        // Knows which headphones are connected, for \"Headphone sound\".\n"
+            "        org.akanework.gramophone.extras.player.eq.HeadphoneSound.start(this)"
         ),
         marker="extras.player.SameVolume.start",
     ))

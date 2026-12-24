@@ -259,13 +259,16 @@ private fun SuggestScreen(title: String, model: SuggestModel) {
                         }
                     }
                     val album = s.found.album
-                    section(
+                    fun albumSection() = section(
                         key = "album",
                         title = { stringResource(R.string.suggest_album, s.found.song.album?.name.orEmpty()) },
                         tracks = if (allOfAlbum) album else album.take(SHORT),
                         row = row,
                         more = if (allOfAlbum || album.size <= SHORT) null else ({ allOfAlbum = true }),
                     )
+                    // A single has nothing but remixes on it; those can wait.
+                    val single = album.size < 4
+                    if (!single) albumSection()
                     val popular = s.allPopular ?: s.found.popular
                     section(
                         key = "popular",
@@ -275,6 +278,7 @@ private fun SuggestScreen(title: String, model: SuggestModel) {
                         more = if (s.allPopular != null || s.found.popularListId == null) null else model::showAllPopular,
                         loadingMore = s.loadingPopular,
                     )
+                    if (single) albumSection()
                     section(
                         key = "similar",
                         title = { stringResource(R.string.suggest_similar) },

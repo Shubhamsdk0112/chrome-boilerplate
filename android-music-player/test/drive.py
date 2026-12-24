@@ -124,6 +124,15 @@ def swipe(x1, y1, x2, y2, ms=300):
     time.sleep(0.8)
 
 
+def pull_up(y, to):
+    """A finger that takes hold of what is at y and pulls it up. The steps of `input swipe` are as long as the machine
+    is slow. With its first one it may be above the thing already, and Android looks for it where the finger is."""
+    way = [y - 0.015, y - 0.03] + [y + (to - y) * part for part in (0.25, 0.5, 0.75, 1)]
+    events = [("DOWN", y)] + [("MOVE", at) for at in way] + [("UP", to)]
+    sh("; ".join(f"input motionevent {event} {int(W * 0.4)} {int(H * at)}" for event, at in events))
+    time.sleep(2)
+
+
 def down(times=1):
     for _ in range(times):
         swipe(0.5, 0.72, 0.5, 0.34)
@@ -723,12 +732,10 @@ def player():
     sh("input keyevent 127")
     if Web.asked.count("/talk-1.mp3") > asked:
         raise AssertionError("played from the net although it is on the phone")
-    # Swiped up instead of tapped, the strip has to lead there too, and be back afterwards.
+    # Pulled up instead of tapped, the strip has to lead there too, and be back afterwards.
     launch()
-    y = box(in_strip("All about chapters"))[1] / H
-    swipe(0.4, y, 0.4, 0.25, 250)
-    time.sleep(2)
-    shot("strip-swiped-up")
+    pull_up(box(in_strip("The Long Talk Show"))[1] / H, 0.25)
+    shot("strip-pulled-up")
     tap("^Close the player$", pause=2)
     in_strip("All about chapters")
     if find("^Repeat mode$") is not None:
@@ -751,6 +758,9 @@ def player():
     speed = re.search(r"speed=([\d.]+)", session())
     if float(speed[1]) != 1:
         raise AssertionError(f"the song plays at {speed[1]}×")
+    sh("input keyevent 127")
+    pull_up(box(in_strip("Dua Lipa"))[1] / H, 0.25)
+    see("^Repeat mode$")  # a song's strip still leads to Gramophone's own player
 
 
 def books():
@@ -848,16 +858,6 @@ def books():
     tap("^The Lighthouse Keeper$")
     see("heard, .* left$")
     shot("book-begun")
-    tap("^Download all$")
-    see("^Downloaded$", 90)
-    shot("book-downloaded")
-    tap("^More$")
-    shot("book-menu")
-    tap("^Start over$")
-    episode_player("Chapter 1")
-    if (at := where()) > 40:
-        raise AssertionError(f"started over, but at {at:.0f} s")
-
 
     # Streamed to the very end, and the app closed after that: "play" starts the last part over.
     tap("^Chapter 3$")
@@ -874,6 +874,16 @@ def books():
 
     screen("podcast.ui.AudiobooksActivity")
     tap("^The Lighthouse Keeper$")
+    tap("^Download all$")
+    see("^Downloaded$", 90)
+    shot("book-downloaded")
+    tap("^More$")
+    shot("book-menu")
+    tap("^Start over$")
+    episode_player("Chapter 1")
+    if (at := where()) > 40:
+        raise AssertionError(f"started over, but at {at:.0f} s")
+
     play("Levitating")
     full_player("Levitating")
     shot("music-modes-again")

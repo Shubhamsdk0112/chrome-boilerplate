@@ -1306,6 +1306,27 @@ def main(root: Path) -> int:
 """,
         marker="private var swiped = false // :extras:",
     ))
+    # The strip was sometimes missing after the app had started, with a queue loaded: "hide it, there is no queue"
+    # was decided before a wait and carried out after the queue had come.
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/ui/components/PlayerBottomSheet.kt",
+        anchor="""        val shouldBeHidden = (instance?.mediaItemCount ?: 0) <= 0 || !visible
+        CoroutineScope(Dispatchers.Main).launch {
+            while (standardBottomSheetBehavior?.state == BottomSheetBehavior.STATE_SETTLING) {
+                delay(100)
+            }
+            doOnLayout {
+""",
+        replacement="""        CoroutineScope(Dispatchers.Main).launch {
+            while (standardBottomSheetBehavior?.state == BottomSheetBehavior.STATE_SETTLING) {
+                delay(100)
+            }
+            doOnLayout {
+                // :extras: asked here and not before the wait, during which a queue may have come.
+                val shouldBeHidden = !visible || (instance ?: return@doOnLayout).mediaItemCount <= 0
+""",
+        marker="// :extras: asked here and not before the wait",
+    ))
     steps.append(patch(
         root / "app/src/main/res/xml/settings_top.xml",
         anchor="""    <Preference

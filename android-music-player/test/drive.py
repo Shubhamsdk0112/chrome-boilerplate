@@ -834,7 +834,7 @@ def books():
     asked = sum("/part-" in p for p in Web.asked)
     restart()
     see("^Continue listening$", 40)
-    see("^The Lighthouse Keeper$")
+    see("^Chapter 2$")  # in the strip, which once stayed away after a start
     shot("home-book")
     if sum("/part-" in p for p in Web.asked) > asked:
         raise AssertionError("fetched the audio before anybody pressed play")

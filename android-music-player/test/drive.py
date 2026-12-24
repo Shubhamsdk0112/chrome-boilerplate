@@ -143,7 +143,8 @@ def typed(text):
 
 
 def launch():
-    sh(f"am start -W -n {PK}/org.akanework.gramophone.ui.MainActivity")
+    """The main screen, on top of whatever was open."""
+    sh(f"am start -W -n {PK}/org.akanework.gramophone.ui.MainActivity --activity-clear-top --activity-single-top")
     time.sleep(2.5)
 
 
@@ -217,6 +218,14 @@ def songs():
         swipe(0.5, 0.4, 0.5, 0.75, 150)
 
 
+def playback():
+    """("PLAYING", 12345) and the like, from the phone's own list of players."""
+    text = sh("dumpsys media_session")
+    ours = text[max(text.find(PK), 0):]
+    found = re.search(r"state=PlaybackState \{state=(?:([A-Z_]+)\(\d+\)|(\d+)), position=(\d+)", ours)
+    return (found[1] or found[2], int(found[3])) if found else ("none", 0)
+
+
 def note(text):
     notes.append(text)
     print("   note:", text, flush=True)
@@ -239,6 +248,9 @@ def prepare():
         sys.exit("this emulator does not allow root")
     W, H = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
     sh("svc power stayon true; input keyevent 82; mkdir -p /sdcard/Music/Test")
+    # No "Pixel Launcher isn't responding" on top of the app. What goes wrong in the app itself is read from the log.
+    # The phone looks at this again when its appearance changes.
+    sh("settings put global hide_error_dialogs 1; cmd uimode night yes; cmd uimode night no")
     for f in sorted((WORK / "songs").iterdir()):
         adb("push", f, f"/sdcard/Music/Test/{f.name}")
     scan()
@@ -343,6 +355,24 @@ def full_player(title):
 
 def favourite():
     return see("^Favourites$").get("checked") == "true"
+
+
+def plays():
+    """Every kind of file has to make it through the player, one straight after the other."""
+    for title in ("As It Was", "Levitating", "bad guy", "Someone Like You"):
+        play(title)
+        first = playback()
+        time.sleep(3)
+        then = playback()
+        print(f"   {title}: {first} then {then}")
+        if then[0] not in ("PLAYING", "3") or then[1] <= 0:
+            shot("does-not-play")
+            raise AssertionError(f"{title} does not play: {then}")
+    shot("playing")
+    sh("input keyevent 87")  # next song
+    time.sleep(3)
+    if playback()[0] not in ("PLAYING", "3"):
+        raise AssertionError(f"the next song does not play: {playback()}")
 
 
 def stats():
@@ -629,18 +659,18 @@ def similar():
     if find("Popular by|Goes well") is None:
         return note("similar songs: " + " | ".join(words()))
     popular = box(reach("^Popular by"))
-    # One that is not on the phone, or it would simply play from there.
-    titles = [n for n in tree() if n.get("text") and n.get("text") not in SONG and popular[3] <= box(n)[1] < H * 0.8]
-    print("   tapping", titles[0].get("text"))
-    hit(titles[0], pause=3)
+    # One that is not on the phone, or it would simply play from there: those have a download button.
+    button = next(n for n in tree() if n.get("content-desc") == "Download" and box(n)[1] > popular[3])
+    middle = (box(button)[1] + box(button)[3]) // 2
+    song = next(n for n in tree() if n.get("text") and box(n)[0] < W / 2 and abs(box(n)[1] - middle) < H * 0.03)
+    print("   tapping", song.get("text"))
+    hit(song, pause=3)
     shot("similar-starting")
-    for _ in range(12):
-        time.sleep(4)
-        state = sh("dumpsys media_session")
-        if re.search(r"state=PlaybackState \{state=(PLAYING\(3\)|3)", state) or "ERROR" in state:
-            break
+    started = time.time()
+    while (state := playback())[0] not in ("PLAYING", "3", "ERROR", "7") and time.time() - started < 60:
+        time.sleep(2)
     shot("similar-playing")
-    note("listening without downloading: " + (re.search(r"state=PlaybackState \{state=([^,]*)", state) or ["", "?"])[1])
+    note(f"listening without downloading: {state} after {time.time() - started + 3:.0f} s")
     down(2)
     shot("similar-lower")
 
@@ -669,7 +699,28 @@ def downloader():
     back()
 
 
-STEPS = [home, heart, stats, wrapped, measured, levels, headphones, swap, upgrade, similar, downloader]
+STEPS = [home, plays, heart, stats, wrapped, measured, levels, headphones, swap, upgrade, similar, downloader]
+
+
+def troubles():
+    """What the app did wrong without falling over: hanging, or reading files where the screen is drawn."""
+    log = adb("logcat", "-d", timeout=120)
+    with open(WORK / "logcat.txt", "a", encoding="utf-8") as f:
+        f.write(log)
+    adb("logcat", "-c")
+    found = [line[31:] for line in log.splitlines() if f"ANR in {PK}" in line]
+    lines = [re.sub(r"^.{31}", "", line) for line in log.splitlines() if " StrictMode: " in line]
+    for i, line in enumerate(lines):
+        if "policy violation" in line and "UntaggedSocket" not in line:
+            stack = []
+            for below in lines[i + 1:]:
+                if "\tat " not in below:
+                    break
+                stack.append(below)
+            ours = next((s for s in stack if "gramophone.extras" in s), None)
+            if ours:
+                found.append(line.split("strictmode.")[-1] + " " + ours.strip())
+    return list(dict.fromkeys(found))
 
 
 def main():
@@ -693,18 +744,11 @@ def main():
             failed.append(f"{step.__name__}: the app crashed\n{crash[:1800]}")
             print(crash[:3000])
             adb("logcat", "-b", "crash", "-c")
-        for trouble in ("StrictMode", "isn't responding", "keeps stopping"):
-            if find(trouble) is not None:
-                failed.append(f"{step.__name__}: the phone shows a \"{trouble}\" message")
-                shot(f"FAILED-{step.__name__}-message")
-                node = find("^(OK|Wait|Close app)$")
-                hit(node) if node is not None else back()
+        for trouble in troubles():
+            failed.append(f"{step.__name__}: {trouble}")
+            print("   FAILED:", trouble, flush=True)
         print(f"   {time.time() - started:.0f} s", flush=True)
         sh(f"am start -n {PK}/org.akanework.gramophone.ui.MainActivity --activity-clear-top")
-    log = adb("logcat", "-d", timeout=120)
-    (WORK / "logcat.txt").write_text(log)
-    for line in dict.fromkeys(re.sub(r"^.{31}", "", l) for l in log.splitlines() if "StrictMode" in l and "extras" in l):
-        print("StrictMode:", line)
     print(sh(f"dumpsys meminfo {PK} | grep -E 'TOTAL PSS|Native Heap|Dalvik Heap'"))
     print("\nNotes:", *notes, sep="\n  ")
     print("\nFailed:" if failed else "\nEverything passed.", *failed, sep="\n  ")

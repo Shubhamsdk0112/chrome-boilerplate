@@ -517,7 +517,8 @@ private suspend fun share(context: Context, picture: Bitmap, title: String) {
     }
     val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    send.clipData = ClipData.newUri(context.contentResolver, title, uri)
+    // Not newUri(): that one looks the type up on disk.
+    send.clipData = ClipData(title, arrayOf("image/png"), ClipData.Item(uri))
     context.startActivity(Intent.createChooser(send, title))
 }
 

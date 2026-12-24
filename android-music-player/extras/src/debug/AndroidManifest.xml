@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: what test/drive.py needs. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- To measure how loud the phone plays. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <application>
+        <receiver
+            android:name="org.akanework.gramophone.extras.debug.TestReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

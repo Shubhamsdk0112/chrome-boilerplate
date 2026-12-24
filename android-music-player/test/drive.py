@@ -1,0 +1,696 @@
+"""Taps through the app on an emulator, checks what can be checked, and saves a screenshot of every screen.
+
+    python3 drive.py APK PACKAGE WORK_DIR [step ...]      no names = every step
+
+WORK_DIR holds what songs.py made. Needs an emulator image that allows root (google_apis does). Steps that lean on
+YouTube write down what it answered instead of failing: it often turns GitHub's machines away.
+"""
+import hashlib
+import json
+import math
+import os
+import random
+import re
+import subprocess
+import sys
+import threading
+import time
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote
+
+APK, PK, WORK, ONLY = sys.argv[1], sys.argv[2], Path(sys.argv[3]), sys.argv[4:]
+DEBUG = PK.endswith(".debug")
+SHOTS = WORK / "shots"
+SHOTS.mkdir(parents=True, exist_ok=True)
+X = "org.akanework.gramophone.extras"
+DATA = f"/data/data/{PK}"
+failed, notes, count = [], [], 0
+
+
+# ---------------------------------------------------------------- the phone
+
+def adb(*args, timeout=90, raw=False):
+    out = subprocess.run(["adb", *map(str, args)], capture_output=True, timeout=timeout).stdout
+    return out if raw else out.decode(errors="replace")
+
+
+def sh(command, **kw):
+    return adb("shell", command, **kw)
+
+
+def shot(name):
+    global count
+    count += 1
+    (SHOTS / f"{count:02d}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p", raw=True))
+
+
+def tree():
+    """What is on screen. A screen that never stands still cannot be read; that gives an empty list."""
+    for _ in range(4):
+        sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml")
+        text = adb("exec-out", "cat", "/sdcard/u.xml")
+        try:
+            return list(ET.fromstring(text[text.index("<"):]).iter("node"))
+        except (ValueError, ET.ParseError):
+            time.sleep(0.6)
+    return []
+
+
+def box(node):
+    return [int(v) for v in re.findall(r"-?\d+", node.get("bounds"))]
+
+
+def words(nodes=None):
+    nodes = tree() if nodes is None else nodes
+    return list(dict.fromkeys(v.replace("\n", " ") for n in nodes for v in (n.get("text"), n.get("content-desc")) if v))
+
+
+def find(text, nodes=None, exact=False):
+    for n in tree() if nodes is None else nodes:
+        for v in (n.get("text"), n.get("content-desc")):
+            if v and (v == text if exact else re.search(text, v)) and box(n)[3] > box(n)[1]:
+                return n
+    return None
+
+
+def wait(text, seconds=15, exact=False):
+    """The first thing on screen matching the pattern, or None after so many seconds."""
+    end = time.time() + seconds
+    while True:
+        node = find(text, exact=exact)
+        if node is not None or time.time() > end:
+            return node
+        time.sleep(0.5)
+
+
+def field():
+    """The text box on screen."""
+    return next(n for n in tree() if n.get("class", "").endswith("EditText"))
+
+
+def see(text, seconds=15):
+    node = wait(text, seconds)
+    if node is None:
+        raise AssertionError(f'"{text}" is not on screen')
+    return node
+
+
+def hit(node, pause=1.0):
+    a = box(node)
+    sh(f"input tap {(a[0] + a[2]) // 2} {(a[1] + a[3]) // 2}")
+    time.sleep(pause)
+
+
+def tap(text, seconds=15, pause=1.0):
+    hit(see(text, seconds), pause)
+
+
+def swipe(x1, y1, x2, y2, ms=300):
+    sh(f"input swipe {int(W * x1)} {int(H * y1)} {int(W * x2)} {int(H * y2)} {ms}")
+    time.sleep(0.8)
+
+
+def down(times=1):
+    for _ in range(times):
+        swipe(0.5, 0.72, 0.5, 0.34)
+
+
+def reach(text, tries=14):
+    """Scrolls down until it is on screen and clear of the player bar, or cannot be scrolled any further."""
+    last = None
+    for _ in range(tries):
+        node = find(text)
+        if node is not None and (box(node)[3] < H * 0.84 or box(node) == last):
+            return node
+        last = box(node) if node is not None else None
+        down()
+    raise AssertionError(f'could not scroll to "{text}"')
+
+
+def back(times=1):
+    for _ in range(times):
+        sh("input keyevent 4")
+        time.sleep(0.9)
+
+
+def typed(text):
+    sh("input text '" + text.replace(" ", "%s") + "'")
+    time.sleep(0.8)
+
+
+def launch():
+    sh(f"am start -W -n {PK}/org.akanework.gramophone.ui.MainActivity")
+    time.sleep(2.5)
+
+
+def restart():
+    sh(f"am force-stop {PK}")
+    launch()
+
+
+def screen(name, extra=""):
+    """Opens one of the extras' screens directly, which root may."""
+    sh(f"am start -W -n {PK}/{X}.{name} {extra}")
+    time.sleep(1.8)
+
+
+def rows(where, columns):
+    """Rows of a MediaStore audio query as dicts."""
+    out = sh(f"content query --uri content://media/external/audio/media --projection {':'.join(columns)} --where \"{where}\"")
+    found = []
+    for line in out.splitlines():
+        if line.startswith("Row:"):
+            values = re.split(r", (?=(?:%s)=)" % "|".join(columns), line.split(" ", 2)[2])
+            found.append(dict(v.split("=", 1) for v in values))
+    return found
+
+
+def scan():
+    sh("content call --uri content://media/ --method scan_volume --arg external_primary")
+
+
+def ask(what, **extras):
+    """Debug builds only: see TestReceiver."""
+    sh(f"rm -f {DATA}/files/test-out.json")
+    flags = {int: "--ei", str: "--es"}
+    more = " ".join(f"--el song {v}" if k == "song" else f"{flags[type(v)]} {k} {v}" for k, v in extras.items())
+    sh(f"am broadcast -n {PK}/{X}.debug.TestReceiver --es do {what} {more}")
+    for _ in range(60):
+        out = sh(f"cat {DATA}/files/test-out.json 2>/dev/null").strip()
+        if out:
+            return json.loads(out)
+        time.sleep(0.5)
+    raise AssertionError(f"no answer to {what}")
+
+
+def job(url, seconds=240):
+    """Waits for the download of that address to end; returns how it ended."""
+    end, line = time.time() + seconds, ""
+    while time.time() < end:
+        line = next((j for j in reversed(ask("jobs")["jobs"].split("\n")) if j.startswith(url + " ")), "")
+        if re.search(r"Done|Failed|Cancelled", line):
+            return line
+        time.sleep(2)
+    raise AssertionError(f"still going after {seconds} s: {line}")
+
+
+def level(seconds=6):
+    """How loud the phone plays, in dBFS."""
+    return ask("level", seconds=seconds)["rms"]
+
+
+def play(title):
+    """Plays a song from the Songs tab, from its start."""
+    songs()
+    hit(reach(f"^{re.escape(title)}$"), pause=3)
+
+
+def songs():
+    """The Songs tab, scrolled to its top."""
+    launch()
+    tap("^Songs$")
+    for _ in range(3):
+        swipe(0.5, 0.4, 0.5, 0.75, 150)
+
+
+def note(text):
+    notes.append(text)
+    print("   note:", text, flush=True)
+
+
+def close(a, b, by, what):
+    if abs(a - b) > by:
+        raise AssertionError(f"{what}: {a:.1f}, expected {b:.1f} (±{by})")
+    print(f"   {what}: {a:.1f}, expected {b:.1f}", flush=True)
+
+
+# ---------------------------------------------------------------- before the app starts
+
+def prepare():
+    global W, H, SONG, LUFS
+    adb("root")
+    time.sleep(2)
+    adb("wait-for-device")
+    if sh("id -u").strip() != "0":
+        sys.exit("this emulator does not allow root")
+    W, H = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
+    sh("svc power stayon true; input keyevent 82; mkdir -p /sdcard/Music/Test")
+    for f in sorted((WORK / "songs").iterdir()):
+        adb("push", f, f"/sdcard/Music/Test/{f.name}")
+    scan()
+    print(adb("install", "-r", "-g", APK, timeout=300).strip())
+    SONG = {r["title"]: r for r in rows("is_music=1", ["_id", "title", "artist", "album", "duration", "_data"])}
+    LUFS = {s["title"]: s["lufs"] for s in json.loads((WORK / "songs.json").read_text())}
+    print(f"{len(SONG)} songs on the phone:", ", ".join(SONG))
+    seed()
+    adb("logcat", "-c")
+
+
+def seed():
+    """Three months of listening, so the look back has something to look at."""
+    pick = random.Random(7)
+    now = datetime.fromtimestamp(int(sh("date +%s")))
+    names = ["Blinding Lights", "bad guy", "Levitating", "As It Was", "Shape of You", "Starboy", "Someone Like You"]
+    weights = [30, 18, 14, 11, 8, 6, 5]
+    plays, listened, last, times = [], {}, {}, {}
+    for days in range(95, -1, -1):
+        day = (now - timedelta(days=days)).replace(hour=0, minute=0, second=0, microsecond=0)
+        # "Someone Like You" is new this week, and this week has more music than the one before.
+        known = names if days < 3 else names[:-1]
+        todays = sorted(day + timedelta(minutes=pick.choice([pick.randint(1080, 1430), pick.randint(480, 1430)]))
+                        for _ in range(pick.randint(9, 16) if days < 7 else pick.randint(4, 9)))
+        todays = [t for t in todays if t < now]
+        for at in todays:
+            title = pick.choices(known, weights[:len(known)])[0]
+            s = SONG[title]
+            plays.append({"t": int(at.timestamp() * 1000), "id": f"MediaStore:{s['_id']}", "title": title, "artist": s["artist"], "album": s["album"]})
+            listened[f"{at:%Y-%m-%d}"] = listened.get(f"{at:%Y-%m-%d}", 0) + int(s["duration"])
+            last[title], times[title] = int(at.timestamp() * 1000), times.get(title, 0) + 1
+    history = [{
+        "mediaId": f"MediaStore:{SONG[t]['_id']}", "uri": f"content://media/external/audio/media/{SONG[t]['_id']}", "title": t,
+        "artist": SONG[t]["artist"], "album": SONG[t]["album"], "durationMs": int(SONG[t]["duration"]), "playCount": times[t], "lastPlayedAt": last[t],
+        "artworkUri": f"content://{PK}.albumart/song/{SONG[t]['_id']}?songFile={quote(SONG[t]['_data'], safe='')}",
+    } for t in times]
+    files = {
+        "extras_plays.jsonl": "\n".join(map(json.dumps, plays)) + "\n",
+        "extras_listened.json": json.dumps(listened),
+        "extras_history.json": json.dumps(history),
+    }
+    owner = sh(f"stat -c %u {DATA}").strip()
+    sh(f"mkdir -p {DATA}/files")
+    for name, text in files.items():
+        (WORK / name).write_text(text, encoding="utf-8")
+        adb("push", WORK / name, f"{DATA}/files/{name}")
+    # The label holds the app's own category, without which it may not open them.
+    sh(f"chown -R {owner}:{owner} {DATA}/files; chcon -R $(stat -c %C {DATA}) {DATA}/files")
+
+
+# ---------------------------------------------------------------- the steps
+
+def home():
+    launch()
+    see("^Your (last )?week$", 40)
+    shot("home")
+    reach("^Your most played$")
+    shot("home-lower")
+    for _ in range(4):  # looked up online after the start
+        try:
+            reach("^Suggested for you$", 5)
+            down()
+            return shot("home-suggested")
+        except AssertionError:
+            time.sleep(8)
+            restart()
+    note("no suggestions on Home: " + " | ".join(words()[:20]))
+
+
+def heart():
+    """A song started from Home must be able to become a favourite, and find its lyrics."""
+    restart()
+    tap("^bad guy$", pause=3)
+    full_player("bad guy")
+    shot("player")
+    if favourite():
+        raise AssertionError("a favourite before the heart was tapped")
+    tap("^Favourites$", pause=2)
+    if find("^Allow$") is not None:
+        shot("heart-android-asks")
+        tap("^Allow$", pause=2)
+    if not favourite():
+        shot("heart-not-set")
+        raise AssertionError("the heart did not stay on")
+    shot("heart")
+    tap("^Lyrics$", pause=2.5)
+    shot("lyrics")
+    back(2)
+    restart()
+    full_player("bad guy")
+    if not favourite():
+        raise AssertionError("the heart was forgotten")
+    back()
+
+
+def full_player(title):
+    bar = [n for n in tree() if n.get("text") == title and box(n)[1] > H * 0.8]
+    if not bar:
+        raise AssertionError(f"{title} is not in the player bar")
+    hit(bar[-1], pause=2)
+
+
+def favourite():
+    return see("^Favourites$").get("checked") == "true"
+
+
+def stats():
+    screen("history.ui.StatsActivity")
+    see("^Your week$")
+    shot("stats-week")
+    for chip, title in (("Month", "^Your [A-Z]"), ("Year", r"^Your 20\d\d$"), ("All time", "^All time$")):
+        tap(f"^{chip}$")
+        see(title)
+        shot("stats-" + chip.lower().replace(" ", "-"))
+    tap("^Week$")
+    tap("^Earlier$")
+    see("^Your last week$")
+    shot("stats-last-week")
+
+
+def wrapped():
+    screen("history.ui.StatsActivity")
+    # With animations off, as here, the story must not rush through its cards.
+    tap("^Open your Wrapped$", pause=5)
+    if find("^Share$") is not None:
+        raise AssertionError("the story ran to its end by itself")
+    back()
+    sh("settings put global animator_duration_scale 1")
+    tap("^Open your Wrapped$", pause=2.5)
+    shot("wrapped-1")
+    time.sleep(6)  # it goes on by itself
+    shot("wrapped-2-by-itself")
+    right = lambda: (sh(f"input tap {int(W * .85)} {int(H * .55)}"), time.sleep(3))
+    for i in range(3, 9):
+        right()
+        shot(f"wrapped-{i}")
+    see("^Share$")
+    # The last card stays, and holding does nothing there; going back does.
+    sh(f"input tap {int(W * .1)} {int(H * .55)}")
+    time.sleep(2.5)
+    shot("wrapped-one-back")
+    right()
+    tap("^Share$", pause=4)
+    shot("wrapped-share")
+    name = sh(f"ls {DATA}/cache/extras_share").strip()
+    if not name.endswith(".png"):
+        raise AssertionError(f"no picture to share: {name}")
+    adb("pull", f"{DATA}/cache/extras_share/{name}", SHOTS / "wrapped-shared-picture.png")
+    back(2)
+    sh("settings put global animator_duration_scale 0")
+
+
+def measured():
+    """The app's own measurements against ffmpeg on this machine."""
+    screen("library.ui.UpgradeActivity")
+    shot("upgrade-first")
+    started, end = time.time(), time.time() + 420
+    if not DEBUG:
+        while find(r"^Checked \d+ of") is not None and time.time() < end:
+            time.sleep(3)
+        return
+    for s in json.loads((WORK / "songs.json").read_text()):
+        while "grade" not in (got := ask("report", song=int(SONG[s["title"]]["_id"]))) and time.time() < end:
+            time.sleep(2)
+        print("  ", s["title"], got)
+        close(got["lufs"], s["lufs"], 0.4, f"loudness of {s['title']}")
+        if s["grade"] and got["grade"] != s["grade"]:
+            raise AssertionError(f"{s['title']} graded {got['grade']}, expected {s['grade']} (treble ends at {got.get('cutoff')})")
+    print(f"   everything measured after {time.time() - started:.0f} s")
+    time.sleep(2)
+    shot("upgrade-measured")
+
+
+def levels():
+    """Same volume: the quiet and the loud song must come out alike, and not when it is off."""
+    if not DEBUG:
+        return
+    heard = {}
+    for state in ("on", "off"):
+        if state == "off":
+            settings("Audio")
+            shot("settings-audio")
+            hit(reach("^Same volume for every song$"))
+            shot("same-volume-off")
+        for title in ("Quiet Room", "Loud Room"):
+            play(title)
+            heard[state, title] = level()
+            print(f"   same volume {state}, {title}: {heard[state, title]:.1f} dBFS", flush=True)
+    settings("Audio")
+    hit(reach("^Same volume for every song$"))
+    close(heard["on", "Loud Room"] - heard["on", "Quiet Room"], 0, 1.5, "loud minus quiet with same volume")
+    apart = LUFS["Loud Room"] - LUFS["Quiet Room"]
+    close(heard["off", "Loud Room"] - heard["off", "Quiet Room"], apart, 1.5, "loud minus quiet without it")
+
+
+def settings(page):
+    launch()
+    tap("^More options$")
+    tap("^Settings$", pause=1.5)
+    hit(reach(f"^{page}$"), pause=1.5)
+
+
+def headphones():
+    if not DEBUG:
+        screen("player.ui.HeadphoneActivity")
+        see("^Headphone sound$")
+        return shot("headphones")
+    ask("cable")
+    screen("player.ui.HeadphoneActivity")
+    see("^Wired headphones$")
+    shot("headphones-none")
+    hit(field())
+    typed("hd 600")
+    shot("headphones-search")
+    before = {}
+    for title in ("Deep Tone", "Middle Tone"):
+        play(title)
+        before[title] = level()
+    screen("player.ui.HeadphoneActivity")
+    if find("^Sennheiser HD 600$") is None:
+        hit(field())
+        typed("hd 600")
+    tap("^Sennheiser HD 600$", pause=2)
+    see("^Change model$")
+    shot("headphones-chosen")
+    # Computed by hand from AutoEq's published filters for this model, preamp included.
+    for title, hz in (("Deep Tone", 40), ("Middle Tone", 1000)):
+        play(title)
+        close(level() - before[title], correction(hz), 0.7, f"headphone correction at {hz} Hz")
+    screen("player.ui.HeadphoneActivity")
+    tap("^Remove$")
+
+
+def correction(hz, rate=48000):
+    filters = "L105,6.5,0.7;P125,-2.7,0.55;P8445,3.3,1.61;P522,0.7,1.02;P1298,-1.2,2.14;H10000,-3.1,0.7;P3158,-1.8,3.67;P2166,0.9,3.32;P6639,2.2,5.82;P5433,-1.2,5.7"
+    total = -6.3
+    for f in filters.split(";"):
+        kind, (fc, gain, q) = f[0], map(float, f[1:].split(","))
+        a, w = 10 ** (gain / 40), 2 * math.pi * fc / rate
+        alpha, c = math.sin(w) / (2 * q), math.cos(w)
+        s = 2 * math.sqrt(a) * alpha
+        if kind == "P":
+            b, d = (1 + alpha * a, -2 * c, 1 - alpha * a), (1 + alpha / a, -2 * c, 1 - alpha / a)
+        else:
+            m = 1 if kind == "L" else -1
+            b = a * ((a + 1) - m * (a - 1) * c + s), 2 * m * a * ((a - 1) - m * (a + 1) * c), a * ((a + 1) - m * (a - 1) * c - s)
+            d = (a + 1) + m * (a - 1) * c + s, -2 * m * ((a - 1) + m * (a + 1) * c), (a + 1) + m * (a - 1) * c - s
+        z = complex(math.cos(2 * math.pi * hz / rate), -math.sin(2 * math.pi * hz / rate))
+        total += 20 * math.log10(abs((b[0] + b[1] * z + b[2] * z * z) / (d[0] + d[1] * z + d[2] * z * z)))
+    return total
+
+
+def swap():
+    """Upgrade and undo on a real file: the one thing here that changes somebody's music."""
+    if not DEBUG:
+        return
+    web = "http://10.0.2.2:8000/"
+    ask("import", url=web + "mine.mp3")
+    print("   import:", job(web + "mine.mp3"))
+    mine = rows("_data LIKE '%Gramophone/%'", ["_id", "_data", "title"])[-1]
+    path, song = mine["_data"], int(mine["_id"])
+    # The importer named it after the address; give it back its own tags and cover. Written into the same file, so
+    # that Android goes on seeing it as the app's own.
+    adb("push", WORK / "web/mine.mp3", "/data/local/tmp/mine.mp3")
+    sh(f"cat /data/local/tmp/mine.mp3 > '{path}'")
+    scan()
+    time.sleep(3)
+    tags = ["title", "artist", "album"]
+    before = file_of(path, "before.mp3")
+    print("   before:", before)
+
+    for name, seconds, why in (("worse.mp3", 60, "not better"), ("long.mp3", 60, "wrong length")):
+        ask("upgrade", song=song, url=web + name, seconds=seconds)
+        end = job(web + name)
+        if "Failed" not in end or file_of(path, "still.mp3")["hash"] != before["hash"]:
+            raise AssertionError(f"a copy that is {why} must be refused and change nothing: {end}")
+        print(f"   {why}: {end[-110:]}")
+
+    ask("upgrade", song=song, url=web + "better.mp3", seconds=60)
+    end = job(web + "better.mp3")
+    after = file_of(path, "after.mp3")
+    print("   after:", after)
+    if "Done" not in end or after["hash"] == before["hash"]:
+        raise AssertionError(f"not upgraded: {end}")
+    if any(after[t] != before[t] for t in tags) or not after["cover"] or after["kbps"] < 200:
+        raise AssertionError(f"the upgrade lost something: {before} became {after}")
+    now = rows(f"_id={song}", ["_id", "_data", "title"])
+    if [r["_data"] for r in now] != [path]:
+        raise AssertionError(f"the library lost the song: {now}")
+
+    screen("library.ui.UpgradeActivity")
+    reach("^Put back$")
+    shot("upgraded-can-be-put-back")
+    print("   undo:", ask("undo", song=song))
+    if file_of(path, "undone.mp3")["hash"] != before["hash"]:
+        raise AssertionError("undo did not give back the same file")
+
+    # The app dies while the new sound is being written: half a file, and a note that it was busy.
+    ask("upgrade", song=song, url=web + "better-again.mp3", seconds=60)
+    print("   again:", job(web + "better-again.mp3"))
+    sh(f"am force-stop {PK}")
+    journal = f"{DATA}/files/extras_upgrades.json"
+    sh(f"sed 's/\"interrupted\":false/\"interrupted\":true/' {journal} > /data/local/tmp/journal; cat /data/local/tmp/journal > {journal}")
+    sh(f"truncate -s 200000 '{path}'")
+    launch()
+    screen("library.ui.UpgradeActivity")
+    see("was cut off")
+    shot("upgrade-interrupted")
+    tap("^Put back$", pause=2)
+    if find("^Allow$") is not None:
+        shot("upgrade-android-asks")
+        tap("^Allow$", pause=3)
+    if file_of(path, "repaired.mp3")["hash"] != before["hash"]:
+        raise AssertionError("the interrupted song was not repaired")
+    shot("upgrade-repaired")
+
+
+def file_of(path, name):
+    local = WORK / name
+    adb("pull", path, local)
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-of", "json", "-show_format", "-show_streams", str(local)], capture_output=True).stdout)
+    audio = next(s for s in probe["streams"] if s["codec_type"] == "audio")
+    known = {k.lower(): v for k, v in probe["format"].get("tags", {}).items()}
+    return {
+        "hash": hashlib.sha256(local.read_bytes()).hexdigest()[:16], "kbps": int(audio.get("bit_rate", 0)) // 1000,
+        "seconds": round(float(probe["format"]["duration"])), "cover": any(s["codec_type"] == "video" for s in probe["streams"]),
+        **{t: known.get(t) for t in ("title", "artist", "album", "comment")},
+    }
+
+
+def upgrade():
+    launch()
+    screen("library.ui.LibraryToolsActivity")
+    shot("library-tools")
+    tap("^Upgrade my library$")
+    tap("^Find better versions$", pause=2)
+    shot("upgrade-looking")
+    end = time.time() + 120
+    while find("songs? can be better|Nothing to improve|Could not reach") is None and time.time() < end:
+        time.sleep(1)
+    shot("upgrade-found")
+    if find("can be better") is None:
+        return note("upgrade look: " + " | ".join(words()))
+    tap("^Blinding Lights$")
+    tap("^Upgrade 1$", pause=2.5)
+    shot("upgrade-permission")
+    tap("^Allow$", pause=1)
+    back(3)  # the permission has to outlive the screen that asked for it
+    screen("library.ui.UpgradeActivity")
+    if DEBUG:
+        end, line = time.time() + 240, ""
+        while not re.search("Done|Failed", line) and time.time() < end:
+            time.sleep(4)
+            line = ask("jobs")["jobs"].split("\n")[-1]
+        note("upgrade of a song another app made: " + line)
+        if "did not allow" in line:
+            raise AssertionError("the permission did not reach the download service")
+    shot("upgrade-after")
+
+
+def similar():
+    songs()
+    row = box(reach("^Blinding Lights$"))
+    more = next(n for n in tree() if n.get("content-desc") == "More" and box(n)[1] < row[3] and box(n)[3] > row[1])
+    hit(more)
+    shot("song-menu")
+    tap("^Similar songs$", pause=2)
+    end = time.time() + 45
+    while find("Popular by|Goes well|does not know|Could not reach") is None and time.time() < end:
+        time.sleep(1)
+    shot("similar")
+    if find("Popular by|Goes well") is None:
+        return note("similar songs: " + " | ".join(words()))
+    popular = box(reach("^Popular by"))
+    first = next(n for n in tree() if n.get("clickable") == "true" and box(n)[1] >= popular[3] and box(n)[2] - box(n)[0] > W * 0.8)
+    hit(first, pause=3)
+    shot("similar-starting")
+    for _ in range(12):
+        time.sleep(4)
+        state = sh("dumpsys media_session")
+        if re.search(r"state=PlaybackState \{state=(PLAYING\(3\)|3)", state) or "ERROR" in state:
+            break
+    shot("similar-playing")
+    note("listening without downloading: " + (re.search(r"state=PlaybackState \{state=([^,]*)", state) or ["", "?"])[1])
+    down(2)
+    shot("similar-lower")
+
+
+def downloader():
+    screen("importer.ui.DownloaderActivity")
+    see("^Search|Paste|YouTube")
+    shot("downloader")
+    hit(field())
+    typed("blinding lights")
+    sh("input keyevent 66")
+    if wait("^Official songs$", 25) is None:
+        note("no official songs: " + " | ".join(words()))
+    shot("downloader-official")
+    end = time.time() + 90
+    while find("^Videos$|bot|error|Error") is None and time.time() < end:
+        time.sleep(3)
+    shot("downloader-results")
+    down(2)
+    shot("downloader-results-lower")
+    launch()
+    screen("importer.ui.DownloaderActivity")
+    hit(max((n for n in tree() if n.get("clickable") == "true" and box(n)[3] < H * 0.14), key=lambda n: box(n)[2]))
+    see("Album version instead of music video")
+    shot("downloader-menu")
+    back()
+
+
+STEPS = [home, heart, stats, wrapped, measured, levels, headphones, swap, upgrade, similar, downloader]
+
+
+def main():
+    prepare()
+    serve = partial(SimpleHTTPRequestHandler, directory=str(WORK / "web"))
+    threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", 8000), serve).serve_forever, daemon=True).start()
+    launch()
+    for step in STEPS:
+        if ONLY and step.__name__ not in ONLY:
+            continue
+        print(f"== {step.__name__}", flush=True)
+        started = time.time()
+        try:
+            step()
+        except Exception as e:  # noqa: BLE001 - one broken screen must not hide the others
+            failed.append(f"{step.__name__}: {type(e).__name__}: {e}")
+            print("   FAILED:", e, "\n   on screen:", " | ".join(words()[:40]), flush=True)
+            shot(f"FAILED-{step.__name__}")
+        crash = sh(f"logcat -d -b crash | grep -A12 '{PK}'").strip()
+        if crash:
+            failed.append(f"{step.__name__}: the app crashed\n{crash[:1800]}")
+            print(crash[:3000])
+            adb("logcat", "-b", "crash", "-c")
+        for trouble in ("StrictMode", "isn't responding", "keeps stopping"):
+            if find(trouble) is not None:
+                failed.append(f"{step.__name__}: the phone shows a \"{trouble}\" message")
+                shot(f"FAILED-{step.__name__}-message")
+                node = find("^(OK|Wait|Close app)$")
+                hit(node) if node is not None else back()
+        print(f"   {time.time() - started:.0f} s", flush=True)
+        sh(f"am start -n {PK}/org.akanework.gramophone.ui.MainActivity --activity-clear-top")
+    log = adb("logcat", "-d", timeout=120)
+    (WORK / "logcat.txt").write_text(log)
+    for line in dict.fromkeys(re.sub(r"^.{31}", "", l) for l in log.splitlines() if "StrictMode" in l and "extras" in l):
+        print("StrictMode:", line)
+    print(sh(f"dumpsys meminfo {PK} | grep -E 'TOTAL PSS|Native Heap|Dalvik Heap'"))
+    print("\nNotes:", *notes, sep="\n  ")
+    print("\nFailed:" if failed else "\nEverything passed.", *failed, sep="\n  ")
+    sys.exit(bool(failed))
+
+
+main()

@@ -2,6 +2,11 @@ name: Android music player
 
 # Builds and tests android-music-player/ on GitHub's machines. Only its own
 # branches start it, so the Chrome extension's workflows are left alone.
+#
+# In the message of the last pushed commit:
+#   [release]        also build and try the release version
+#   [test only]      build nothing, try the newest build again
+#   [steps a b]      only these steps of test/drive.py
 on:
   push:
     branches: ['claude/android-music-player-**']
@@ -32,12 +37,12 @@ jobs:
 
   build:
     name: Build ${{ matrix.variant }}
+    if: ${{ !contains(github.event.head_commit.message, '[test only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        # The release build takes twice as long; ask for it with [release] in the commit message.
         variant: ${{ fromJSON(contains(github.event.head_commit.message, '[release]') && '["Debug", "Release"]' || '["Debug"]') }}
     steps:
       - uses: actions/checkout@v4
@@ -77,3 +82,56 @@ jobs:
           name: apk-${{ matrix.variant }}
           path: android-music-player/build/Gramophone/app/build/outputs/apk/**/*.apk
           retention-days: 7
+
+  emulator:
+    name: Try ${{ matrix.variant }} on an emulator
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: read, actions: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(contains(github.event.head_commit.message, '[release]') && '["Debug", "Release"]' || '["Debug"]') }}
+    env:
+      MESSAGE: ${{ github.event.head_commit.message }}
+      PACKAGE: org.akanework.gramophone${{ matrix.variant == 'Debug' && '.debug' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the app
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          run=${{ github.run_id }}
+          if [ "${{ needs.build.result }}" = skipped ]; then
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=apk-${{ matrix.variant }}&per_page=1" --jq '.artifacts[0].workflow_run.id')
+          fi
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n "apk-${{ matrix.variant }}" -D apk
+          mv "$(find apk -name '*x86_64*.apk')" app.apk
+          rm -r apk
+      - name: Make the songs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          python3 android-music-player/test/songs.py work
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 -u android-music-player/test/drive.py app.apk "$PACKAGE" work $(echo "$MESSAGE" | sed -n 's/.*\[steps \([a-z ]*\)\].*/\1/p' | head -1)
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.variant }}
+          path: |
+            work/shots
+            work/logcat.txt
+          retention-days: 14

@@ -20,7 +20,6 @@ package org.akanework.gramophone.extras.library.ui
 import android.Manifest
 import android.app.Activity
 import android.app.Application
-import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -217,6 +216,13 @@ private fun UpgradeScreen(model: UpgradeModel) {
             storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }
     }
+    fun putBack(song: LibraryUpgrade.Past) = withAccess(listOf(song.uri)) {
+        scope.launch {
+            val done = LibraryUpgrade.undo(context, song)
+            undone++ // the list first: the message stays for some seconds
+            snackbars.showSnackbar(context.getString(if (done) R.string.upgrade_restored else R.string.upgrade_restore_failed, song.title))
+        }
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbars) },
@@ -245,9 +251,7 @@ private fun UpgradeScreen(model: UpgradeModel) {
                 Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.errorContainer) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.upgrade_interrupted, p.title), color = MaterialTheme.colorScheme.onErrorContainer)
-                        Button(onClick = {
-                            withAccess(listOf(p.uri)) { scope.launch { putBack(context, p, snackbars); undone++ } }
-                        }) { Text(stringResource(R.string.upgrade_put_back)) }
+                        Button(onClick = { putBack(p) }) { Text(stringResource(R.string.upgrade_put_back)) }
                     }
                 }
             }
@@ -335,20 +339,13 @@ private fun UpgradeScreen(model: UpgradeModel) {
                                 ).joinToString(" · "),
                             )
                         }
-                        OutlinedButton(onClick = {
-                            withAccess(listOf(p.uri)) { scope.launch { putBack(context, p, snackbars); undone++ } }
-                        }) { Text(stringResource(R.string.upgrade_put_back)) }
+                        OutlinedButton(onClick = { putBack(p) }) { Text(stringResource(R.string.upgrade_put_back)) }
                     }
                 }
             }
         }
     }
     LaunchedEffect(Unit) { AudioReports.start(context) }
-}
-
-private suspend fun putBack(context: Context, past: LibraryUpgrade.Past, snackbars: SnackbarHostState) {
-    val done = LibraryUpgrade.undo(context, past)
-    snackbars.showSnackbar(context.getString(if (done) R.string.upgrade_restored else R.string.upgrade_restore_failed, past.title))
 }
 
 /** How the whole library sounds: one bar, good to weak. */

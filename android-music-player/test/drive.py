@@ -251,6 +251,7 @@ def prepare():
     # No "Pixel Launcher isn't responding" on top of the app. What goes wrong in the app itself is read from the log.
     # The phone looks at this again when its appearance changes.
     sh("settings put global hide_error_dialogs 1; cmd uimode night yes; cmd uimode night no")
+    sh("cmd media_session volume --stream 3 --set 15")
     for f in sorted((WORK / "songs").iterdir()):
         adb("push", f, f"/sdcard/Music/Test/{f.name}")
     scan()

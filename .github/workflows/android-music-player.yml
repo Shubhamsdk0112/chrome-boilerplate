@@ -95,7 +95,9 @@ jobs:
       matrix:
         variant: ${{ fromJSON(contains(github.event.head_commit.message, '[release]') && '["Debug", "Release"]' || '["Debug"]') }}
         # Side by side, each on its own emulator.
-        steps: ${{ fromJSON(contains(github.event.head_commit.message, '[steps ') && '["chosen"]' || '["home heart stats wrapped", "measured levels headphones", "swap", "upgrade similar downloader"]') }}
+        steps: ${{ fromJSON(contains(github.event.head_commit.message, '[steps ') && '["chosen"]' || '["home heart stats wrapped", "plays measured levels headphones", "swap", "upgrade similar downloader"]') }}
+        # Needs the test hooks, which only the debug version has.
+        exclude: [{ variant: Release, steps: swap }]
     env:
       MESSAGE: ${{ github.event.head_commit.message }}
       STEPS: ${{ matrix.steps }}

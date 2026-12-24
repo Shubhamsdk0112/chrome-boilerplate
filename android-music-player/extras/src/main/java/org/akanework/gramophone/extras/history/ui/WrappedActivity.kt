@@ -77,6 +77,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
@@ -203,6 +204,11 @@ private class Look(val w: Wrapped, val title: String, val dates: String?, val hi
     fun entry(song: Stats.Ranked?): HistoryEntry? = song?.mediaId?.let { history[it] }
 }
 
+/** A card stays for its seven seconds also on a phone with animations turned off, where an animation would be over at once. */
+private object ClockTime : MotionDurationScale {
+    override val scaleFactor: Float get() = 1f
+}
+
 @Composable
 private fun Story(look: Look, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -220,7 +226,9 @@ private fun Story(look: Look, onClose: () -> Unit) {
     LaunchedEffect(page) { progress.snapTo(0f) }
     LaunchedEffect(page, held) {
         if (held || waits || page == cards.lastIndex) return@LaunchedEffect
-        progress.animateTo(1f, tween(((1f - progress.value) * CARD_MS).roundToInt(), easing = LinearEasing))
+        withContext(ClockTime) {
+            progress.animateTo(1f, tween(((1f - progress.value) * CARD_MS).roundToInt(), easing = LinearEasing))
+        }
         pager.animateScrollToPage(page + 1)
     }
 

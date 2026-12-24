@@ -37,6 +37,22 @@
             android:label="@string/podcast_title" />
 
         <activity
+            android:name="org.akanework.gramophone.extras.podcast.ui.AudiobooksActivity"
+            android:exported="false"
+            android:label="@string/books_title" />
+
+        <activity
+            android:name="org.akanework.gramophone.extras.podcast.ui.YouTubePageActivity"
+            android:exported="false"
+            android:label="@string/youtube_page_title" />
+
+        <activity
+            android:name="org.akanework.gramophone.extras.podcast.ui.EpisodePlayerActivity"
+            android:exported="false"
+            android:label="@string/episode_player_title"
+            android:launchMode="singleTop" />
+
+        <activity
             android:name="org.akanework.gramophone.extras.history.ui.HistoryActivity"
             android:exported="false"
             android:label="@string/history_title" />

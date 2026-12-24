@@ -59,7 +59,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -114,6 +113,8 @@ import org.akanework.gramophone.extras.player.ui.rememberNowPlaying
 import org.akanework.gramophone.extras.podcast.Cover
 import org.akanework.gramophone.extras.suggest.Suggestions
 import org.akanework.gramophone.extras.ui.ExtrasTheme
+import org.akanework.gramophone.extras.ui.ProgressLine
+import org.akanework.gramophone.extras.ui.whyNot
 
 /** Library tools › Upgrade my library: better copies of weak songs, one tick at a time. */
 class UpgradeActivity : ComponentActivity() {
@@ -137,7 +138,7 @@ class UpgradeModel(app: Application) : AndroidViewModel(app) {
         data class Looking(val done: Int, val total: Int) : State
         /** [everything] is false when the user did not want to wait for the last songs. */
         data class Review(val found: LibraryUpgrade.Found, val everything: Boolean) : State
-        data object Offline : State
+        data class Failed(val problem: Throwable) : State
     }
 
     private val _state = MutableStateFlow<State>(State.Idle)
@@ -169,7 +170,7 @@ class UpgradeModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 Log.w("UpgradeModel", "could not look for better versions", e)
-                State.Offline
+                State.Failed(e)
             }
         }
     }
@@ -283,21 +284,19 @@ private fun UpgradeScreen(model: UpgradeModel) {
                 is UpgradeModel.State.Listening -> item(key = "listening") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.upgrade_listening), style = MaterialTheme.typography.bodyMedium)
-                        if (s.total > 0) LinearProgressIndicator(progress = { s.done.toFloat() / s.total }, modifier = Modifier.fillMaxWidth())
-                        else LinearProgressIndicator(Modifier.fillMaxWidth())
+                        ProgressLine(if (s.total > 0) s.done.toFloat() / s.total else null)
                         if (s.done > 0) TextButton(onClick = model::dontWait) { Text(stringResource(R.string.upgrade_dont_wait)) }
                     }
                 }
                 is UpgradeModel.State.Looking -> item(key = "looking") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.upgrade_looking, s.done, s.total), style = MaterialTheme.typography.bodyMedium)
-                        if (s.total > 0) LinearProgressIndicator(progress = { s.done.toFloat() / s.total }, modifier = Modifier.fillMaxWidth())
-                        else LinearProgressIndicator(Modifier.fillMaxWidth())
+                        ProgressLine(if (s.total > 0) s.done.toFloat() / s.total else null)
                     }
                 }
-                UpgradeModel.State.Offline -> item(key = "offline") {
+                is UpgradeModel.State.Failed -> item(key = "failed") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.suggest_no_connection), color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(whyNot(s.problem)), color = MaterialTheme.colorScheme.error)
                         Button(onClick = model::look) { Text(stringResource(R.string.suggest_retry)) }
                     }
                 }

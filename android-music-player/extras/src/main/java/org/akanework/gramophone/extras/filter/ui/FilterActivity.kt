@@ -38,7 +38,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -71,6 +70,7 @@ import org.akanework.gramophone.extras.filter.Judgement
 import org.akanework.gramophone.extras.filter.LibraryScanner
 import org.akanework.gramophone.extras.filter.ScanController
 import org.akanework.gramophone.extras.ui.ExtrasTheme
+import org.akanework.gramophone.extras.ui.ProgressLine
 
 /**
  * The library filter screen: switch it on, scan, and see exactly what was
@@ -317,12 +317,7 @@ private fun FilterScreen() {
                 progress?.let { p ->
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            LinearProgressIndicator(
-                                progress = {
-                                    if (p.total > 0) p.done.toFloat() / p.total else 0f
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                            ProgressLine(if (p.total > 0) p.done.toFloat() / p.total else 0f)
                             Text(
                                 text = when (p.stage) {
                                     LibraryScanner.Stage.QUERYING ->

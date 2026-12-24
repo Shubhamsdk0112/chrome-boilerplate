@@ -30,6 +30,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.media3.common.Player
 import androidx.preference.PreferenceManager
+import org.akanework.gramophone.extras.podcast.EpisodeQueue
 
 /**
  * What happens to the music when another app makes a sound — a reel, a
@@ -336,16 +337,15 @@ class FocusResumer(context: Context, private val player: Player) :
     }
 
     override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
-        val isEpisode = mediaItem?.mediaId?.startsWith("podcast:") == true
         // Only a song that ran into the next one fades in; a skip starts at full volume.
-        fadingIn = crossfadeMs > 0 && !isEpisode && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
+        fadingIn = crossfadeMs > 0 && !EpisodeQueue.isEpisode(mediaItem) && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO
         updateSongFade()
     }
 
     private fun updateSongFade() {
         val fade = crossfadeMs
-        val id = player.currentMediaItem?.mediaId
-        if (fade <= 0 || id == null || id.startsWith("podcast:")) {
+        val item = player.currentMediaItem
+        if (fade <= 0 || item == null || EpisodeQueue.isEpisode(item)) {
             fadeGain = 1f; applyVolume(); return
         }
         val pos = player.currentPosition

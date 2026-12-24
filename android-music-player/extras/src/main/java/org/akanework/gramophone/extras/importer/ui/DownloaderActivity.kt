@@ -67,7 +67,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -140,7 +139,9 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.produceState
 import org.akanework.gramophone.extras.podcast.PodcastPlayer
+import org.akanework.gramophone.extras.ui.ChipRow
 import org.akanework.gramophone.extras.ui.ExtrasTheme
+import org.akanework.gramophone.extras.ui.ProgressLine
 
 /**
  * The importer screen.
@@ -528,7 +529,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
             }
 
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipRow(inset = 0.dp) {
                     AudioFormat.entries.forEach { option ->
                         FilterChip(
                             selected = format == option,
@@ -580,7 +581,7 @@ private fun DownloaderScreen(share: ShareRequest?, onShareHandled: () -> Unit) {
                 if (searching) {
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            ProgressLine(null)
                             if (songs.isEmpty()) {
                                 Text(
                                     stringResource(R.string.ytdlp_searching_first),
@@ -862,7 +863,7 @@ private fun PlaylistDialog(
         is PlaylistState.Loading -> AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.ytdlp_playlist_reading)) },
-            text = { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) },
+            text = { ProgressLine(null) },
             confirmButton = {},
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
         )
@@ -1187,13 +1188,9 @@ private fun JobCard(
             }
 
             when (stage) {
-                is JobStage.Downloading -> LinearProgressIndicator(
-                    progress = { stage.progress / 100f },
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                is JobStage.Downloading -> ProgressLine(stage.progress / 100f)
                 is JobStage.Queued, is JobStage.Reading, is JobStage.Updating, is JobStage.Retrying, is JobStage.Pacing,
-                is JobStage.FindingArtwork, is JobStage.Tagging, is JobStage.Importing ->
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                is JobStage.FindingArtwork, is JobStage.Tagging, is JobStage.Importing -> ProgressLine(null)
                 else -> Unit
             }
         }
@@ -1272,6 +1269,7 @@ private fun StatusLine(job: DownloadJob) {
         is JobStage.Done -> {
             val label = when {
                 job.upgrade != null -> stringResource(R.string.upgrade_done)
+                stage.book -> stringResource(R.string.ytdlp_done_book)
                 stage.podcast && stage.chapters > 0 -> pluralStringResource(R.plurals.ytdlp_done_podcast_chapters, stage.chapters, stage.chapters)
                 stage.podcast -> stringResource(R.string.ytdlp_done_podcast)
                 stage.alreadyImported -> stringResource(R.string.ytdlp_already_imported)

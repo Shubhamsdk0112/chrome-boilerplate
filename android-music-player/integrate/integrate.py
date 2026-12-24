@@ -630,7 +630,7 @@ def main(root: Path) -> int:
             this@MainActivity.gramophoneApplication.reader.refresh()
             withContext(Dispatchers.Main) {
                 onLibraryLoaded()""",
-        marker="FilterWatcher.scanIfEnabled",
+        marker="extras.filter.FilterWatcher",
     ))
 
     # ------------------------------------------------------------------
@@ -1256,6 +1256,248 @@ def main(root: Path) -> int:
         path="extras_share/" />
 </paths>""",
         marker="extras_share",
+    ))
+
+    # ------------------------------------------------------------------
+    # 12. v0.5.0: podcasts and audiobooks have a player of their own, and
+    #     audiobooks a section next to Podcasts.
+    # ------------------------------------------------------------------
+    steps.append(patch(
+        application,
+        anchor="        org.akanework.gramophone.extras.player.YouTubeStream.watch(this)",
+        replacement=(
+            "        org.akanework.gramophone.extras.player.YouTubeStream.watch(this)\n"
+            "        // Knows which episode or book is playing, and keeps the place in it.\n"
+            "        org.akanework.gramophone.extras.podcast.PodcastPlayer.start(this)"
+        ),
+        marker="extras.podcast.PodcastPlayer.start",
+    ))
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/ui/components/PlayerBottomSheet.kt",
+        anchor="        setOnClickListener { open() }",
+        replacement="""        setOnClickListener {
+            // :extras: a podcast or audiobook has a player of its own.
+            if (!org.akanework.gramophone.extras.podcast.ui.EpisodePlayerActivity.openInstead(context)) open()
+        }""",
+        marker="extras.podcast.ui.EpisodePlayerActivity",
+    ))
+    # The same for somebody who swipes the strip up instead of tapping it.
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/ui/components/PlayerBottomSheet.kt",
+        anchor="""    private val bottomSheetCallback = object : BottomSheetCallback() {
+        override fun onStateChanged(
+            bottomSheet: View,
+            newState: Int,
+        ) {
+""",
+        replacement="""    private var swiped = false // :extras:
+
+    private val bottomSheetCallback = object : BottomSheetCallback() {
+        override fun onStateChanged(
+            bottomSheet: View,
+            newState: Int,
+        ) {
+            // :extras: an episode has a player of its own. This sheet makes way for it once it has arrived.
+            if (newState == BottomSheetBehavior.STATE_DRAGGING) swiped = true
+            if (newState == BottomSheetBehavior.STATE_EXPANDED && swiped &&
+                org.akanework.gramophone.extras.podcast.ui.EpisodePlayerActivity.openInstead(context)
+            ) post { standardBottomSheetBehavior?.state = BottomSheetBehavior.STATE_COLLAPSED }
+            if (newState == BottomSheetBehavior.STATE_EXPANDED || newState == BottomSheetBehavior.STATE_COLLAPSED) swiped = false
+""",
+        marker="private var swiped = false // :extras:",
+    ))
+    steps.append(patch(
+        root / "app/src/main/res/xml/settings_top.xml",
+        anchor="""    <Preference
+        android:icon="@drawable/ic_extras_history"
+        android:key="history\"""",
+        replacement="""    <Preference
+        android:icon="@drawable/ic_extras_book"
+        android:key="audiobooks"
+        android:layout="@layout/preference_basic"
+        android:summary="@string/books_settings_summary"
+        android:title="@string/books_title" />
+
+    <Preference
+        android:icon="@drawable/ic_extras_history"
+        android:key="history\"""",
+        marker='android:key="audiobooks"',
+    ))
+    steps.append(patch(
+        fragment,
+        anchor="""            "podcasts" -> {
+                startActivity(PodcastsActivity::class.java)
+            }""",
+        replacement="""            "podcasts" -> {
+                startActivity(PodcastsActivity::class.java)
+            }
+
+            "audiobooks" -> {
+                startActivity(org.akanework.gramophone.extras.podcast.ui.AudiobooksActivity::class.java)
+            }""",
+        marker='"audiobooks" ->',
+    ))
+    steps.append(patch(
+        root / "app/src/main/res/menu/home_menu.xml",
+        anchor="""    <item
+        android:id="@+id/history\"""",
+        replacement="""    <item
+        android:id="@+id/audiobooks"
+        android:icon="@drawable/ic_extras_book"
+        android:title="@string/books_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/history\"""",
+        marker='android:id="@+id/audiobooks"',
+    ))
+    steps.append(patch(
+        pager,
+        anchor="""                R.id.podcasts -> {
+                    activity.startActivity(Intent(activity, PodcastsActivity::class.java))
+                }""",
+        replacement="""                R.id.podcasts -> {
+                    activity.startActivity(Intent(activity, PodcastsActivity::class.java))
+                }
+
+                R.id.audiobooks -> {
+                    org.akanework.gramophone.extras.podcast.ui.AudiobooksActivity.open(activity)
+                }""",
+        marker="R.id.audiobooks ->",
+    ))
+
+    # "Next" on headphones or in the notification started an episode over,
+    # because of the wrap-around in 9c. See EpisodeQueue.
+    steps.append(patch(
+        service,
+        anchor="""        val player = session.player
+        val timeline = player.currentTimeline
+""",
+        replacement="""        val player = session.player
+        // In a podcast or audiobook they go 30 seconds ahead and 10 back.
+        if (org.akanework.gramophone.extras.podcast.EpisodeQueue.handle(player, playerCommand)) {
+            return SessionResult.RESULT_INFO_SKIPPED
+        }
+        val timeline = player.currentTimeline
+""",
+        marker="EpisodeQueue.handle",
+    ))
+    steps.append(patch(
+        service,
+        anchor="""                    it, if (isEmpty) emptyList() else
+                        ImmutableList.of(getRepeatCommand(), getShufflingCommand(), getFavoriteCommand())""",
+        replacement="""                    it, if (isEmpty) emptyList() else
+                        org.akanework.gramophone.extras.podcast.EpisodeQueue.buttons(this, controller?.currentMediaItem)
+                            ?: ImmutableList.of(getRepeatCommand(), getShufflingCommand(), getFavoriteCommand())""",
+        marker="EpisodeQueue.buttons(this, controller?.",
+    ))
+    steps.append(patch(
+        service,
+        anchor="""                builder.setMediaButtonPreferences(
+                    ImmutableList.of(""",
+        replacement="""                builder.setMediaButtonPreferences(
+                    org.akanework.gramophone.extras.podcast.EpisodeQueue.buttons(this, this.controller?.currentMediaItem)
+                    ?: ImmutableList.of(""",
+        marker="EpisodeQueue.buttons(this, this.controller?.",
+    ))
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/ui/components/PreviewBottomSheet.kt",
+        anchor="""        if ((instance?.mediaItemCount ?: 0) > 0) {
+            bottomSheetPreviewCover.dispose()""",
+        replacement="""        // :extras: "next" goes 30 seconds ahead in a podcast or audiobook.
+        org.akanework.gramophone.extras.podcast.EpisodeQueue.label(
+            bottomSheetPreviewNextButton, mediaItem, R.drawable.ic_skip_next, R.string.skip_next
+        )
+        if ((instance?.mediaItemCount ?: 0) > 0) {
+            bottomSheetPreviewCover.dispose()""",
+        marker="EpisodeQueue.label",
+    ))
+    # The parts of a book lie in the queue like songs. Every new queue goes
+    # through this one function, whoever starts it.
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/logic/utils/exoplayer/EndedWorkaroundPlayer.kt",
+        anchor="""        nextShuffleOrder = newShuffleOrder
+        super.handleSetMediaItems(mediaItems, startIndex, startPositionMs)""",
+        replacement="""        // :extras: shuffle and repeat are for music, a podcast or audiobook goes from front to end.
+        val modes = org.akanework.gramophone.extras.podcast.EpisodeQueue.modes(player, mediaItems, shuffleModeEnabled, repeatMode)
+        if (modes != null) {
+            super.handleSetShuffleModeEnabled(modes.shuffle)
+            super.handleSetRepeatMode(modes.repeat)
+        }
+        nextShuffleOrder = newShuffleOrder
+        super.handleSetMediaItems(mediaItems, startIndex, startPositionMs)""",
+        marker="EpisodeQueue.modes",
+    ))
+
+    # After a restart. Gramophone keeps the queue with the place where something
+    # was paused, and opens the current item as soon as the app is on screen.
+    last_played = root / "app/src/main/java/org/akanework/gramophone/logic/utils/LastPlayedManager.kt"
+    steps.append(patch(
+        last_played,
+        anchor="""class LastPlayedManager(
+    context: Context,""",
+        replacement="""class LastPlayedManager(
+    private val context: Context,""",
+        marker="    private val context: Context,",
+    ))
+    steps.append(patch(
+        last_played,
+        anchor="""                callback(RestoredPlaylist(data, "LastPlayedManager" /* TODO(MQ) */,""",
+        replacement="""                // :extras: a podcast or audiobook goes on where it was left, from its file if it is on the phone by now.
+                val current = org.akanework.gramophone.extras.podcast.EpisodeQueue.restored(context, data)
+                callback(RestoredPlaylist(current, "LastPlayedManager" /* TODO(MQ) */,""",
+        marker="EpisodeQueue.restored",
+    ))
+    steps.append(patch(
+        service,
+        anchor="""                        if (mediaSession?.connectedControllers?.find {
+                                it.connectionHints
+                                    .getBoolean("PrepareWhenReady", false)
+                            } != null) {""",
+        replacement="""                        // :extras: what comes from the net is opened when somebody presses play.
+                        if (!org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.currentMediaItem) &&
+                            mediaSession?.connectedControllers?.find {
+                                it.connectionHints
+                                    .getBoolean("PrepareWhenReady", false)
+                            } != null) {""",
+        marker="""YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.currentMediaItem) &&
+                            mediaSession""",
+    ))
+    steps.append(patch(
+        service,
+        anchor="""        if (controller.connectionHints.getBoolean("PrepareWhenReady", false) &&
+            endedWorkaroundPlayer?.currentTimeline?.isEmpty == false
+        ) {""",
+        replacement="""        if (controller.connectionHints.getBoolean("PrepareWhenReady", false) &&
+            endedWorkaroundPlayer?.currentTimeline?.isEmpty == false &&
+            !org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay(endedWorkaroundPlayer?.currentMediaItem)
+        ) {""",
+        marker="""isEmpty == false &&
+            !org.akanework.gramophone.extras.player.YouTubeStream.waitsForPlay""",
+    ))
+    # After an error the player still means to play, so the first tap on "play" only paused it.
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/logic/GramophoneExtensions.kt",
+        anchor="""fun Player.playOrPause() {
+    if (playWhenReady) {""",
+        replacement="""fun Player.playOrPause() {
+    if (playbackState == Player.STATE_IDLE) { // :extras: not opened yet, or stopped by an error
+        prepare()
+        play()
+    } else if (playWhenReady) {""",
+        marker="if (playbackState == Player.STATE_IDLE) { // :extras:",
+    ))
+    # Two more icons in the bar left "Gramoph…" of the title on a phone 360 dp wide. It was short of a hair's breadth.
+    steps.append(patch(
+        root / "app/src/main/res/layout/fragment_viewpager.xml",
+        anchor="""                android:paddingEnd="8dp"
+                app:layout_collapseMode="pin"
+                app:menu="@menu/home_menu" />""",
+        replacement="""                android:paddingEnd="8dp"
+                app:layout_collapseMode="pin"
+                app:menu="@menu/home_menu"
+                app:titleMarginEnd="0dp"
+                app:titleMarginStart="0dp" />""",
+        marker="app:titleMarginEnd",
     ))
 
     print(f"Integrating :extras into {root}")

@@ -95,6 +95,8 @@ import org.akanework.gramophone.extras.podcast.Cover
 import org.akanework.gramophone.extras.suggest.Owned
 import org.akanework.gramophone.extras.suggest.Suggestions
 import org.akanework.gramophone.extras.ui.ExtrasTheme
+import org.akanework.gramophone.extras.ui.ProgressRing
+import org.akanework.gramophone.extras.ui.whyNot
 
 /** Song menu › Similar songs: the album, the artist's biggest songs, and a radio. */
 class SuggestActivity : ComponentActivity() {
@@ -143,7 +145,7 @@ class SuggestModel(app: Application) : AndroidViewModel(app) {
     sealed interface State {
         data object Looking : State
         data object Unknown : State
-        data object Offline : State
+        data class Failed(val problem: Throwable) : State
         data class Ready(
             val found: Suggestions.Found,
             /** The artist's full list once asked for. */
@@ -175,7 +177,7 @@ class SuggestModel(app: Application) : AndroidViewModel(app) {
                 State.Unknown
             } catch (e: Exception) {
                 Log.w("SuggestModel", "no suggestions", e)
-                State.Offline
+                State.Failed(e)
             }
         }
     }
@@ -238,7 +240,7 @@ private fun SuggestScreen(title: String, model: SuggestModel) {
         when (val s = state) {
             SuggestModel.State.Looking -> Message(insets, stringResource(R.string.suggest_looking), busy = true)
             SuggestModel.State.Unknown -> Message(insets, stringResource(R.string.suggest_unknown))
-            SuggestModel.State.Offline -> Message(insets, stringResource(R.string.suggest_no_connection), onRetry = model::look)
+            is SuggestModel.State.Failed -> Message(insets, stringResource(whyNot(s.problem)), onRetry = model::look)
             is SuggestModel.State.Ready -> {
                 val row = RowContext(context, library, stages, now)
                 var allOfAlbum by rememberSaveable { mutableStateOf(false) }
@@ -408,12 +410,7 @@ private fun DownloadButton(stage: JobStage?, onDownload: () -> Unit) {
             Icon(Icons.Default.CheckCircle, contentDescription = stringResource(R.string.ytdlp_in_library), tint = MaterialTheme.colorScheme.primary)
         }
         stage != null && !stage.isTerminal -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            val progress = (stage as? JobStage.Downloading)?.progress?.takeIf { it > 0f }
-            if (progress != null) {
-                CircularProgressIndicator(progress = { (progress / 100f).coerceIn(0f, 1f) }, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-            } else {
-                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-            }
+            ProgressRing((stage as? JobStage.Downloading)?.progress?.takeIf { it > 0f }?.div(100f), 22.dp)
         }
         else -> IconButton(onClick = onDownload) {
             Icon(Icons.Default.Download, contentDescription = stringResource(R.string.suggest_download))

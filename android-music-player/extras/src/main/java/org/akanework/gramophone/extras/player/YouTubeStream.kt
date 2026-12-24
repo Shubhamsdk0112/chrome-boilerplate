@@ -39,6 +39,8 @@ import org.akanework.gramophone.extras.importer.CatalogTrack
 import org.akanework.gramophone.extras.importer.Cookies
 import org.akanework.gramophone.extras.importer.DownloadError
 import org.akanework.gramophone.extras.importer.YtDlp
+import org.akanework.gramophone.extras.podcast.EpisodeQueue
+import org.akanework.gramophone.extras.podcast.PodcastStore
 import org.akanework.gramophone.extras.ui.CoverProvider
 import org.json.JSONObject
 import java.io.FileNotFoundException
@@ -46,7 +48,7 @@ import java.io.InterruptedIOException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Plays a YouTube song without downloading it.
+ * Plays a YouTube song, podcast or audiobook without downloading it.
  *
  * Queue items carry `ytmusic://track/<video id>`, which never goes stale, so
  * they survive in a saved queue. Only when the player opens one is yt-dlp
@@ -83,7 +85,28 @@ object YouTubeStream {
     /** Why the last song did not play; null once one does. */
     @Volatile private var lastProblem: Unavailable? = null
 
+    /** The kind of address: songs are brought to the same volume as the others, talk is left as it is. */
+    private const val SONG = "track"
+    private const val TALK = "talk"
+
     fun isStream(item: MediaItem?): Boolean = item?.mediaId?.startsWith(ID_PREFIX) == true
+
+    fun isSong(uri: Uri): Boolean = uri.scheme == SCHEME && uri.authority == SONG
+
+    /**
+     * Whether the player leaves [item] closed until somebody presses play.
+     * Gramophone opens what it played last as soon as the app starts. For a
+     * file that costs nothing; from the net it means yt-dlp, mobile data, and
+     * "no connection" for somebody who only came for the songs on the phone.
+     */
+    fun waitsForPlay(item: MediaItem?): Boolean =
+        item?.localConfiguration?.uri?.scheme in setOf(SCHEME, "http", "https")
+
+    /** The address of a podcast episode or a part of a book. */
+    fun talk(videoId: String): Uri = address(TALK, videoId)
+
+    private fun address(kind: String, videoId: String): Uri =
+        Uri.Builder().scheme(SCHEME).authority(kind).appendPath(videoId).build()
 
     /**
      * Says why when a song does not play. If it is only that song, the queue
@@ -97,10 +120,17 @@ object YouTubeStream {
             override fun onPlayerError(error: PlaybackException) {
                 val player = SessionBridge.current() ?: return
                 val problem = lastProblem
-                if (problem == null && !isStream(player.currentMediaItem)) return
-                val message = problem?.message ?: app.getString(R.string.suggest_no_connection)
+                val song = isStream(player.currentMediaItem)
+                val offline = error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
+                    error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                if (problem == null && !song && !offline) return
+                val item = player.currentMediaItem
+                val downloaded = EpisodeQueue.guidOf(item) in PodcastStore.get(app).downloads.value
+                if (downloaded && !EpisodeQueue.isFromFile(item)) return // it goes on from the file, see PodcastPlayer
+                val message = problem?.message ?: app.getString(R.string.player_offline)
                 Toast.makeText(app, message, Toast.LENGTH_LONG).show()
-                if (problem?.onlyThisSong == true && player.hasNextMediaItem() && skipped++ < MAX_SKIPS) {
+                // A radio goes on without one song. A book does not go on without one part.
+                if (song && problem?.onlyThisSong == true && player.hasNextMediaItem() && skipped++ < MAX_SKIPS) {
                     player.seekToNextMediaItem()
                     player.prepare()
                     player.play()
@@ -118,7 +148,7 @@ object YouTubeStream {
 
     fun item(context: Context, track: CatalogTrack): MediaItem = MediaItem.Builder()
         .setMediaId(ID_PREFIX + track.videoId)
-        .setUri(Uri.Builder().scheme(SCHEME).authority("track").appendPath(track.videoId).build())
+        .setUri(address(SONG, track.videoId))
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(track.title)
@@ -165,7 +195,7 @@ object YouTubeStream {
     }
 
     private fun refusal(e: YoutubeDLException): Unavailable {
-        val message = DownloadError.humanize(e.message, "YouTube did not play this song.")
+        val message = DownloadError.humanize(e.message, "YouTube did not play this.")
         if (DownloadError.isBotCheck(e.message)) {
             restReason = message
             restUntil = System.currentTimeMillis() + REST_MS
@@ -187,7 +217,7 @@ object YouTubeStream {
                 .addOption("--print", "%(url)s$SEP%(http_headers)j")
                 .apply { Cookies.path(context)?.let { addOption("--cookies", it) } }
             val line = YoutubeDL.getInstance().execute(request).out.lineSequence().firstOrNull { SEP in it }
-                ?: throw Unavailable("YouTube gave no audio for this song.", onlyThisSong = true)
+                ?: throw Unavailable("YouTube gave no audio for this.", onlyThisSong = true)
             val url = line.substringBefore(SEP).trim()
             val headers = runCatching {
                 JSONObject(line.substringAfter(SEP)).let { o -> o.keys().asSequence().associateWith { o.getString(it) } }
@@ -228,7 +258,7 @@ object YouTubeStream {
                     inner.open(at(find(context, id), dataSpec))
                 } catch (again: HttpDataSource.InvalidResponseCodeException) {
                     known.remove(id)
-                    throw Unavailable("YouTube did not play this song (${again.responseCode}).", again)
+                    throw Unavailable("YouTube did not play this (${again.responseCode}).", again)
                 }
             }
         }

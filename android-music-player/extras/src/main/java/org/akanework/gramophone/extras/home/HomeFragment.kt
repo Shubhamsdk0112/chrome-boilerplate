@@ -50,6 +50,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
@@ -61,7 +62,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -107,15 +107,19 @@ import org.akanework.gramophone.extras.history.ui.periodTitle
 import org.akanework.gramophone.extras.importer.CatalogParser
 import org.akanework.gramophone.extras.importer.CatalogTrack
 import org.akanework.gramophone.extras.importer.ui.DownloaderActivity
+import org.akanework.gramophone.extras.podcast.Continue
 import org.akanework.gramophone.extras.podcast.Cover
 import org.akanework.gramophone.extras.podcast.Episode
 import org.akanework.gramophone.extras.podcast.Podcast
 import org.akanework.gramophone.extras.podcast.PodcastPlayer
 import org.akanework.gramophone.extras.podcast.PodcastStore
 import org.akanework.gramophone.extras.podcast.PodcastRefresher
+import org.akanework.gramophone.extras.podcast.lengthText
+import org.akanework.gramophone.extras.podcast.ui.AudiobooksActivity
 import org.akanework.gramophone.extras.podcast.ui.PodcastsActivity
 import org.akanework.gramophone.extras.suggest.Suggestions
 import org.akanework.gramophone.extras.ui.ExtrasTheme
+import org.akanework.gramophone.extras.ui.ProgressLine
 import org.akanework.gramophone.extras.ui.VerticalScrollReporter
 import java.text.NumberFormat
 import java.util.Calendar
@@ -154,8 +158,6 @@ class HomeFragment : Fragment() {
             if (direction < 0) canScrollUpNow() else super.canScrollVertically(direction)
     }
 }
-
-private data class ContinueItem(val podcast: Podcast, val episode: Episode, val positionMs: Long)
 
 @Composable
 private fun HomeScreen(listState: LazyListState) {
@@ -216,14 +218,7 @@ private fun HomeScreen(listState: LazyListState) {
             compareByDescending<HistoryEntry> { it.playCount }.thenByDescending { it.lastPlayedAt },
         ).take(20)
     }
-    val continueListening = remember(podcasts, positions, playedAt) {
-        podcasts.flatMap { p -> p.episodes.map { p to it } }
-            .filter { (_, e) -> (positions[e.guid] ?: 0L) > 5_000L && !store.isFinished(e) }
-            .sortedByDescending { (_, e) -> playedAt[e.guid] ?: 0L }
-            .distinctBy { (_, e) -> e.guid } // one show can be followed under two addresses
-            .take(10)
-            .map { (p, e) -> ContinueItem(p, e, positions[e.guid] ?: 0L) }
-    }
+    val continueListening = remember(podcasts, positions, playedAt) { Continue.list(podcasts, positions, playedAt, limit = 10) }
     val newEpisodes = remember(podcasts, positions) {
         val since = System.currentTimeMillis() - 14L * 24 * 3600 * 1000
         podcasts.flatMap { p -> p.episodes.map { p to it } }
@@ -264,7 +259,7 @@ private fun HomeScreen(listState: LazyListState) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(continueListening, key = { it.episode.guid }) { item ->
-                            ContinueCard(item) { PodcastPlayer.play(context, item.podcast, item.episode) }
+                            ContinueCard(item) { PodcastPlayer.play(context, item.show, item.episode) }
                         }
                     }
                 }
@@ -304,13 +299,7 @@ private fun HomeScreen(listState: LazyListState) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(newEpisodes, key = { it.second.guid }) { (p, e) ->
-                            EpisodeCard(p, e) {
-                                if (e.streamable || store.downloadedFile(e.guid) != null) {
-                                    PodcastPlayer.play(context, p, e)
-                                } else {
-                                    context.startActivity(Intent(context, PodcastsActivity::class.java))
-                                }
-                            }
+                            EpisodeCard(p, e) { PodcastPlayer.play(context, p, e) }
                         }
                     }
                 }
@@ -361,6 +350,13 @@ private fun Shortcuts(context: Context) {
                 onClick = { context.startActivity(Intent(context, PodcastsActivity::class.java)) },
                 label = { Text(stringResource(R.string.home_podcasts)) },
                 leadingIcon = { Icon(Icons.Default.Podcasts, null, Modifier.size(AssistChipDefaults.IconSize)) },
+            )
+        }
+        item {
+            AssistChip(
+                onClick = { AudiobooksActivity.open(context) },
+                label = { Text(stringResource(R.string.books_title)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.MenuBook, null, Modifier.size(AssistChipDefaults.IconSize)) },
             )
         }
         item {
@@ -563,9 +559,10 @@ private fun SongArt(uri: String?, modifier: Modifier, corner: Int) {
     }
 }
 
+/** An episode, or a book with the part it is at. */
 @Composable
-private fun ContinueCard(item: ContinueItem, onPlay: () -> Unit) {
-    val durationMs = item.episode.durationSeconds * 1000L
+private fun ContinueCard(item: Continue, onPlay: () -> Unit) {
+    val book = item.show.isBook
     Column(
         modifier = Modifier
             .width(160.dp)
@@ -573,28 +570,24 @@ private fun ContinueCard(item: ContinueItem, onPlay: () -> Unit) {
             .clickable(onClick = onPlay),
     ) {
         Cover(
-            url = item.episode.imageUrl ?: item.podcast.imageUrl,
+            url = (if (book) null else item.episode.imageUrl) ?: item.show.imageUrl,
             size = 160.dp,
             modifier = Modifier.fillMaxWidth().aspectRatio(1f),
             corner = 8.dp,
         )
-        if (durationMs > 0) {
-            LinearProgressIndicator(
-                progress = { (item.positionMs.toFloat() / durationMs).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                drawStopIndicator = {},
-            )
+        if (item.totalMs > 0) {
+            ProgressLine(item.fraction, Modifier.padding(top = 6.dp))
         }
         Text(
-            item.episode.title,
+            if (book) item.show.title else item.episode.title,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp),
         )
-        val left = if (durationMs > 0) ((durationMs - item.positionMs) / 60_000L).coerceAtLeast(1) else null
+        val left = item.leftMs.takeIf { item.totalMs > 0 }?.let { stringResource(R.string.episode_left, lengthText(it)) }
         Text(
-            listOfNotNull(item.podcast.title, left?.let { "$it min left" }).joinToString(" · "),
+            listOfNotNull(left, item.show.title.takeUnless { book }).joinToString(" · "),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

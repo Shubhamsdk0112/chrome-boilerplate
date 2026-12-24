@@ -52,7 +52,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -86,6 +85,7 @@ import org.akanework.gramophone.extras.R
 import org.akanework.gramophone.extras.library.CoverFixer
 import org.akanework.gramophone.extras.library.SmartPlaylists
 import org.akanework.gramophone.extras.ui.ExtrasTheme
+import org.akanework.gramophone.extras.ui.ProgressLine
 
 /** Settings › Library tools: better copies, missing covers and smart playlists. */
 class LibraryToolsActivity : ComponentActivity() {
@@ -370,7 +370,6 @@ private fun ToolsScreen() {
 private fun Progress(label: String, done: Int, total: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium)
-        if (total > 0) LinearProgressIndicator(progress = { done.toFloat() / total }, modifier = Modifier.fillMaxWidth())
-        else LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        ProgressLine(if (total > 0) done.toFloat() / total else null)
     }
 }

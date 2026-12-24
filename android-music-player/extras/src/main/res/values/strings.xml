@@ -66,6 +66,7 @@
     <string name="ytdlp_done_album">Added the album version to your library</string>
     <string name="ytdlp_long_to_podcasts">Videos over 10 min go to Podcasts</string>
     <string name="ytdlp_done_podcast">Saved to Podcasts</string>
+    <string name="ytdlp_done_book">Saved to Audiobooks</string>
     <plurals name="ytdlp_done_podcast_chapters">
         <item quantity="one">Saved to Podcasts · %1$d chapter</item>
         <item quantity="other">Saved to Podcasts · %1$d chapters</item>
@@ -104,6 +105,7 @@
     <string name="ytdlp_notification_done_channel">Finished imports</string>
     <string name="ytdlp_notification_done_one">Added “%1$s”</string>
     <string name="ytdlp_notification_done_one_podcast">Saved “%1$s” to Podcasts</string>
+    <string name="ytdlp_notification_done_one_book">Saved “%1$s” to Audiobooks</string>
     <string name="ytdlp_notification_done_many">Added %1$d of %2$d</string>
     <string name="ytdlp_notification_done_failed">%1$d could not be downloaded — tap to see why</string>
     <string name="ytdlp_notification_done_all">Tap to open</string>
@@ -115,8 +117,7 @@
 
     <!-- ============ Podcasts ============ -->
     <string name="podcast_title">Podcasts</string>
-    <string name="podcast_search_hint">Search shows, or paste a YouTube or RSS link</string>
-    <string name="podcast_youtube_queued">Downloading to Podcasts — with chapters if the video has them</string>
+    <string name="podcast_search_hint">Search, or paste a link</string>
     <string name="podcast_downloading">Downloading</string>
     <string name="podcast_preparing">Preparing…</string>
     <string name="podcast_local">On this phone</string>
@@ -125,25 +126,22 @@
         <item quantity="other">%1$d chapters</item>
     </plurals>
     <string name="podcast_show_chapters">Chapters</string>
-    <string name="podcast_hide_chapters">Hide chapters</string>
-    <string name="podcast_needs_download">Download to listen — YouTube episodes play from the phone</string>
-    <string name="podcast_results">Results</string>
+    <string name="podcast_results">Podcasts</string>
     <string name="podcast_following">Following</string>
     <string name="podcast_follow">Follow</string>
-    <string name="podcast_unfollow">Unfollow</string>
     <string name="podcast_followed">Following %1$s</string>
     <string name="podcast_feed_failed">Could not load that feed</string>
-    <string name="podcast_no_results">No shows found</string>
+    <string name="podcast_no_results">Nothing found.</string>
     <string name="podcast_refresh">Refresh</string>
     <string name="podcast_refresh_failed">%1$d feed(s) could not be refreshed</string>
-    <string name="podcast_empty">Search for a show, paste a YouTube link to save a long video here with its chapters, or paste an RSS link to follow a podcast.\n\nEpisodes can be streamed or downloaded. Your place in each one is remembered.</string>
+    <string name="podcast_empty">Search for a show or a long video. Before you add it you can see how often it was watched and listen to a bit.\n\nPaste an RSS link to follow a podcast that is in no directory.</string>
     <plurals name="podcast_storage">
         <item quantity="one">Downloads: %1$s in %2$d episode</item>
         <item quantity="other">Downloads: %1$s in %2$d episodes</item>
     </plurals>
     <string name="podcast_cleanup">Delete finished (%1$s)</string>
     <string name="podcast_cleanup_title">Delete finished episodes?</string>
-    <string name="podcast_cleanup_body">%1$d episodes you listened to the end take %2$s. Podcast episodes stay listed and can still stream; YouTube ones can be downloaded again.</string>
+    <string name="podcast_cleanup_body">%1$d episodes you listened to the end take %2$s. They stay listed, and can be streamed or downloaded again.</string>
     <string name="podcast_cleanup_done">Freed %1$s</string>
     <string name="podcast_speed">Playback speed</string>
     <plurals name="podcast_episode_count">
@@ -155,9 +153,130 @@
     <string name="podcast_download">Download</string>
     <string name="podcast_downloaded">Downloaded</string>
     <string name="podcast_delete_download">Delete download</string>
-    <string name="podcast_minutes_left">%1$d min left</string>
+    <string name="podcast_results_youtube">On YouTube</string>
+    <string name="podcast_no_connection">Could not reach the podcast directory. Check the connection and try again.</string>
+    <string name="podcast_newest">newest %1$s</string>
+    <string name="podcast_search_episodes">Search these episodes</string>
+    <string name="podcast_oldest_first">Oldest first</string>
+    <string name="podcast_only_open">Not finished</string>
+    <string name="podcast_no_episodes">No episode fits.</string>
+    <string name="podcast_add">Add to Podcasts</string>
+    <string name="podcast_add_short">Podcasts</string>
+    <string name="podcast_added">In Podcasts</string>
+    <string name="podcast_move_to_books">Move to Audiobooks</string>
+    <string name="podcast_moved_to_books">“%1$s” is in Audiobooks now</string>
+    <string name="podcast_moved_open">Open</string>
     <string name="podcast_settings_title">Podcasts</string>
     <string name="podcast_settings_summary">Follow shows, download episodes, pick up where you left off</string>
+
+    <!-- ============ The player for podcasts and audiobooks ============ -->
+    <string name="episode_player_title">Player</string>
+    <string name="episode_loading">Loading…</string>
+    <string name="episode_left">%1$s left</string>
+    <string name="episode_left_at_speed">%1$s left at %2$s</string>
+    <string name="episode_whole">%1$s of %2$s</string>
+    <string name="episode_undo">Back to %1$s</string>
+    <string name="episode_position">Position</string>
+    <string name="episode_back">Back 10 seconds</string>
+    <string name="episode_forward">Forward 30 seconds</string>
+    <string name="episode_back_minutes">−5 min</string>
+    <string name="episode_forward_minutes">+5 min</string>
+    <string name="episode_previous">Previous</string>
+    <string name="episode_next">Next</string>
+    <string name="episode_go_to">Go to time</string>
+    <string name="episode_go_to_help">Type the digits only: 21540 is 2:15:40</string>
+    <string name="episode_go_to_help_length">Type the digits only: 21540 is 2:15:40. This one is %1$s long.</string>
+    <string name="episode_go">Go</string>
+    <string name="episode_slower">Slower</string>
+    <string name="episode_faster">Faster</string>
+    <string name="episode_youtube">YouTube</string>
+    <string name="episode_no_browser">There is no app on this phone that opens YouTube.</string>
+    <string name="episode_close">Close the player</string>
+    <string name="episode_more">More</string>
+    <string name="episode_restart">Start over</string>
+    <string name="episode_open_book">Open the book</string>
+    <string name="episode_open_show">Open the show</string>
+    <string name="episode_stats">Views and comments</string>
+    <string name="episode_download_title">Download all of it?</string>
+    <plurals name="episode_download_size">
+        <item quantity="one">That is about %2$s.</item>
+        <item quantity="other">%1$d parts, about %2$s.</item>
+    </plurals>
+    <string name="episode_download_room">%1$s are free on this phone.</string>
+    <string name="episode_download_no_room">It does not fit: only %1$s are free on this phone. You can listen without downloading.</string>
+
+    <!-- ============ Audiobooks ============ -->
+    <string name="books_title">Audiobooks</string>
+    <string name="books_settings_summary">Free audiobooks from YouTube: judge the voice, listen, download</string>
+    <string name="books_search_hint">Title, author or link</string>
+    <string name="books_search_clear">Clear the search</string>
+    <string name="books_find_best">Long videos</string>
+    <string name="books_find_most_watched">Most watched</string>
+    <string name="books_find_playlists">Playlists</string>
+    <string name="books_show_more">Show more</string>
+    <string name="books_nothing_found">Nothing found. Try the title without the author, or the other way round.</string>
+    <string name="books_empty">Free audiobooks and storybooks from YouTube. Every one shows how often it was watched and what listeners say about the voice, and you can listen to a bit before you add or download it.</string>
+    <string name="books_find_new">Find something new</string>
+    <string name="books_mine">My audiobooks</string>
+    <string name="books_more_of_mine">More of my audiobooks</string>
+    <plurals name="books_part_count">
+        <item quantity="one">%1$d part</item>
+        <item quantity="other">%1$d parts</item>
+    </plurals>
+    <string name="books_part_of">Part %1$d of %2$d</string>
+    <string name="books_parts">Parts</string>
+    <string name="books_part_finished">Finished</string>
+    <string name="books_finished">Finished</string>
+    <string name="books_heard">%1$s heard, %2$s left</string>
+    <string name="books_continue">Continue</string>
+    <string name="books_again">Listen again</string>
+    <string name="books_download_all">Download all</string>
+    <string name="books_downloading">%1$d of %2$d here</string>
+    <string name="books_delete_downloads">Delete downloads</string>
+    <string name="books_open_youtube">Open on YouTube</string>
+    <string name="books_add">Add to Audiobooks</string>
+    <string name="books_add_short">Audiobooks</string>
+    <string name="books_added">In Audiobooks</string>
+    <string name="books_move_to_podcasts">Move to Podcasts</string>
+    <string name="books_remove">Remove this book</string>
+    <string name="books_remove_body">Its downloads (%1$s) are deleted from the phone.</string>
+    <string name="books_remove_body_none">It is taken off the list. Nothing of it is downloaded.</string>
+    <plurals name="books_in_podcasts">
+        <item quantity="one">%1$d audiobook is still in Podcasts</item>
+        <item quantity="other">%1$d audiobooks are still in Podcasts</item>
+    </plurals>
+    <string name="books_in_podcasts_move">Move to Audiobooks</string>
+    <string name="books_in_podcasts_leave">Leave them there</string>
+
+    <!-- ============ A video or playlist, looked at before it is added ============ -->
+    <string name="youtube_page_title">On YouTube</string>
+    <string name="youtube_listen">Listen</string>
+    <string name="youtube_verified">Verified channel</string>
+    <string name="youtube_not_a_video">This link does not lead to a YouTube video or playlist.</string>
+    <string name="youtube_video_gone">This video is private or was taken down.</string>
+    <string name="youtube_playlist_gone">This playlist is private, empty or was taken down.</string>
+    <string name="youtube_link_title">The video is part of a playlist</string>
+    <string name="youtube_link_playlist">The whole playlist</string>
+    <string name="youtube_link_video">Only this video</string>
+    <string name="youtube_fact_views">views</string>
+    <string name="youtube_fact_playlist_views">list views</string>
+    <string name="youtube_fact_first_part">views, part 1</string>
+    <string name="youtube_fact_likes">likes</string>
+    <string name="youtube_fact_comments">comments</string>
+    <string name="youtube_fact_length">long</string>
+    <string name="youtube_fact_published">published</string>
+    <string name="youtube_liked">1 in %1$d viewers gave it a like.</string>
+    <string name="youtube_liked_first_part">1 in %1$d viewers gave the first part a like.</string>
+    <string name="youtube_staying">Of 100 people who start it, about %1$d are still there at the last part.</string>
+    <string name="youtube_views_per_part">Views of each part, from the first to the last</string>
+    <string name="youtube_read_by">Read by %1$s</string>
+    <string name="youtube_reader_unknown">It does not say who reads it.</string>
+    <string name="youtube_computer_voice">Read by a computer, it seems. The description says: “%1$s”</string>
+    <string name="youtube_comments_voice">What listeners say about the voice</string>
+    <string name="youtube_comments">Top comments</string>
+    <string name="youtube_description">About</string>
+    <string name="youtube_show_all">Show all %1$d</string>
+    <string name="youtube_refused">YouTube does not want to answer right now. The connection is fine. Try again in a few minutes.</string>
 
     <!-- ============ Listening history ============ -->
     <string name="history_title">Listening history</string>
@@ -235,7 +354,7 @@
     <string name="home_podcasts">Podcasts</string>
     <string name="home_history">History</string>
     <string name="home_empty_title">Home fills up as you listen</string>
-    <string name="home_empty_body">Songs you play, podcasts you are halfway through, and everything new in your library show up here.</string>
+    <string name="home_empty_body">Songs you play, podcasts and books you are halfway through, and everything new in your library show up here.</string>
 
     <!-- Updates & backup -->
     <string name="app_settings_title">Updates &amp; backup</string>
@@ -364,6 +483,7 @@
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
     <string name="player_next">Next song</string>
+    <string name="player_offline">No internet connection, and this is not downloaded.</string>
     <string name="suggest_title">Similar songs</string>
     <string name="suggest_looking">Looking for songs that go with this one…</string>
     <string name="suggest_unknown">YouTube Music does not know this song, so there is nothing to compare it with. Songs with a clear title and artist work best.</string>

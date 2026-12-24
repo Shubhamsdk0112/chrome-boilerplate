@@ -100,7 +100,7 @@ object SameVolume {
 
     /** Null leaves the song alone: podcasts, and files opened from other apps. */
     private fun tagsFor(context: Context, uri: Uri): List<Metadata.Entry>? {
-        if (uri.scheme == YouTubeStream.SCHEME) return tags(AudioReports.typicalLoudness(context), null)
+        if (YouTubeStream.isSong(uri)) return tags(AudioReports.typicalLoudness(context), null)
         if (uri.scheme != "content" || uri.authority != MediaStore.AUTHORITY || "audio" !in uri.pathSegments) return null
         val id = runCatching { ContentUris.parseId(uri) }.getOrNull()?.takeIf { it >= 0 } ?: return null
         val report = AudioReports.of(context, id)

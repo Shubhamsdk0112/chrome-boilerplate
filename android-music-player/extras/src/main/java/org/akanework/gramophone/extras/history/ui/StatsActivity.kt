@@ -82,6 +82,7 @@ import org.akanework.gramophone.extras.history.ListeningHistory
 import org.akanework.gramophone.extras.history.Period
 import org.akanework.gramophone.extras.history.Stats
 import org.akanework.gramophone.extras.history.Wrapped
+import org.akanework.gramophone.extras.ui.ChipRow
 import org.akanework.gramophone.extras.ui.ExtrasTheme
 import java.text.NumberFormat
 
@@ -123,7 +124,7 @@ private fun StatsScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipRow(inset = 0.dp) {
                     Period.entries.forEach { p ->
                         FilterChip(
                             selected = p == period,

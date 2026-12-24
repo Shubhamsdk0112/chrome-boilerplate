@@ -285,6 +285,18 @@ private fun SuggestScreen(title: String, model: SuggestModel) {
                         tracks = s.found.similar,
                         row = row,
                     )
+                    if (s.found.incomplete) item(key = "incomplete") {
+                        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp)) {
+                            Text(
+                                stringResource(R.string.suggest_incomplete),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(onClick = model::look, contentPadding = PaddingValues(0.dp)) {
+                                Text(stringResource(R.string.suggest_retry))
+                            }
+                        }
+                    }
                 }
             }
         }

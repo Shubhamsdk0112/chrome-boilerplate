@@ -77,6 +77,8 @@ object Suggestions {
         /** Where the artist's hundred biggest songs are, for "Show all". */
         val popularListId: String?,
         val similar: List<CatalogTrack>,
+        /** Something is missing because YouTube did not answer, not because there is nothing. */
+        val incomplete: Boolean,
     )
 
     /** YouTube Music has nothing that is clearly this song. */
@@ -95,6 +97,8 @@ object Suggestions {
             val album = async { runCatching { song.album?.id?.let { MusicCatalog.album(it) } } }
             val artist = async { runCatching { song.artists.firstNotNullOfOrNull { it.id }?.let { MusicCatalog.artist(it) } } }
             val similar = async { runCatching { MusicCatalog.radio(song.videoId) } }
+            val failures = listOf(album.await(), artist.await(), similar.await()).mapNotNull { it.exceptionOrNull() }
+            failures.forEach { Log.w(TAG, "a part of the similar songs is missing: ${it.message}") }
             val own = BestSource.titleKey(song.title)
             fun others(tracks: List<CatalogTrack>?) =
                 SuggestPicks.distinct(tracks.orEmpty()).filter { BestSource.titleKey(it.title) != own }
@@ -104,10 +108,10 @@ object Suggestions {
                 popular = SuggestPicks.byPlays(others(artist.await().getOrNull()?.topSongs)),
                 popularListId = artist.await().getOrNull()?.topSongsPlaylistId,
                 similar = others(similar.await().getOrNull()),
+                incomplete = failures.isNotEmpty(),
             )
             if (found.album.isEmpty() && found.popular.isEmpty() && found.similar.isEmpty()) {
-                throw listOf(album.await(), artist.await(), similar.await()).firstNotNullOfOrNull { it.exceptionOrNull() }
-                    ?: Unknown()
+                throw failures.firstOrNull() ?: Unknown()
             }
             found
         }

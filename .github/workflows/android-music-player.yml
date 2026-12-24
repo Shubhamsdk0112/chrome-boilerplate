@@ -37,7 +37,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [Debug, Release]
+        # The release build takes twice as long; ask for it with [release] in the commit message.
+        variant: ${{ fromJSON(contains(github.event.head_commit.message, '[release]') && '["Debug", "Release"]' || '["Debug"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -56,11 +57,21 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --build-cache -q :app:assemble${{ matrix.variant }} 2>&1 | tail -150
+          signing=()
+          if [ "${{ matrix.variant }}" = Release ]; then
+            # Gradle does not package a release without a key. This one is made
+            # here and thrown away: the APKs are signed again on the PC, which
+            # is the only place the real key exists.
+            pass=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore "$RUNNER_TEMP/throwaway.jks" -alias throwaway -storepass "$pass" -keypass "$pass" \
+              -keyalg RSA -keysize 2048 -validity 2 -dname CN=throwaway
+            signing=(-PAKANE_RELEASE_KEY_ALIAS=throwaway "-PAKANE_RELEASE_STORE_FILE=$RUNNER_TEMP/throwaway.jks"
+              "-PAKANE_RELEASE_STORE_PASSWORD=$pass" "-PAKANE_RELEASE_KEY_PASSWORD=$pass")
+          fi
+          ./gradlew --no-daemon --build-cache -q "${signing[@]}" :app:assemble${{ matrix.variant }} 2>&1 | tail -150
           test "${PIPESTATUS[0]}" -eq 0
       - name: List the APKs
         run: find android-music-player/build/Gramophone/app/build/outputs/apk -name '*.apk' -printf '%s %p\n'
-      # The release build is unsigned: the signing key never leaves the PC.
       - uses: actions/upload-artifact@v4
         with:
           name: apk-${{ matrix.variant }}

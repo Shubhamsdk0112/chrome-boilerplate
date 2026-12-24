@@ -1,0 +1,68 @@
+name: Android music player
+
+# Builds and tests android-music-player/ on GitHub's machines. Only its own
+# branches start it, so the Chrome extension's workflows are left alone.
+on:
+  push:
+    branches: ['claude/android-music-player-**']
+    paths: ['android-music-player/**', '.github/workflows/android-music-player.yml']
+
+concurrency:
+  group: android-music-player-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/cache@v4
+        with:
+          path: ~/extras-verify
+          key: verify-${{ hashFiles('android-music-player/verify.sh') }}
+          restore-keys: verify-
+      - run: bash android-music-player/verify.sh ~/extras-verify
+
+  build:
+    name: Build ${{ matrix.variant }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ matrix.variant }}-${{ hashFiles('android-music-player/setup.sh', 'android-music-player/extras/build.gradle.kts') }}
+          restore-keys: gradle-${{ matrix.variant }}-
+      - name: Fetch Gramophone and add the extras
+        run: bash android-music-player/setup.sh
+      - name: Build
+        working-directory: android-music-player/build/Gramophone
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --build-cache -q :app:assemble${{ matrix.variant }} 2>&1 | tail -150
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: List the APKs
+        run: find android-music-player/build/Gramophone/app/build/outputs/apk -name '*.apk' -printf '%s %p\n'
+      # The release build is unsigned: the signing key never leaves the PC.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.variant }}
+          path: android-music-player/build/Gramophone/app/build/outputs/apk/**/*.apk
+          retention-days: 7

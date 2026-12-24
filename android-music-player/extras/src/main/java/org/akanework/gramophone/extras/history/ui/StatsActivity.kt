@@ -42,7 +42,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -58,6 +61,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,15 +79,13 @@ import coil3.compose.AsyncImage
 import org.akanework.gramophone.extras.R
 import org.akanework.gramophone.extras.history.HistoryEntry
 import org.akanework.gramophone.extras.history.ListeningHistory
-import org.akanework.gramophone.extras.history.PlayLog
+import org.akanework.gramophone.extras.history.Period
 import org.akanework.gramophone.extras.history.Stats
+import org.akanework.gramophone.extras.history.Wrapped
 import org.akanework.gramophone.extras.ui.ExtrasTheme
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-/** "Your stats": a month (or all time) of listening, Wrapped-style. */
+/** "Your stats": a week, a month, a year or all time of listening, and the way into its story. */
 class StatsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -96,18 +98,12 @@ class StatsActivity : ComponentActivity() {
 @Composable
 private fun StatsScreen() {
     val context = LocalContext.current
-    var monthOffset by remember { mutableIntStateOf(0) }
-    var allTime by remember { mutableStateOf(false) }
+    var period by rememberSaveable { mutableStateOf(Period.WEEK) }
+    var offset by rememberSaveable { mutableIntStateOf(0) }
     val history by ListeningHistory.entries.collectAsStateWithLifecycle()
 
-    val data by produceState<Pair<Stats.Summary, Map<String, String?>>?>(null, monthOffset, allTime, history) {
-        val plays = PlayLog.plays(context)
-        val listened = PlayLog.listenedByDay(context)
-        val (from, to) = if (allTime) 0L to Long.MAX_VALUE else Stats.monthRange(System.currentTimeMillis(), monthOffset)
-        var summary = Stats.compute(plays, listened, from, to)
-        if (allTime) summary = Stats.withHistory(summary, history.values.toList())
-        value = summary to history.mapValues { it.value.artworkUri }
-    }
+    val data by produceState<Wrapped?>(null, period, offset, history) { value = loadWrapped(context, period, offset) }
+    val art = remember(history) { history.mapValues { it.value.artworkUri } }
 
     Scaffold(
         topBar = {
@@ -127,24 +123,59 @@ private fun StatsScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { allTime = false; monthOffset-- }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Period.entries.forEach { p ->
+                        FilterChip(
+                            selected = p == period,
+                            onClick = { period = p; offset = 0 },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        when (p) {
+                                            Period.WEEK -> R.string.stats_week
+                                            Period.MONTH -> R.string.stats_month
+                                            Period.YEAR -> R.string.stats_year
+                                            Period.ALL -> R.string.stats_all_time
+                                        },
+                                    ),
+                                )
+                            },
+                        )
                     }
-                    Text(
-                        if (allTime) stringResource(R.string.stats_all_time)
-                        else SimpleDateFormat("MMMM yyyy", Locale.getDefault())
-                            .format(Date(Stats.monthRange(System.currentTimeMillis(), monthOffset).first)),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = { allTime = false; monthOffset++ }, enabled = allTime || monthOffset < 0) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
-                    }
-                    FilterChip(selected = allTime, onClick = { allTime = !allTime }, label = { Text(stringResource(R.string.stats_all_time)) })
                 }
             }
-            val (s, art) = data ?: return@LazyColumn
+            val w = data?.takeIf { it.period == period } ?: return@LazyColumn
+            val s = w.summary
+            if (period != Period.ALL) {
+                item {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { offset-- }) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.stats_earlier))
+                        }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(periodTitle(period, offset, w.from), style = MaterialTheme.typography.titleMedium)
+                            periodDates(period, w.from, w.to)?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        IconButton(onClick = { offset++ }, enabled = offset < 0) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = stringResource(R.string.stats_later))
+                        }
+                    }
+                }
+            }
+            if (s.plays > 0) {
+                item {
+                    Button(
+                        onClick = { WrappedActivity.open(context, period, offset) },
+                        contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Text(stringResource(R.string.stats_open_wrap), Modifier.padding(start = ButtonDefaults.IconSpacing))
+                    }
+                }
+            }
             if (s.plays == 0 && s.minutes == 0L) {
                 item {
                     Text(

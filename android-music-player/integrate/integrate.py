@@ -1246,6 +1246,18 @@ def main(root: Path) -> int:
         marker="extras.suggest.ui.SuggestActivity",
     ))
 
+    # The "Wrapped" picture is handed to other apps through the app's own FileProvider.
+    steps.append(patch(
+        root / "app/src/main/res/xml/file_paths.xml",
+        anchor="</paths>",
+        replacement="""
+    <cache-path
+        name="extras_share"
+        path="extras_share/" />
+</paths>""",
+        marker="extras_share",
+    ))
+
     print(f"Integrating :extras into {root}")
     for step in steps:
         print(step)

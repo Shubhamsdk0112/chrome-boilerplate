@@ -163,7 +163,7 @@ set +e
     "$SRC/main/java/org/akanework/gramophone/extras/importer/"{YtDlp,TrackMetadata,ArtworkFinder,Ffmpeg,MusicImporter,DownloadRepository,DownloadError,ImportIndex,JobStore,Pacing,Cookies,YouTubeLinks,YouTubeSearch,PlaylistImports,CatalogParser,MusicCatalog,BestSource,AlbumVersion}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/podcast/"{Feed,PodcastSearch,PodcastStore,EpisodeDownloader,YouTubeChannels,PodcastRefresher}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/app/"{ExtrasVersion,Releases,Backup}.kt \
-    "$SRC/main/java/org/akanework/gramophone/extras/history/PlayLog.kt" \
+    "$SRC/main/java/org/akanework/gramophone/extras/history/"{PlayLog,Wrapped}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/library/"{AudioReport,AudioReports,Spectrum,UpgradePlan}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/player/eq/HeadphoneEq.kt" \
     "$SRC/main/java/org/akanework/gramophone/extras/suggest/SuggestPicks.kt" \
@@ -197,6 +197,7 @@ echo "==> Running tests"
     org.akanework.gramophone.extras.podcast.RssParserTest \
     org.akanework.gramophone.extras.podcast.YouTubeChannelsTest \
     org.akanework.gramophone.extras.app.ReleasesAndBackupTest \
+    org.akanework.gramophone.extras.history.WrappedTest \
     org.akanework.gramophone.extras.history.StatsTest 2>&1 | grep -v "Picked up"
 
 # These pull in Compose and androidx.core, which cannot be resolved here, so

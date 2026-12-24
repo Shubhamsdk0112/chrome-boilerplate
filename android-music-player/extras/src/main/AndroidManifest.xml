@@ -55,6 +55,10 @@
             android:exported="false"
             android:label="@string/stats_title" />
         <activity
+            android:name="org.akanework.gramophone.extras.history.ui.WrappedActivity"
+            android:exported="false"
+            android:label="@string/stats_open_wrap" />
+        <activity
             android:name="org.akanework.gramophone.extras.player.ui.HeadphoneActivity"
             android:exported="false"
             android:label="@string/eq_title"

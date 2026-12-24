@@ -50,6 +50,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
@@ -75,6 +76,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
@@ -95,7 +98,12 @@ import coil3.compose.AsyncImage
 import org.akanework.gramophone.extras.R
 import org.akanework.gramophone.extras.history.HistoryEntry
 import org.akanework.gramophone.extras.history.ListeningHistory
+import org.akanework.gramophone.extras.history.Period
+import org.akanework.gramophone.extras.history.Wrapped
 import org.akanework.gramophone.extras.history.ui.HistoryActivity
+import org.akanework.gramophone.extras.history.ui.WrappedActivity
+import org.akanework.gramophone.extras.history.ui.loadWrapped
+import org.akanework.gramophone.extras.history.ui.periodTitle
 import org.akanework.gramophone.extras.importer.CatalogParser
 import org.akanework.gramophone.extras.importer.CatalogTrack
 import org.akanework.gramophone.extras.importer.ui.DownloaderActivity
@@ -109,6 +117,7 @@ import org.akanework.gramophone.extras.podcast.ui.PodcastsActivity
 import org.akanework.gramophone.extras.suggest.Suggestions
 import org.akanework.gramophone.extras.ui.ExtrasTheme
 import org.akanework.gramophone.extras.ui.VerticalScrollReporter
+import java.text.NumberFormat
 import java.util.Calendar
 
 /**
@@ -193,6 +202,13 @@ private fun HomeScreen(listState: LazyListState) {
     }
 
     val suggested by Suggestions.daily.collectAsStateWithLifecycle()
+    // On Monday and Tuesday last week is the one worth opening; after that this one is.
+    val week by produceState<Pair<Wrapped, Int>?>(null, tick, history) {
+        val offset = if (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) in listOf(Calendar.MONDAY, Calendar.TUESDAY)) -1 else 0
+        value = listOf(offset, if (offset == 0) -1 else 0).firstNotNullOfOrNull { o ->
+            loadWrapped(context, Period.WEEK, o).takeIf { it.summary.plays >= 5 && it.summary.minutes > 0 }?.let { it to o }
+        }
+    }
 
     val recent = remember(history) { history.values.sortedByDescending { it.lastPlayedAt } }
     val mostPlayed = remember(history) {
@@ -237,6 +253,7 @@ private fun HomeScreen(listState: LazyListState) {
             if (recent.isNotEmpty()) {
                 item { QuickGrid(recent.take(6)) { i -> ListeningHistory.play(context, recent.take(6), i) } }
             }
+            week?.let { w -> item { WrapCard(w, history) { WrappedActivity.open(context, Period.WEEK, w.second) } } }
             if (continueListening.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.home_continue)) }
                 item {
@@ -437,6 +454,41 @@ private fun SongRow(entries: List<HistoryEntry>, showPlays: Boolean = false, onP
                 )
             }
         }
+    }
+}
+
+/** The week in one line, and the way into its story. */
+@Composable
+private fun WrapCard(week: Pair<Wrapped, Int>, history: Map<String, HistoryEntry>, onOpen: () -> Unit) {
+    val (w, offset) = week
+    val top = w.summary.topSongs.firstOrNull()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(Brush.horizontalGradient(listOf(Color(0xFF5B2BE0), Color(0xFFC2185B))))
+            .clickable(onClick = onOpen)
+            .padding(12.dp),
+    ) {
+        SongArt(top?.mediaId?.let { history[it]?.artworkUri }, Modifier.size(52.dp), corner = 8)
+        Column(Modifier.weight(1f)) {
+            Text(
+                periodTitle(Period.WEEK, offset, w.from),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = Color.White,
+            )
+            Text(
+                stringResource(R.string.home_wrap_line, NumberFormat.getIntegerInstance().format(w.summary.minutes), top?.title.orEmpty()),
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(Icons.Default.AutoAwesome, contentDescription = stringResource(R.string.stats_open_wrap), tint = Color.White)
     }
 }
 

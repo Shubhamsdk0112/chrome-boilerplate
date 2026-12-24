@@ -318,7 +318,7 @@
     <string name="tools_smart_update">Update now</string>
     <string name="stats_title">Your stats</string>
     <string name="stats_all_time">All time</string>
-    <string name="stats_empty">Nothing yet for this period. Play counts from before this version are under All time; minutes and times of day are counted from now on.</string>
+    <string name="stats_empty">Nothing played in this time. Older play counts are under All time.</string>
     <string name="stats_minutes_label">Minutes listened</string>
     <string name="stats_hours">That is %1$s hours</string>
     <string name="stats_plays">plays</string>
@@ -375,5 +375,53 @@
     <string name="suggest_download">Download</string>
     <string name="suggest_downloading">Downloading %1$s</string>
     <string name="home_suggested">Suggested for you</string>
+    <string name="home_wrap_line">%1$s min · %2$s</string>
+    <string name="stats_week">Week</string>
+    <string name="stats_month">Month</string>
+    <string name="stats_year">Year</string>
+    <string name="stats_earlier">Earlier</string>
+    <string name="stats_later">Later</string>
+    <string name="stats_open_wrap">Open your Wrapped</string>
+    <string name="wrap_this_week">Your week</string>
+    <string name="wrap_last_week">Your last week</string>
+    <string name="wrap_week">Your week</string>
+    <string name="wrap_your">Your %1$s</string>
+    <string name="wrap_so_far">so far</string>
+    <string name="wrap_empty">Nothing played in this time yet. Play some music and come back.</string>
+    <string name="wrap_close">Close</string>
+    <string name="wrap_listened">You listened for</string>
+    <string name="wrap_minutes">minutes</string>
+    <plurals name="wrap_hours">
+        <item quantity="one">That is about %1$s hour.</item>
+        <item quantity="other">That is about %1$s hours.</item>
+    </plurals>
+    <string name="wrap_same_as_before">About the same as the time before.</string>
+    <string name="wrap_times_before">%1$s times as much as the time before.</string>
+    <string name="wrap_more_than_before">%1$d%% more than the time before.</string>
+    <string name="wrap_less_than_before">%1$d%% less than the time before.</string>
+    <string name="wrap_top_song">Your top song</string>
+    <plurals name="wrap_played">
+        <item quantity="one">Played once</item>
+        <item quantity="other">Played %1$s times</item>
+    </plurals>
+    <string name="wrap_top_songs">Your top songs</string>
+    <string name="wrap_top_artist">Your top artist</string>
+    <plurals name="wrap_plays">
+        <item quantity="one">%1$s play</item>
+        <item quantity="other">%1$s plays</item>
+    </plurals>
+    <string name="wrap_you_are">You are</string>
+    <string name="wrap_morning">a morning listener</string>
+    <string name="wrap_afternoon">an afternoon listener</string>
+    <string name="wrap_evening">an evening listener</string>
+    <string name="wrap_night">a night owl</string>
+    <string name="wrap_day_part">%1$d%% of your songs played between %2$s and %3$s.</string>
+    <string name="wrap_found">You found</string>
+    <plurals name="wrap_new_songs">
+        <item quantity="one">new song</item>
+        <item quantity="other">new songs</item>
+    </plurals>
+    <string name="wrap_share">Share</string>
+    <string name="wrap_share_failed">Could not make the picture.</string>
     <string name="eq_credit">%1$s models, measured and corrected by the AutoEq project (Jaakko Pasanen, MIT licence).</string>
 </resources>

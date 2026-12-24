@@ -130,7 +130,11 @@ fun MiniPlayer(now: NowPlaying, extra: @Composable () -> Unit = {}) {
                 IconButton(onClick = {
                     SessionBridge.current()?.run {
                         if (playWhenReady && playbackState != Player.STATE_IDLE && playbackState != Player.STATE_ENDED) pause()
-                        else { if (playbackState == Player.STATE_IDLE) prepare(); play() }
+                        else {
+                            if (playbackState == Player.STATE_IDLE) prepare()
+                            if (playbackState == Player.STATE_ENDED) seekToDefaultPosition() // from the start again
+                            play()
+                        }
                     }
                 }) {
                     when {

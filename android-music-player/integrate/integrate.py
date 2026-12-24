@@ -1201,9 +1201,49 @@ def main(root: Path) -> int:
             "        // Measures how loud songs are, for \"Same volume for every song\".\n"
             "        org.akanework.gramophone.extras.player.SameVolume.start(this)\n"
             "        // Knows which headphones are connected, for \"Headphone sound\".\n"
-            "        org.akanework.gramophone.extras.player.eq.HeadphoneSound.start(this)"
+            "        org.akanework.gramophone.extras.player.eq.HeadphoneSound.start(this)\n"
+            "        // Says why when a song played from YouTube does not start.\n"
+            "        org.akanework.gramophone.extras.player.YouTubeStream.watch(this)"
         ),
         marker="extras.player.SameVolume.start",
+    ))
+
+    # Song menu: "Similar songs". The menu file is shared with albums, artists
+    # and playlists, so the row is hidden there and shown for songs only.
+    steps.append(patch(
+        root / "app/src/main/res/menu/more_menu.xml",
+        anchor="""    <item
+        android:id="@+id/album\"""",
+        replacement="""    <item
+        android:id="@+id/extras_similar"
+        android:title="@string/suggest_title"
+        android:visible="false" />
+    <item
+        android:id="@+id/album\"""",
+        marker="extras_similar",
+    ))
+    steps.append(patch(
+        root / "app/src/main/java/org/akanework/gramophone/ui/adapters/SongAdapter.kt",
+        anchor="""        popupMenu.inflate(R.menu.more_menu)
+
+        popupMenu.setOnMenuItemClickListener { it1 ->
+            when (it1.itemId) {
+""",
+        replacement="""        popupMenu.inflate(R.menu.more_menu)
+        popupMenu.menu.findItem(R.id.extras_similar)?.isVisible = true
+
+        popupMenu.setOnMenuItemClickListener { it1 ->
+            when (it1.itemId) {
+                R.id.extras_similar -> {
+                    org.akanework.gramophone.extras.suggest.ui.SuggestActivity.open(
+                        mainActivity, item.mediaId, item.mediaMetadata.title,
+                        item.mediaMetadata.artist, item.mediaMetadata.durationMs
+                    )
+                    true
+                }
+
+""",
+        marker="extras.suggest.ui.SuggestActivity",
     ))
 
     print(f"Integrating :extras into {root}")

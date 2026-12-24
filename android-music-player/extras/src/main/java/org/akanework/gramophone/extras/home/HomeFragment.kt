@@ -47,8 +47,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Insights
@@ -56,6 +58,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Podcasts
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +68,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -92,6 +96,8 @@ import org.akanework.gramophone.extras.R
 import org.akanework.gramophone.extras.history.HistoryEntry
 import org.akanework.gramophone.extras.history.ListeningHistory
 import org.akanework.gramophone.extras.history.ui.HistoryActivity
+import org.akanework.gramophone.extras.importer.CatalogParser
+import org.akanework.gramophone.extras.importer.CatalogTrack
 import org.akanework.gramophone.extras.importer.ui.DownloaderActivity
 import org.akanework.gramophone.extras.podcast.Cover
 import org.akanework.gramophone.extras.podcast.Episode
@@ -100,6 +106,7 @@ import org.akanework.gramophone.extras.podcast.PodcastPlayer
 import org.akanework.gramophone.extras.podcast.PodcastStore
 import org.akanework.gramophone.extras.podcast.PodcastRefresher
 import org.akanework.gramophone.extras.podcast.ui.PodcastsActivity
+import org.akanework.gramophone.extras.suggest.Suggestions
 import org.akanework.gramophone.extras.ui.ExtrasTheme
 import org.akanework.gramophone.extras.ui.VerticalScrollReporter
 import java.util.Calendar
@@ -160,6 +167,7 @@ private fun HomeScreen(listState: LazyListState) {
                 tick++
                 PodcastRefresher.refreshIfStale(context)
                 org.akanework.gramophone.extras.library.SmartPlaylists.refreshIfDue(context)
+                Suggestions.refreshDailyIfDue(context)
             }
         }
         lifecycle.addObserver(observer)
@@ -183,6 +191,8 @@ private fun HomeScreen(listState: LazyListState) {
     val recentlyAdded by produceState<List<HistoryEntry>>(emptyList(), tick) {
         value = RecentlyAdded.load(context, limit = 20)
     }
+
+    val suggested by Suggestions.daily.collectAsStateWithLifecycle()
 
     val recent = remember(history) { history.values.sortedByDescending { it.lastPlayedAt } }
     val mostPlayed = remember(history) {
@@ -249,6 +259,23 @@ private fun HomeScreen(listState: LazyListState) {
             if (mostPlayed.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.home_most_played)) }
                 item { SongRow(mostPlayed, showPlays = true) { i -> ListeningHistory.play(context, mostPlayed, i) } }
+            }
+            if (suggested.isNotEmpty()) {
+                item { SectionTitle(stringResource(R.string.home_suggested)) }
+                item {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        itemsIndexed(suggested, key = { _, t -> t.videoId }) { i, track ->
+                            SuggestionCard(
+                                track,
+                                onPlay = { Suggestions.play(context, suggested, i, library = null) },
+                                onDownload = { Suggestions.download(context, track.videoId, track.title, track.artistText) },
+                            )
+                        }
+                    }
+                }
             }
             if (newEpisodes.isNotEmpty()) {
                 item { SectionTitle(stringResource(R.string.home_new_episodes)) }
@@ -410,6 +437,50 @@ private fun SongRow(entries: List<HistoryEntry>, showPlays: Boolean = false, onP
                 )
             }
         }
+    }
+}
+
+/** A song that is not in the library: tap to hear it, or keep it with the button. */
+@Composable
+private fun SuggestionCard(track: CatalogTrack, onPlay: () -> Unit, onDownload: () -> Unit) {
+    var asked by remember(track.videoId) { mutableStateOf(false) }
+    Column(
+        modifier = Modifier
+            .width(140.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onPlay),
+    ) {
+        Box {
+            Cover(
+                url = CatalogParser.coverAt(track.coverUrl, 544), size = 140.dp, modifier = Modifier.size(140.dp),
+                corner = 8.dp, placeholder = Icons.Default.MusicNote,
+            )
+            FilledTonalIconButton(
+                onClick = { asked = true; onDownload() },
+                enabled = !asked,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).size(36.dp),
+            ) {
+                Icon(
+                    if (asked) Icons.Default.Check else Icons.Default.Download,
+                    contentDescription = stringResource(R.string.suggest_download),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+        Text(
+            track.title,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        Text(
+            track.artistText,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -101,8 +101,9 @@ object SmartPlaylists {
             val app = context.applicationContext
             ListeningHistory.loaded.first { it }
             val now = System.currentTimeMillis()
-            val plays = PlayLog.plays(app)
-            val history = ListeningHistory.entries.value.values.toList()
+            // Playlists hold files, so songs played from YouTube stay out.
+            val plays = PlayLog.plays(app).filter { it.mediaId.startsWith("MediaStore:") }
+            val history = ListeningHistory.entries.value.values.filter { it.mediaId.startsWith("MediaStore:") }
             val hidden = runCatching { FilterStore(app).hiddenPaths }.getOrDefault(emptySet())
 
             val picks = mapOf(

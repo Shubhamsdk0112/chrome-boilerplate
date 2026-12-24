@@ -19,9 +19,12 @@ package org.akanework.gramophone.extras.player
 
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
@@ -30,10 +33,13 @@ import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import kotlinx.coroutines.runBlocking
+import org.akanework.gramophone.extras.R
+import org.akanework.gramophone.extras.importer.CatalogParser
 import org.akanework.gramophone.extras.importer.CatalogTrack
 import org.akanework.gramophone.extras.importer.Cookies
 import org.akanework.gramophone.extras.importer.DownloadError
 import org.akanework.gramophone.extras.importer.YtDlp
+import org.akanework.gramophone.extras.ui.CoverProvider
 import org.json.JSONObject
 import java.io.FileNotFoundException
 import java.io.InterruptedIOException
@@ -60,6 +66,9 @@ object YouTubeStream {
     /** After YouTube asks for a sign-in it is left alone for this long. */
     private const val REST_MS = 10 * 60_000L
 
+    private const val MAX_SKIPS = 3
+
+    private const val COVER_PX = 544
     private const val SEP = "\u001f"
     private const val PLAYABLE = "bestaudio[ext=m4a]/bestaudio"
 
@@ -71,9 +80,43 @@ object YouTubeStream {
     @Volatile private var restUntil = 0L
     @Volatile private var restReason = ""
 
+    /** Why the last song did not play; null once one does. */
+    @Volatile private var lastProblem: Unavailable? = null
+
     fun isStream(item: MediaItem?): Boolean = item?.mediaId?.startsWith(ID_PREFIX) == true
 
-    fun item(track: CatalogTrack, cover: Uri?): MediaItem = MediaItem.Builder()
+    /**
+     * Says why when a song does not play. If it is only that song, the queue
+     * goes on with the next. Called from Application.onCreate.
+     */
+    fun watch(context: Context) {
+        val app = context.applicationContext
+        SessionBridge.addListener(object : Player.Listener {
+            private var skipped = 0
+
+            override fun onPlayerError(error: PlaybackException) {
+                val player = SessionBridge.current() ?: return
+                val problem = lastProblem
+                if (problem == null && !isStream(player.currentMediaItem)) return
+                val message = problem?.message ?: app.getString(R.string.suggest_no_connection)
+                Toast.makeText(app, message, Toast.LENGTH_LONG).show()
+                if (problem?.onlyThisSong == true && player.hasNextMediaItem() && skipped++ < MAX_SKIPS) {
+                    player.seekToNextMediaItem()
+                    player.prepare()
+                    player.play()
+                }
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) skipped = 0
+            }
+        })
+    }
+
+    /** The video behind a queue item's id, or null when it is not a YouTube song. */
+    fun videoId(mediaId: String): String? = mediaId.takeIf { it.startsWith(ID_PREFIX) }?.removePrefix(ID_PREFIX)
+
+    fun item(context: Context, track: CatalogTrack): MediaItem = MediaItem.Builder()
         .setMediaId(ID_PREFIX + track.videoId)
         .setUri(Uri.Builder().scheme(SCHEME).authority("track").appendPath(track.videoId).build())
         .setMediaMetadata(
@@ -82,7 +125,7 @@ object YouTubeStream {
                 .setArtist(track.artistText)
                 .setAlbumTitle(track.album?.name)
                 .setDurationMs(track.durationSec.takeIf { it > 0 }?.times(1000L))
-                .setArtworkUri(cover)
+                .setArtworkUri(CatalogParser.coverAt(track.coverUrl, COVER_PX)?.let { CoverProvider.uri(context, it) })
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                 .setIsBrowsable(false)
                 .setIsPlayable(true)
@@ -94,15 +137,46 @@ object YouTubeStream {
         DataSource.Factory { Source(context.applicationContext, inner.createDataSource()) }
 
     /** The song cannot be played. A FileNotFoundException, because the player does not retry those. */
-    class Unavailable(message: String, cause: Throwable? = null) : FileNotFoundException(message) {
+    class Unavailable(
+        message: String,
+        cause: Throwable? = null,
+        /** False when the next song would fail the same way: no connection, or YouTube refusing everything. */
+        val onlyThisSong: Boolean = false,
+    ) : FileNotFoundException(message) {
         init { if (cause != null) initCause(cause) }
     }
 
-    /** Asks yt-dlp where [videoId] is; blocks for as long as that takes. */
+    /** Where [videoId] is; blocks for as long as yt-dlp takes. */
     private fun find(context: Context, videoId: String): Address {
         val now = System.currentTimeMillis()
         known[videoId]?.let { if (now < it.goodUntil) return it }
         if (now < restUntil) throw Unavailable(restReason)
+        return try {
+            ask(context, videoId)
+        } catch (e: YoutubeDLException) {
+            // Songs stop playing when yt-dlp falls behind YouTube. The cure is
+            // the same as for downloads: update it, then once more.
+            if (!DownloadError.needsUpdate(e.message) || DownloadError.isBotCheck(e.message)) throw refusal(e)
+            val updated = YtDlp.updateIsDue(context) &&
+                runCatching { runBlocking { YtDlp.update(context) } }.getOrNull() == YoutubeDL.UpdateStatus.DONE
+            if (!updated) throw refusal(e)
+            try { ask(context, videoId) } catch (again: YoutubeDLException) { throw refusal(again) }
+        }
+    }
+
+    private fun refusal(e: YoutubeDLException): Unavailable {
+        val message = DownloadError.humanize(e.message, "YouTube did not play this song.")
+        if (DownloadError.isBotCheck(e.message)) {
+            restReason = message
+            restUntil = System.currentTimeMillis() + REST_MS
+        }
+        val general = DownloadError.isBotCheck(e.message) || DownloadError.isTransient(e.message) ||
+            DownloadError.needsUpdate(e.message)
+        return Unavailable(message, e, onlyThisSong = !general)
+    }
+
+    private fun ask(context: Context, videoId: String): Address {
+        val now = System.currentTimeMillis()
         try {
             runBlocking { YtDlp.ensureInitialized(context) }
             val request = YoutubeDLRequest("https://www.youtube.com/watch?v=$videoId")
@@ -113,20 +187,13 @@ object YouTubeStream {
                 .addOption("--print", "%(url)s$SEP%(http_headers)j")
                 .apply { Cookies.path(context)?.let { addOption("--cookies", it) } }
             val line = YoutubeDL.getInstance().execute(request).out.lineSequence().firstOrNull { SEP in it }
-                ?: throw Unavailable("YouTube gave no audio for this song.")
+                ?: throw Unavailable("YouTube gave no audio for this song.", onlyThisSong = true)
             val url = line.substringBefore(SEP).trim()
             val headers = runCatching {
                 JSONObject(line.substringAfter(SEP)).let { o -> o.keys().asSequence().associateWith { o.getString(it) } }
             }.getOrDefault(emptyMap())
             val expires = Uri.parse(url).getQueryParameter("expire")?.toLongOrNull()?.times(1000)
             return Address(url, headers, (expires ?: (now + DEFAULT_LIFE_MS)) - SAFETY_MS).also { known[videoId] = it }
-        } catch (e: YoutubeDLException) {
-            val message = DownloadError.humanize(e.message, "YouTube did not play this song.")
-            if (DownloadError.isBotCheck(e.message)) {
-                restReason = message
-                restUntil = System.currentTimeMillis() + REST_MS
-            }
-            throw Unavailable(message, e)
         } catch (e: InterruptedException) {
             // The user moved on to another song.
             Thread.currentThread().interrupt()
@@ -141,6 +208,15 @@ object YouTubeStream {
 
         override fun open(dataSpec: DataSpec): Long {
             if (dataSpec.uri.scheme != SCHEME) return inner.open(dataSpec)
+            return try {
+                play(dataSpec).also { lastProblem = null }
+            } catch (e: Unavailable) {
+                lastProblem = e
+                throw e
+            }
+        }
+
+        private fun play(dataSpec: DataSpec): Long {
             val id = dataSpec.uri.lastPathSegment ?: throw Unavailable("Not a song: ${dataSpec.uri}")
             return try {
                 inner.open(at(find(context, id), dataSpec))

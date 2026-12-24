@@ -107,11 +107,13 @@ object YouTubeSearch {
         else String.format(Locale.US, "%d:%02d", m, s)
     }
 
-    fun formatViews(views: Long?): String? = when {
-        views == null -> null
-        views >= 1_000_000_000 -> String.format(Locale.US, "%.1fB views", views / 1e9)
-        views >= 1_000_000 -> String.format(Locale.US, "%.1fM views", views / 1e6)
-        views >= 1_000 -> String.format(Locale.US, "%.0fK views", views / 1e3)
-        else -> "$views views"
-    }?.replace(".0B", "B")?.replace(".0M", "M")
+    fun formatViews(views: Long?): String? = views?.let { "${shortCount(it)} views" }
+
+    /** 1234567 → "1.2M". */
+    fun shortCount(n: Long): String = when {
+        n >= 1_000_000_000 -> String.format(Locale.US, "%.1fB", n / 1e9)
+        n >= 1_000_000 -> String.format(Locale.US, "%.1fM", n / 1e6)
+        n >= 1_000 -> String.format(Locale.US, "%.0fK", n / 1e3)
+        else -> n.toString()
+    }.replace(".0B", "B").replace(".0M", "M")
 }

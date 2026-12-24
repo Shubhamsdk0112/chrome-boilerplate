@@ -60,6 +60,15 @@
             android:label="@string/eq_title"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name="org.akanework.gramophone.extras.suggest.ui.SuggestActivity"
+            android:exported="false"
+            android:label="@string/suggest_title" />
+        <!-- Covers of songs that are not on the phone, for this app only. -->
+        <provider
+            android:name="org.akanework.gramophone.extras.ui.CoverProvider"
+            android:authorities="${applicationId}.covers"
+            android:exported="false" />
+        <activity
             android:name="org.akanework.gramophone.extras.app.ui.AppActivity"
             android:exported="false"
             android:label="@string/app_title" />

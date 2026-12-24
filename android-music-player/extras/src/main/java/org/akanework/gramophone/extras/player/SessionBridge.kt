@@ -77,4 +77,9 @@ object SessionBridge {
         listeners += listener
         controller?.takeIf { it.isConnected }?.addListener(listener)
     }
+
+    fun removeListener(listener: Player.Listener) {
+        listeners -= listener
+        controller?.removeListener(listener)
+    }
 }

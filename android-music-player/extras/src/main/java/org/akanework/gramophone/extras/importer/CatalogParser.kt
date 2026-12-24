@@ -48,7 +48,11 @@ data class CatalogTrack(
     val isAlbumAudio: Boolean get() = kind == Kind.ALBUM_AUDIO
     val isMusicVideo: Boolean get() = kind == Kind.MUSIC_VIDEO
     val artistText: String get() = artists.joinToString(", ") { it.name }
-    val url: String get() = "https://www.youtube.com/watch?v=$videoId"
+    val url: String get() = url(videoId)
+
+    companion object {
+        fun url(videoId: String): String = "https://www.youtube.com/watch?v=$videoId"
+    }
 }
 
 data class CatalogAlbum(

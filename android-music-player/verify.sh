@@ -166,6 +166,7 @@ set +e
     "$SRC/main/java/org/akanework/gramophone/extras/history/PlayLog.kt" \
     "$SRC/main/java/org/akanework/gramophone/extras/library/"{AudioReport,AudioReports,Spectrum,UpgradePlan}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/player/eq/HeadphoneEq.kt" \
+    "$SRC/main/java/org/akanework/gramophone/extras/suggest/SuggestPicks.kt" \
     $(find "$SRC/test/java" -name '*.kt') \
     -classpath "$CP" -d out > compile.log 2>&1
 compile_rc=$?
@@ -192,6 +193,7 @@ echo "==> Running tests"
     org.akanework.gramophone.extras.library.AudioReportTest \
     org.akanework.gramophone.extras.library.UpgradePlanTest \
     org.akanework.gramophone.extras.player.eq.HeadphoneEqTest \
+    org.akanework.gramophone.extras.suggest.SuggestPicksTest \
     org.akanework.gramophone.extras.podcast.RssParserTest \
     org.akanework.gramophone.extras.podcast.YouTubeChannelsTest \
     org.akanework.gramophone.extras.app.ReleasesAndBackupTest \

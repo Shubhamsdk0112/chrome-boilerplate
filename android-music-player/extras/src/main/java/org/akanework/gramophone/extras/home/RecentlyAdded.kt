@@ -44,7 +44,7 @@ object RecentlyAdded {
     suspend fun load(context: Context, limit: Int = 20): List<HistoryEntry> = withContext(Dispatchers.IO) {
         val hidden = runCatching { FilterStore(context).hiddenPaths }.getOrDefault(emptySet())
         val maxMs = PodcastStore.LONG_AUDIO_MINUTES * 60_000L
-        val out = ArrayList<HistoryEntry>(limit)
+        val out = ArrayList<HistoryEntry>()
         @Suppress("DEPRECATION")
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,

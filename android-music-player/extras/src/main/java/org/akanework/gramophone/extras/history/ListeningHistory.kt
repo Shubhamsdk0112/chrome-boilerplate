@@ -19,6 +19,7 @@ package org.akanework.gramophone.extras.history
 
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import android.util.Log
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -35,7 +36,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.akanework.gramophone.extras.library.SongFiles
 import org.akanework.gramophone.extras.player.SessionBridge
+import org.akanework.gramophone.extras.player.YouTubeStream
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -52,7 +55,8 @@ data class HistoryEntry(
     val playCount: Int,
     val lastPlayedAt: Long,
 ) {
-    fun toMediaItem(): MediaItem = MediaItem.Builder()
+    /** [path] is the song's file, when it has one: hearts, lyrics and "add to playlist" go by it. */
+    fun toMediaItem(path: String? = null): MediaItem = MediaItem.Builder()
         .setMediaId(mediaId)
         .setUri(Uri.parse(uri))
         .setMediaMetadata(
@@ -65,9 +69,15 @@ data class HistoryEntry(
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                 .setIsBrowsable(false)
                 .setIsPlayable(true)
+                .setExtras(path?.let { Bundle().apply { putString(EXTRA_FILE, it) } })
                 .build(),
         )
         .build()
+
+    private companion object {
+        /** Gramophone's own name for it (MediaItemExtras.kt). */
+        const val EXTRA_FILE = "File"
+    }
 }
 
 /**
@@ -107,7 +117,7 @@ object ListeningHistory {
 
     private val listener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            currentId = mediaItem?.mediaId?.takeIf { it.startsWith("MediaStore:") }
+            currentId = mediaItem?.mediaId?.takeIf(::isSong)
             heardMs = 0
             counted = false
         }
@@ -144,14 +154,21 @@ object ListeningHistory {
     fun play(context: Context, items: List<HistoryEntry>, startIndex: Int) {
         val application = context.applicationContext
         scope.launch {
+            val queue = withContext(Dispatchers.IO) {
+                val files = SongFiles.paths(application, items.map { it.mediaId })
+                items.map { it.toMediaItem(files[it.mediaId]) }
+            }
             val c = runCatching { SessionBridge.controller(application) }.getOrNull() ?: return@launch
-            c.setMediaItems(items.map { it.toMediaItem() }, startIndex, 0)
+            c.setMediaItems(queue, startIndex, 0)
             c.prepare()
             c.play()
         }
     }
 
     // ------------------------------------------------------------------
+
+    /** Songs on the phone and songs played straight from YouTube; not podcasts. */
+    private fun isSong(mediaId: String) = mediaId.startsWith("MediaStore:") || YouTubeStream.videoId(mediaId) != null
 
     private fun startPolling(application: Context) {
         poll?.cancel()
@@ -161,7 +178,7 @@ object ListeningHistory {
                 val c = SessionBridge.current() ?: continue
                 val item = c.currentMediaItem ?: continue
                 val id = item.mediaId
-                if (!id.startsWith("MediaStore:")) continue
+                if (!isSong(id)) continue
                 if (id != currentId) {
                     currentId = id; heardMs = 0; counted = false
                 }

@@ -356,5 +356,24 @@
     <string name="eq_others">Your other headphones</string>
     <string name="eq_bass">Bass</string>
     <string name="eq_treble">Treble</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_next">Next song</string>
+    <string name="suggest_title">Similar songs</string>
+    <string name="suggest_looking">Looking for songs that go with this one…</string>
+    <string name="suggest_unknown">YouTube Music does not know this song, so there is nothing to compare it with. Songs with a clear title and artist work best.</string>
+    <string name="suggest_no_connection">Could not reach YouTube. Check the connection and try again.</string>
+    <string name="suggest_retry">Try again</string>
+    <string name="suggest_radio">Play a mix like this</string>
+    <string name="suggest_album">From the same album: %1$s</string>
+    <string name="suggest_popular">Popular by %1$s</string>
+    <string name="suggest_similar">Goes well with it</string>
+    <string name="suggest_more">Show all</string>
+    <string name="suggest_loading_more">Loading…</string>
+    <string name="suggest_plays">%1$s plays</string>
+    <string name="suggest_starting">Starting…</string>
+    <string name="suggest_download">Download</string>
+    <string name="suggest_downloading">Downloading %1$s</string>
+    <string name="home_suggested">Suggested for you</string>
     <string name="eq_credit">%1$s models, measured and corrected by the AutoEq project (Jaakko Pasanen, MIT licence).</string>
 </resources>

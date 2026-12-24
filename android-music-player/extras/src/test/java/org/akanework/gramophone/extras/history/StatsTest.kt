@@ -58,6 +58,20 @@ class StatsTest {
         assertEquals(at(2026, 1, 1, 0), pTo)
     }
 
+    @Test fun `weeks run Monday to Monday, across months and years`() {
+        // 24 December 2026 is a Thursday.
+        assertEquals(at(2026, 12, 21, 0) to at(2026, 12, 28, 0), Stats.weekRange(at(2026, 12, 24), 0))
+        assertEquals(at(2026, 12, 14, 0) to at(2026, 12, 21, 0), Stats.weekRange(at(2026, 12, 24), -1))
+        assertEquals("a Sunday belongs to the week before", at(2026, 12, 21, 0), Stats.weekRange(at(2026, 12, 27, 23), 0).first)
+        assertEquals("a Monday starts its own", at(2026, 12, 28, 0), Stats.weekRange(at(2026, 12, 28, 0), 0).first)
+        assertEquals(at(2026, 12, 28, 0) to at(2027, 1, 4, 0), Stats.weekRange(at(2027, 1, 1), 0))
+    }
+
+    @Test fun `year range covers January to January`() {
+        assertEquals(at(2026, 1, 1, 0) to at(2027, 1, 1, 0), Stats.yearRange(at(2026, 12, 24), 0))
+        assertEquals(at(2024, 1, 1, 0) to at(2025, 1, 1, 0), Stats.yearRange(at(2026, 12, 24), -2))
+    }
+
     @Test fun `summary ranks songs artists albums and buckets times`() {
         val plays = listOf(
             play(at(2026, 11, 2, 8), "MediaStore:1", "One", "A & B", "Alb"),

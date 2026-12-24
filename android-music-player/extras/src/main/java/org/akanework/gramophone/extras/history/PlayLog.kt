@@ -196,6 +196,30 @@ object Stats {
         return start to c.timeInMillis
     }
 
+    /** Monday to Monday, [offset] weeks from the week [now] is in. */
+    fun weekRange(now: Long, offset: Int): Pair<Long, Long> {
+        val c = midnight(now)
+        // Counted back by hand: which day a week starts on depends on the phone's language.
+        c.add(Calendar.DAY_OF_MONTH, -((c.get(Calendar.DAY_OF_WEEK) + 5) % 7) + offset * 7)
+        val start = c.timeInMillis
+        c.add(Calendar.DAY_OF_MONTH, 7)
+        return start to c.timeInMillis
+    }
+
+    fun yearRange(now: Long, offset: Int): Pair<Long, Long> {
+        val c = midnight(now)
+        c.set(Calendar.DAY_OF_YEAR, 1)
+        c.add(Calendar.YEAR, offset)
+        val start = c.timeInMillis
+        c.add(Calendar.YEAR, 1)
+        return start to c.timeInMillis
+    }
+
+    private fun midnight(at: Long): Calendar = Calendar.getInstance().apply {
+        timeInMillis = at
+        set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+    }
+
     fun compute(plays: List<Play>, listenedByDay: Map<String, Long>, from: Long, to: Long, top: Int = 5): Summary {
         val inRange = plays.filter { it.at in from until to }
         val minutes = listenedByDay.entries.sumOf { (day, ms) ->

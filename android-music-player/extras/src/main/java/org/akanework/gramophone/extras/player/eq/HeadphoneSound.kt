@@ -33,6 +33,7 @@ import androidx.preference.PreferenceFragmentCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,6 +55,7 @@ object HeadphoneSound {
     private const val TAG = "HeadphoneSound"
     const val FILE = "extras_headphones.json"
     private const val SETTINGS_ROW = "extras_headphones"
+    private const val SETTLE_MS = 1500L
 
     /** [name] is null for a plain cable, which does not say what is on the other end. */
     data class Device(val key: String, val name: String?)
@@ -93,6 +95,11 @@ object HeadphoneSound {
                 override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = look()
                 private fun look() {
                     scope.launch { publish(_state.value.copy(device = playingOn(audio))) }
+                    // It can be told about headphones a moment before the music moves over to them.
+                    scope.launch {
+                        delay(SETTLE_MS)
+                        publish(_state.value.copy(device = playingOn(audio)))
+                    }
                 }
             },
             Handler(Looper.getMainLooper()),

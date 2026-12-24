@@ -668,18 +668,21 @@ def file_of(path, name):
 
 
 def upgrade():
+    """Straight after the first start, when the app has not listened to the songs yet: one tap has to do."""
     launch()
-    if DEBUG:
-        all_measured()
     screen("library.ui.LibraryToolsActivity")
     shot("library-tools")
-    tap("^Upgrade my library$")
-    tap("^Find better versions$", pause=2)
+    tap("^Upgrade my library$", pause=2)
+    tap("^Find better versions$", pause=1)
     shot("upgrade-looking")
-    end = time.time() + 120
-    while find("songs? can be better|Nothing to improve|Could not reach") is None and time.time() < end:
-        time.sleep(1)
+    if find("^Find better versions$") is not None:
+        raise AssertionError("the button did nothing")
+    print("   first thing to see:", [w for w in words() if re.search("listens to every|Looking|Checked", w)])
+    if wait("songs? can be better|Nothing to improve|Could not reach", 240) is None:
+        raise AssertionError("the look through the library never ended")
     shot("upgrade-found")
+    if find("Look again") is not None:
+        raise AssertionError("it did not wait for all the songs")
     if find("can be better") is None:
         return note("upgrade look: " + " | ".join(words()))
     tap("^Blinding Lights$")

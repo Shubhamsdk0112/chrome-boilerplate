@@ -437,8 +437,12 @@
     <string name="upgrade_weak">Weak</string>
     <string name="upgrade_measuring">Checked %1$d of %2$d songs so far. The rest follow by themselves while the app is open.</string>
     <string name="upgrade_look">Find better versions</string>
+    <string name="upgrade_look_again">Look again</string>
+    <string name="upgrade_listening">The app listens to every song first. That takes a few minutes, only this once.</string>
+    <string name="upgrade_dont_wait">Show what is ready now</string>
     <string name="upgrade_looking">Looking… %1$d of %2$d</string>
     <string name="upgrade_none">Nothing to improve: no better version was found for any song.</string>
+    <string name="upgrade_none_yet">Nothing to improve among the songs checked so far.</string>
     <plurals name="upgrade_found">
         <item quantity="one">%1$d song can be better</item>
         <item quantity="other">%1$d songs can be better</item>

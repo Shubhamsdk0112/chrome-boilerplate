@@ -90,9 +90,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.akanework.gramophone.extras.R
@@ -130,8 +132,11 @@ class UpgradeModel(app: Application) : AndroidViewModel(app) {
 
     sealed interface State {
         data object Idle : State
+        /** What nobody has listened to yet cannot be judged, so that comes first. Takes minutes once, for a new library. */
+        data class Listening(val done: Int, val total: Int) : State
         data class Looking(val done: Int, val total: Int) : State
-        data class Review(val found: LibraryUpgrade.Found) : State
+        /** [everything] is false when the user did not want to wait for the last songs. */
+        data class Review(val found: LibraryUpgrade.Found, val everything: Boolean) : State
         data object Offline : State
     }
 
@@ -142,13 +147,24 @@ class UpgradeModel(app: Application) : AndroidViewModel(app) {
     private val _ticked = MutableStateFlow<Set<Long>>(emptySet())
     val ticked: StateFlow<Set<Long>> = _ticked.asStateFlow()
 
+    private var listening: Job? = null
+
     fun look() {
-        if (_state.value is State.Looking) return
-        _state.value = State.Looking(0, 0)
+        if (_state.value is State.Listening || _state.value is State.Looking) return
+        _state.value = State.Listening(0, 0)
         _ticked.value = emptySet()
         viewModelScope.launch {
+            AudioReports.finishNow()
+            val waiting = launch {
+                AudioReports.progress.first { _state.value = State.Listening(it.measured, it.total); it.done }
+            }
+            listening = waiting
+            waiting.join()
+            val everything = AudioReports.progress.value.done
+            _state.value = State.Looking(0, 0)
             _state.value = try {
-                State.Review(LibraryUpgrade.find(getApplication()) { done, total -> _state.value = State.Looking(done, total) })
+                val found = LibraryUpgrade.find(getApplication()) { done, total -> _state.value = State.Looking(done, total) }
+                State.Review(found, everything)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -157,6 +173,9 @@ class UpgradeModel(app: Application) : AndroidViewModel(app) {
             }
         }
     }
+
+    /** Looks through the songs that are ready. */
+    fun dontWait() { listening?.cancel() }
 
     fun toggle(id: Long) = _ticked.update { if (id in it) it - id else it + id }
     fun tick(ids: Collection<Long>) { _ticked.value = ids.toSet() }
@@ -244,7 +263,7 @@ private fun UpgradeScreen(model: UpgradeModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "intro") { Muted(stringResource(R.string.upgrade_intro)) }
-            overview?.let { item(key = "overview") { Quality(it) } }
+            overview?.let { item(key = "overview") { Quality(it, measuring) } }
 
             // A song cut off half-way comes first: it does not play until its old sound is back.
             items(past.filter { it.interrupted }, key = { "broken-${it.songId}" }) { p ->
@@ -258,7 +277,15 @@ private fun UpgradeScreen(model: UpgradeModel) {
 
             when (val s = state) {
                 UpgradeModel.State.Idle -> item(key = "look") {
-                    Button(onClick = model::look, enabled = (overview?.measured ?: 0) > 0) { Text(stringResource(R.string.upgrade_look)) }
+                    Button(onClick = model::look, enabled = (overview?.total ?: 0) > 0) { Text(stringResource(R.string.upgrade_look)) }
+                }
+                is UpgradeModel.State.Listening -> item(key = "listening") {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(R.string.upgrade_listening), style = MaterialTheme.typography.bodyMedium)
+                        if (s.total > 0) LinearProgressIndicator(progress = { s.done.toFloat() / s.total }, modifier = Modifier.fillMaxWidth())
+                        else LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (s.done > 0) TextButton(onClick = model::dontWait) { Text(stringResource(R.string.upgrade_dont_wait)) }
+                    }
                 }
                 is UpgradeModel.State.Looking -> item(key = "looking") {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -284,7 +311,7 @@ private fun UpgradeScreen(model: UpgradeModel) {
                     item(key = "summary") {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                if (offers.isEmpty()) stringResource(R.string.upgrade_none)
+                                if (offers.isEmpty()) stringResource(if (s.everything) R.string.upgrade_none else R.string.upgrade_none_yet)
                                 else pluralStringResource(R.plurals.upgrade_found, offers.size, offers.size),
                                 style = MaterialTheme.typography.titleMedium,
                             )
@@ -293,6 +320,7 @@ private fun UpgradeScreen(model: UpgradeModel) {
                                 s.found.otherFormat.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.upgrade_other_format, it, it) },
                             )
                             if (left.isNotEmpty()) Muted(left.joinToString(" "))
+                            if (!s.everything) OutlinedButton(onClick = model::look) { Text(stringResource(R.string.upgrade_look_again)) }
                         }
                     }
                     if (open.isNotEmpty()) {
@@ -350,8 +378,7 @@ private fun UpgradeScreen(model: UpgradeModel) {
 
 /** How the whole library sounds: one bar, good to weak. */
 @Composable
-private fun Quality(o: LibraryUpgrade.Overview) {
-    if (o.total == 0) return
+private fun Quality(o: LibraryUpgrade.Overview, measuring: AudioReports.Progress) {
     val best = (o.grades[AudioReport.Grade.LOSSLESS] ?: 0) + (o.grades[AudioReport.Grade.BETTER] ?: 0)
     val good = o.grades[AudioReport.Grade.AS_GOOD] ?: 0
     val weak = o.grades[AudioReport.Grade.WEAK] ?: 0
@@ -360,6 +387,8 @@ private fun Quality(o: LibraryUpgrade.Overview) {
         Triple(R.string.upgrade_good, good, Color(0xFF4C8DF6)),
         Triple(R.string.upgrade_weak, weak, Color(0xFFE0852B)),
     ).filter { it.second > 0 }
+    val more = measuring.total > 0 && !measuring.done
+    if (parts.isEmpty() && !more) return
     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (parts.isNotEmpty()) {
@@ -374,7 +403,7 @@ private fun Quality(o: LibraryUpgrade.Overview) {
                     }
                 }
             }
-            if (o.measured < o.total) Muted(stringResource(R.string.upgrade_measuring, o.measured, o.total))
+            if (more) Muted(stringResource(R.string.upgrade_measuring, measuring.measured, measuring.total))
         }
     }
 }

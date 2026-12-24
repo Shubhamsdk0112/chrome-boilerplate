@@ -65,8 +65,8 @@ object LibraryUpgrade {
     /** What a look through the library found. */
     data class Found(val offers: List<Offer>, val noMatch: Int, val otherFormat: Int)
 
-    /** How the library is doing, from songs already measured. */
-    data class Overview(val grades: Map<AudioReport.Grade, Int>, val measured: Int, val total: Int)
+    /** How the library is doing, from songs already measured, out of [total]. */
+    data class Overview(val grades: Map<AudioReport.Grade, Int>, val total: Int)
 
     /** A song whose old sound can still be put back. */
     data class Past(
@@ -85,7 +85,7 @@ object LibraryUpgrade {
     suspend fun overview(context: Context): Overview = withContext(Dispatchers.IO) {
         val songs = songs(context)
         val reports = songs.mapNotNull { AudioReports.of(context, it.id) }
-        Overview(reports.groupingBy { it.grade }.eachCount(), reports.size, songs.size)
+        Overview(reports.groupingBy { it.grade }.eachCount(), songs.size)
     }
 
     /** Goes through every measured song; [onProgress] gets (done, total). Throws when offline. */

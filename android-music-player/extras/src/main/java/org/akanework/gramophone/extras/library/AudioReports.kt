@@ -32,7 +32,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.akanework.gramophone.extras.filter.FilterStore
 import org.akanework.gramophone.extras.importer.Ffmpeg
 import org.akanework.gramophone.extras.importer.YtDlp
@@ -50,7 +52,8 @@ import java.util.concurrent.Executors
  *
  * Song files are only ever read. One song takes a few seconds on one slow,
  * low-priority thread; new songs are picked up as they arrive, the ones about
- * to play go first, and nothing runs while the phone saves power.
+ * to play go first, and nothing runs while the phone saves power, unless
+ * somebody waits for it.
  *
  * Lookups touch the disk the first time: never call them on the main thread.
  */
@@ -66,7 +69,10 @@ object AudioReports {
     private const val PAUSE_MS = 200L
     private const val SAVE_EVERY = 10
 
-    data class Progress(val measured: Int, val total: Int)
+    /** 0 of 0 until the first look at the library, some seconds after the app started. */
+    data class Progress(val measured: Int, val total: Int) {
+        val done: Boolean get() = total > 0 && measured >= total
+    }
 
     /** [stamp] changes when the file does; [report] is null when the file could not be read. */
     internal class Entry(val stamp: String, val report: AudioReport?)
@@ -82,6 +88,7 @@ object AudioReports {
     private val entries = HashMap<Long, Entry>()
 
     private val wanted = ConcurrentLinkedQueue<Long>()
+    private val awaited = MutableStateFlow(false)
     private val pokes = Channel<Unit>(Channel.CONFLATED)
     private val scope = CoroutineScope(
         SupervisorJob() + Executors.newSingleThreadExecutor { work ->
@@ -105,6 +112,9 @@ object AudioReports {
     fun measureNext(id: Long) {
         if (id !in wanted) wanted.add(id)
     }
+
+    /** Somebody looks at the screen and waits: from now until the library is done, power saving does not hold it up. */
+    fun finishNow() { awaited.value = !_progress.value.done }
 
     /** Called from Application.onCreate; returns at once. */
     fun start(context: Context) {
@@ -137,12 +147,12 @@ object AudioReports {
             songs.filter { entries[it.id]?.stamp != it.stamp }.associateByTo(LinkedHashMap()) { it.id }
         }
         _progress.value = Progress(songs.size - todo.size, songs.size)
-        if (todo.isEmpty()) return
+        if (todo.isEmpty()) { awaited.value = false; return }
         YtDlp.ensureInitialized(app) // unpacks ffmpeg on first use
         val power = app.getSystemService(Context.POWER_SERVICE) as PowerManager
         var unsaved = 0
         while (todo.isNotEmpty()) {
-            while (power.isPowerSaveMode) delay(60_000)
+            while (power.isPowerSaveMode && !awaited.value) withTimeoutOrNull(60_000) { awaited.first { it } }
             val first = generateSequence { wanted.poll() }.firstOrNull { it in todo } ?: todo.keys.first()
             val song = todo.remove(first) ?: continue
             val report = measure(app, song)
@@ -154,6 +164,7 @@ object AudioReports {
             }
             delay(PAUSE_MS)
         }
+        awaited.value = false
     }
 
     @Suppress("DEPRECATION")

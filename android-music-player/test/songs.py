@@ -55,7 +55,7 @@ def make(out, seed, name, title, artist, album, seconds, lufs, encoder, lowpass,
     source = NOISE.format(seed=seed, seconds=seconds)
     chain = [f"volume={lufs - RAW:.2f}dB"] + ([f"lowpass=f={lowpass}:p=2"] * 6 if lowpass else []) + ["alimiter=limit=0.97:level=0"]
     args = ["-f", "lavfi", "-i", source]
-    if not name.endswith("opus"):  # ffmpeg cannot put a picture into Opus
+    if name.endswith(("mp3", "m4a", "flac")) and not name.startswith("stream"):  # ffmpeg cannot put a picture into Opus
         args += ["-i", picture(out, seed), "-map", "0:a", "-map", "1:v", "-c:v", "copy", "-disposition:v:0", "attached_pic"]
     args += ["-af", ",".join(chain), "-ac", "2", *encoder]
     for key, value in {"title": title, "artist": artist, "album": album, "comment": comment}.items():
@@ -90,6 +90,10 @@ if __name__ == "__main__":
     shutil.copy(out / "web/better.mp3", out / "web/better-again.mp3")
     make(out / "web", 5, "worse.mp3", "x", "x", "x", 60, -10, MP3 + ["-b:a", "64k"], 8000, None, None)
     make(out / "web", 5, "long.mp3", "x", "x", "x", 90, -10, MP3 + ["-b:a", "256k"], None, None, None)
+    # What YouTube sends when a song is only listened to: AAC in pieces with a table in front, and Opus in WebM.
+    pieces = ["-movflags", "empty_moov+default_base_moof+global_sidx", "-frag_duration", "5000000"]
+    make(out / "web", 6, "stream-1.m4a", "x", "x", "x", 60, -10, AAC + ["-b:a", "128k", *pieces], None, None, None)
+    make(out / "web", 7, "stream-2.webm", "x", "x", "x", 60, -10, OPUS + ["-b:a", "128k"], None, None, None)
     (out / "songs/lossless.lrc").write_text("".join(f"[00:{s:02d}.00]Line {s // 3 + 1} of the test lyrics\n" for s in range(0, 60, 3)))
     (out / "songs.json").write_text(json.dumps(made, indent=1))
     for m in made:

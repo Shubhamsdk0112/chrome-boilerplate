@@ -28,6 +28,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.akanework.gramophone.extras.importer.AudioFormat
+import org.akanework.gramophone.extras.importer.CatalogLink
+import org.akanework.gramophone.extras.importer.CatalogTrack
 import org.akanework.gramophone.extras.importer.DownloadRepository
 import org.akanework.gramophone.extras.importer.DownloadService
 import org.akanework.gramophone.extras.importer.Pacing
@@ -35,7 +37,9 @@ import org.akanework.gramophone.extras.importer.UpgradeOf
 import org.akanework.gramophone.extras.library.AudioReports
 import org.akanework.gramophone.extras.library.LibraryUpgrade
 import org.akanework.gramophone.extras.library.UpgradePlan
+import org.akanework.gramophone.extras.player.YouTubeStream
 import org.akanework.gramophone.extras.player.eq.HeadphoneSound
+import org.akanework.gramophone.extras.suggest.Suggestions
 import org.json.JSONObject
 import java.io.File
 import kotlin.math.log10
@@ -69,6 +73,18 @@ class TestReceiver : BroadcastReceiver() {
                         DownloadService.ensureRunning(app)
                         JSONObject().put("queued", url)
                     }
+                    // Listening without downloading, with the addresses yt-dlp would have found.
+                    "stream" -> {
+                        val tracks = intent.getStringExtra("url")!!.split(",").mapIndexed { i, url ->
+                            know("test$i", url)
+                            CatalogTrack(
+                                "test$i", "Stream ${i + 1}", listOf(CatalogLink("The Test Band", null)),
+                                album = null, durationSec = 60, plays = null, coverUrl = null, kind = CatalogTrack.Kind.OTHER,
+                            )
+                        }
+                        Suggestions.play(app, tracks, 0, library = null)
+                        JSONObject().put("streams", tracks.size)
+                    }
                     "undo" -> JSONObject().put("undone", LibraryUpgrade.undo(app, LibraryUpgrade.past(app).first { it.songId == song }))
                     "jobs" -> JSONObject().put(
                         "jobs", DownloadRepository.get(app).jobs.value.joinToString("\n") { "${it.url} ${it.stage}" },
@@ -93,6 +109,15 @@ class TestReceiver : BroadcastReceiver() {
             File(app.filesDir, "test-out.tmp").apply { writeText(answer.toString()) }.renameTo(out)
             pending.finish()
         }
+    }
+
+    private fun know(videoId: String, url: String) {
+        val address = Class.forName(YouTubeStream::class.java.name + "\$Address").declaredConstructors
+            .single { it.parameterCount == 3 }.apply { isAccessible = true }
+            .newInstance(url, emptyMap<String, String>(), Long.MAX_VALUE)
+        @Suppress("UNCHECKED_CAST")
+        val known = YouTubeStream::class.java.getDeclaredField("known").apply { isAccessible = true }.get(null) as MutableMap<String, Any>
+        known[videoId] = address
     }
 
     /** The average of what leaves the phone's mixer, in dBFS. */

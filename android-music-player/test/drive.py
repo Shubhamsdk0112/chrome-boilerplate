@@ -6,6 +6,7 @@ WORK_DIR holds what songs.py made. Needs an emulator image that allows root (goo
 YouTube write down what it answered instead of failing: it often turns GitHub's machines away.
 """
 import hashlib
+import io
 import json
 import math
 import os
@@ -362,18 +363,42 @@ def plays():
     """Every kind of file has to make it through the player, one straight after the other."""
     for title in ("As It Was", "Levitating", "bad guy", "Someone Like You"):
         play(title)
-        first = playback()
-        time.sleep(3)
-        then = playback()
-        print(f"   {title}: {first} then {then}")
-        if then[0] not in ("PLAYING", "3") or then[1] <= 0:
-            shot("does-not-play")
-            raise AssertionError(f"{title} does not play: {then}")
+        sounding(title)
     shot("playing")
     sh("input keyevent 87")  # next song
+    sounding("the next song")
+
+
+def sounding(what):
+    """Still playing some seconds after it started."""
+    started = time.time()
+    while playback()[0] in ("none", "NONE", "0", "CONNECTING", "8", "BUFFERING", "6") and time.time() - started < 20:
+        time.sleep(1)
     time.sleep(3)
-    if playback()[0] not in ("PLAYING", "3"):
-        raise AssertionError(f"the next song does not play: {playback()}")
+    state, at = playback()
+    print(f"   {what}: {state} at {at / 1000:.0f} s", flush=True)
+    if state not in ("PLAYING", "3"):
+        shot("does-not-play")
+        raise AssertionError(f"{what} does not play: {state}")
+    return at
+
+
+def streams():
+    """Listening without downloading, but from this machine: the kinds of files YouTube sends, without YouTube."""
+    if not DEBUG:
+        return
+    launch()
+    ask("stream", url=",".join(f"http://10.0.2.2:8000/{f}" for f in ("stream-1.m4a", "stream-2.webm")))
+    sounding("a stream, AAC")
+    shot("stream")
+    sh("input keyevent 90")  # 15 seconds ahead: now the player asks for the middle of the file
+    if (at := sounding("further on in it")) < 14_000:
+        raise AssertionError(f"could not jump ahead in a stream: {at} ms")
+    sh("input keyevent 87")
+    sounding("the next stream, Opus")
+    full_player("Stream 2")
+    shot("stream-player")
+    back()
 
 
 def stats():
@@ -700,7 +725,7 @@ def downloader():
     back()
 
 
-STEPS = [home, plays, heart, stats, wrapped, measured, levels, headphones, swap, upgrade, similar, downloader]
+STEPS = [home, plays, heart, stats, wrapped, measured, levels, headphones, swap, upgrade, streams, similar, downloader]
 
 
 def troubles():
@@ -724,10 +749,30 @@ def troubles():
     return list(dict.fromkeys(found))
 
 
+class Web(SimpleHTTPRequestHandler):
+    """Python's own web server, plus sending only a part of a file, which the player asks for."""
+
+    def log_message(self, *_):
+        pass
+
+    def send_head(self):
+        part = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        path = Path(self.translate_path(self.path))
+        if not part or not path.is_file():
+            return super().send_head()
+        data = path.read_bytes()
+        first, last = int(part[1]), min(int(part[2] or len(data) - 1), len(data) - 1)
+        self.send_response(206)
+        self.send_header("Content-Type", self.guess_type(str(path)))
+        self.send_header("Content-Range", f"bytes {first}-{last}/{len(data)}")
+        self.send_header("Content-Length", str(last + 1 - first))
+        self.end_headers()
+        return io.BytesIO(data[first:last + 1])
+
+
 def main():
     prepare()
-    SimpleHTTPRequestHandler.log_message = lambda *_: None
-    web = ThreadingHTTPServer(("0.0.0.0", 8000), partial(SimpleHTTPRequestHandler, directory=str(WORK / "web")))
+    web = ThreadingHTTPServer(("0.0.0.0", 8000), partial(Web, directory=str(WORK / "web")))
     web.handle_error = lambda *_: None  # yt-dlp hangs up as soon as it has seen what kind of file it is
     threading.Thread(target=web.serve_forever, daemon=True).start()
     launch()

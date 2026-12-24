@@ -1510,7 +1510,8 @@ def main(root: Path) -> int:
     } else if (playWhenReady) {""",
         marker="if (playbackState == Player.STATE_IDLE) { // :extras:",
     ))
-    # Two more icons in the bar left "Gramoph…" of the title on a phone 360 dp wide. It was short of a hair's breadth.
+    # Two more icons in the bar left "Gramopho…" of the title on a phone 360 dp wide. The bar sets aside 16 dp at its
+    # start on top of its own padding, for nothing: without them and the title's margins the whole name fits.
     steps.append(patch(
         root / "app/src/main/res/layout/fragment_viewpager.xml",
         anchor="""                android:paddingEnd="8dp"
@@ -1519,9 +1520,10 @@ def main(root: Path) -> int:
         replacement="""                android:paddingEnd="8dp"
                 app:layout_collapseMode="pin"
                 app:menu="@menu/home_menu"
+                app:contentInsetStart="0dp"
                 app:titleMarginEnd="0dp"
                 app:titleMarginStart="0dp" />""",
-        marker="app:titleMarginEnd",
+        marker="app:contentInsetStart",
     ))
 
     print(f"Integrating :extras into {root}")

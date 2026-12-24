@@ -260,6 +260,17 @@ def main(root: Path) -> int:
         root / "app" / "src" / "main" / "java" / "org" / "akanework" / "gramophone"
         / "ui" / "fragments" / "settings" / "MainSettingsFragment.kt"
     )
+    # First: the edits below anchor on this import.
+    steps.append(patch(
+        fragment,
+        anchor="import org.akanework.gramophone.R",
+        replacement=(
+            "import org.akanework.gramophone.R\n"
+            "import org.akanework.gramophone.extras.filter.ui.FilterActivity\n"
+            "import org.akanework.gramophone.extras.importer.ui.DownloaderActivity"
+        ),
+        marker="import org.akanework.gramophone.extras.importer.ui.DownloaderActivity",
+    ))
     steps.append(patch(
         fragment,
         anchor="""            "experimental" -> {
@@ -323,16 +334,6 @@ def main(root: Path) -> int:
             "import org.akanework.gramophone.extras.importer.ui.DownloaderActivity"
         ),
         marker="import org.akanework.gramophone.extras.history.ui.HistoryActivity",
-    ))
-    steps.append(patch(
-        fragment,
-        anchor="import org.akanework.gramophone.R",
-        replacement=(
-            "import org.akanework.gramophone.R\n"
-            "import org.akanework.gramophone.extras.filter.ui.FilterActivity\n"
-            "import org.akanework.gramophone.extras.importer.ui.DownloaderActivity"
-        ),
-        marker="import org.akanework.gramophone.extras.importer.ui.DownloaderActivity",
     ))
 
     # ------------------------------------------------------------------

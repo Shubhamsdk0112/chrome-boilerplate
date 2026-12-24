@@ -333,4 +333,9 @@
     <string name="home_stats">Your stats</string>
     <string name="extras_crossfade_title">Fade between songs (seconds)</string>
     <string name="extras_crossfade_summary">Seconds; 0 is off</string>
+
+    <!-- v0.4.0: same volume, album versions, better copies, headphone EQ, suggestions, wrapped -->
+    <string name="extras_same_volume_title">Same volume for every song</string>
+    <string name="extras_same_volume_summary">Quiet and loud songs play equally loud. Song files are not changed.</string>
+    <string name="extras_same_volume_measuring">Listening to your songs once: %1$d of %2$d done. The rest use a good guess.</string>
 </resources>

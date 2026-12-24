@@ -36,6 +36,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.akanework.gramophone.extras.library.LibraryUpgrade
+import org.akanework.gramophone.extras.library.UpgradePlan
 import org.akanework.gramophone.extras.podcast.Episode
 import org.akanework.gramophone.extras.podcast.EpisodeDownloader
 import org.akanework.gramophone.extras.podcast.EpisodeSource
@@ -133,6 +135,9 @@ sealed interface JobStage {
 /** What a job downloads. Podcast episodes share the queue, service and cards. */
 enum class JobKind { YOUTUBE, PODCAST }
 
+/** The library song a download is meant to improve, and how long the new copy should be. */
+data class UpgradeOf(val songId: Long, val reason: UpgradePlan.Reason, val seconds: Int)
+
 data class DownloadJob(
     val id: String,
     val url: String,
@@ -157,6 +162,8 @@ data class DownloadJob(
     val exactVideo: Boolean = false,
     /** The album audio was downloaded in place of the video at [url]. */
     val albumVersion: Boolean = false,
+    /** Set when this is a better copy of a song already in the library. */
+    val upgrade: UpgradeOf? = null,
 ) {
     val label: String get() = title ?: url
 }
@@ -230,6 +237,7 @@ class DownloadRepository(private val context: Context) {
         title: String? = null,
         artist: String? = null,
         exactVideo: Boolean = false,
+        upgrade: UpgradeOf? = null,
     ): String {
         val trimmed = url.trim()
         // A link that is already in flight (a double tap on Share, or the
@@ -241,6 +249,7 @@ class DownloadRepository(private val context: Context) {
         _jobs.value += DownloadJob(
             id = id, url = trimmed, format = format, asPodcast = asPodcast,
             playlistId = playlistId, title = title, artist = artist, exactVideo = exactVideo,
+            upgrade = upgrade,
         )
         scheduleSave()
         queue.trySend(id)
@@ -501,7 +510,7 @@ class DownloadRepository(private val context: Context) {
             val episode = old.episodeGuid?.let { store.episode(it) }
             if (podcast != null && episode != null) enqueueEpisode(podcast, episode) else enqueue(old.url, old.format)
         } else {
-            enqueue(old.url, old.format, old.asPodcast, old.playlistId, old.title, old.artist, old.exactVideo)
+            enqueue(old.url, old.format, old.asPodcast, old.playlistId, old.title, old.artist, old.exactVideo, old.upgrade)
         }
     }
 
@@ -548,6 +557,15 @@ class DownloadRepository(private val context: Context) {
                 fetch(job, workDir) ?: return
             }
             if (currentStage(jobId) is JobStage.Cancelled) return
+
+            if (job.upgrade != null) {
+                update(jobId) { it.copy(stage = JobStage.Importing) }
+                val uri = LibraryUpgrade.replace(
+                    context, job.upgrade.songId, audio, meta.videoId, job.upgrade.reason, job.upgrade.seconds, workDir,
+                )
+                update(jobId) { it.copy(stage = JobStage.Done(uri, null)) }
+                return
+            }
 
             // A long video is not a song. It goes to the Podcasts section:
             // its own storage (never the music library), its chapters kept,
@@ -759,7 +777,9 @@ class DownloadRepository(private val context: Context) {
         val album = if (wantsAlbumVersion(job, asked)) AlbumVersion.find(asked) else null
         val meta = if (album != null) AlbumVersion.describe(asked, album) else asked
         update(jobId) {
-            it.copy(title = meta.title, artist = meta.artist, videoId = meta.videoId, albumVersion = album != null)
+            // An upgrade keeps the name the song has in the library.
+            if (job.upgrade != null) it.copy(videoId = meta.videoId)
+            else it.copy(title = meta.title, artist = meta.artist, videoId = meta.videoId, albumVersion = album != null)
         }
 
         // The card's poster. Small, cached per video, and not worth failing
@@ -777,7 +797,9 @@ class DownloadRepository(private val context: Context) {
 
         // Sharing the same video twice used to produce "Song (1).m4a". If a
         // previous import of it is still in the library, say so and stop.
-        (ImportIndex.find(context, meta.videoId) ?: ImportIndex.find(context, asked.videoId))?.let { existing ->
+        val have = if (job.upgrade != null) null
+        else ImportIndex.find(context, meta.videoId) ?: ImportIndex.find(context, asked.videoId)
+        have?.let { existing ->
             // Playlists look songs up by the video they list.
             ImportIndex.record(context, asked.videoId, existing)
             update(jobId) {
@@ -806,7 +828,7 @@ class DownloadRepository(private val context: Context) {
     private val albumOf = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private fun wantsAlbumVersion(job: DownloadJob, meta: TrackMetadata): Boolean =
-        !job.exactVideo && !job.asPodcast && Pacing.preferAlbumVersion(context) &&
+        !job.exactVideo && !job.asPodcast && job.upgrade == null && Pacing.preferAlbumVersion(context) &&
             meta.durationSeconds < PodcastStore.LONG_AUDIO_MINUTES * 60
 
     /** Runs yt-dlp on [url] and returns the audio file it leaves in [workDir]. */

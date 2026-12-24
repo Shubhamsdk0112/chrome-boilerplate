@@ -1112,6 +1112,73 @@ def main(root: Path) -> int:
         marker="SmartPlaylists.refreshIfDue",
     ))
 
+    # ------------------------------------------------------------------
+    # 11. v0.4.0: same volume for every song, YouTube songs without a download.
+    # ------------------------------------------------------------------
+    steps.append(patch(
+        service,
+        anchor="""                    DefaultDataSource.Factory(this),
+                    GramophoneExtractorsFactory().also {
+                        it.setConstantBitrateSeekingEnabled(true)
+                        it.setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING)
+                    })""",
+        replacement="""                    // :extras: YouTube songs that are played without downloading.
+                    org.akanework.gramophone.extras.player.YouTubeStream.sources(
+                        this, DefaultDataSource.Factory(this)
+                    ),
+                    // :extras: hands the player each song's measured loudness.
+                    org.akanework.gramophone.extras.player.SameVolume.extractors(
+                        this,
+                        GramophoneExtractorsFactory().also {
+                            it.setConstantBitrateSeekingEnabled(true)
+                            it.setMp3ExtractorFlags(Mp3Extractor.FLAG_ENABLE_INDEX_SEEKING)
+                        })
+                )""",
+        marker="extras.player.SameVolume.extractors",
+    ))
+    application = (
+        root / "app/src/main/java/org/akanework/gramophone/logic/GramophoneApplication.kt"
+    )
+    audio_fragment = (
+        root / "app/src/main/java/org/akanework/gramophone/ui/fragments/settings/AudioSettingsFragment.kt"
+    )
+    steps.append(patch(
+        audio_fragment,
+        anchor="        setPreferencesFromResource(R.xml.settings_audio, rootKey)",
+        replacement=(
+            "        setPreferencesFromResource(R.xml.settings_audio, rootKey)\n"
+            "        org.akanework.gramophone.extras.player.SameVolume.bind(this)"
+        ),
+        marker="extras.player.SameVolume.bind",
+    ))
+    steps.append(patch(
+        root / "app/src/main/res/xml/settings_audio.xml",
+        anchor="""        <Preference
+            android:key="replaygain\"""",
+        replacement="""        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="extras_same_volume"
+            android:layout="@layout/preference_switch"
+            android:summary="@string/extras_same_volume_summary"
+            android:title="@string/extras_same_volume_title"
+            android:widgetLayout="@layout/preference_switch_widget"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="replaygain\"""",
+        marker="extras_same_volume",
+    ))
+    steps.append(patch(
+        application,
+        anchor="        org.akanework.gramophone.extras.library.SmartPlaylists.refreshIfDue(this)",
+        replacement=(
+            "        org.akanework.gramophone.extras.library.SmartPlaylists.refreshIfDue(this)\n"
+            "        // Measures how loud songs are, for \"Same volume for every song\".\n"
+            "        org.akanework.gramophone.extras.player.SameVolume.start(this)"
+        ),
+        marker="extras.player.SameVolume.start",
+    ))
+
     print(f"Integrating :extras into {root}")
     for step in steps:
         print(step)

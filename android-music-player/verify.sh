@@ -116,6 +116,18 @@ data class HistoryEntry(
     val lastPlayedAt: Long,
 )
 STUB
+# Swapping a song's sound asks the player what is playing, which needs media3.
+cat > stubs/LibraryUpgradeStub.kt <<'STUB'
+package org.akanework.gramophone.extras.library
+import android.content.Context
+import android.net.Uri
+import java.io.File
+object LibraryUpgrade {
+    suspend fun replace(
+        context: Context, id: Long, audio: File, videoId: String, reason: UpgradePlan.Reason, seconds: Int, workDir: File,
+    ): Uri = throw UnsupportedOperationException("stub")
+}
+STUB
 cat > stubs/CoreKtxStubs.kt <<'STUB'
 package androidx.core.content
 import android.content.SharedPreferences
@@ -152,7 +164,7 @@ set +e
     "$SRC/main/java/org/akanework/gramophone/extras/podcast/"{Feed,PodcastSearch,PodcastStore,EpisodeDownloader,YouTubeChannels,PodcastRefresher}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/app/"{ExtrasVersion,Releases,Backup}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/history/PlayLog.kt" \
-    "$SRC/main/java/org/akanework/gramophone/extras/library/"{AudioReport,Spectrum}.kt \
+    "$SRC/main/java/org/akanework/gramophone/extras/library/"{AudioReport,AudioReports,Spectrum,UpgradePlan}.kt \
     "$SRC/main/java/org/akanework/gramophone/extras/player/eq/HeadphoneEq.kt" \
     $(find "$SRC/test/java" -name '*.kt') \
     -classpath "$CP" -d out > compile.log 2>&1
@@ -178,6 +190,7 @@ echo "==> Running tests"
     org.akanework.gramophone.extras.importer.CatalogParserTest \
     org.akanework.gramophone.extras.importer.BestSourceTest \
     org.akanework.gramophone.extras.library.AudioReportTest \
+    org.akanework.gramophone.extras.library.UpgradePlanTest \
     org.akanework.gramophone.extras.player.eq.HeadphoneEqTest \
     org.akanework.gramophone.extras.podcast.RssParserTest \
     org.akanework.gramophone.extras.podcast.YouTubeChannelsTest \

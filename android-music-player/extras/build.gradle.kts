@@ -63,6 +63,7 @@ dependencies {
     // a MediaController. Same version string as the app; the root build's
     // dependencySubstitution redirects it to the patched Media3 checkout.
     implementation("androidx.media3:media3-session:1.10.1")
+    implementation("androidx.media3:media3-exoplayer:1.10.1")
     implementation("androidx.media3:media3-common:1.10.1")
 
     // Pull-to-refresh on the library screen: the SwipeRefreshLayout is

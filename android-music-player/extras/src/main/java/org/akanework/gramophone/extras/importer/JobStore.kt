@@ -20,6 +20,7 @@ package org.akanework.gramophone.extras.importer
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import org.akanework.gramophone.extras.library.UpgradePlan
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -83,6 +84,11 @@ internal object JobStore {
         job.playlistId?.let { put("playlistId", it) }
         put("exactVideo", job.exactVideo)
         put("albumVersion", job.albumVersion)
+        job.upgrade?.let {
+            put("upgradeSong", it.songId)
+            put("upgradeReason", it.reason.name)
+            put("upgradeSeconds", it.seconds)
+        }
         when (val s = job.stage) {
             is JobStage.Done -> {
                 put("stage", "done")
@@ -142,6 +148,13 @@ internal object JobStore {
             playlistId = o.optString("playlistId").ifEmpty { null },
             exactVideo = o.optBoolean("exactVideo", false),
             albumVersion = o.optBoolean("albumVersion", false),
+            upgrade = o.optLong("upgradeSong", -1).takeIf { it >= 0 }?.let { song ->
+                UpgradeOf(
+                    song,
+                    runCatching { UpgradePlan.Reason.valueOf(o.optString("upgradeReason")) }.getOrDefault(UpgradePlan.Reason.WEAK),
+                    o.optInt("upgradeSeconds"),
+                )
+            },
         )
     }
 }

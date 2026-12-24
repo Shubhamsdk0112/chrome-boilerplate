@@ -58,10 +58,35 @@ class AudioReportTest {
         assertEquals(269.32, r.durationSec, 0.001)
         assertEquals(-11.9, r.loudness!!, 0.001)
         assertEquals(-9.3, r.peakDb!!, 0.001)
+        assertNull(r.videoId)
     }
 
     @Test fun `falls back to the whole file's bitrate`() {
         assertEquals(133, FfmpegLog.parse(log("opus, 48000 Hz, stereo, fltp", overall = 133))?.bitrateKbps)
+    }
+
+    @Test fun `knows which video a song was made from`() {
+        fun video(comment: String) = FfmpegLog.parse(
+            "  Metadata:\n    title           : A song\n    comment         : $comment\n" +
+                log("aac (LC), 44100 Hz, stereo, fltp, 129 kb/s"),
+        )?.videoId
+        assertEquals("NJAv_7lHUIU", video("https://youtu.be/NJAv_7lHUIU"))
+        assertEquals("NJAv_7lHUIU", video("https://www.youtube.com/watch?v=NJAv_7lHUIU"))
+        assertNull(video("ripped by me"))
+    }
+
+    @Test fun `reports survive being saved`() {
+        val full = AudioReport(-9.1, -0.3, "aac", 129, 44_100, 269.32, 16_000, "NJAv_7lHUIU")
+        val silent = AudioReport(null, null, "opus", 40, 48_000, 31.0)
+        val saved = AudioReports.toJson(
+            mapOf(7L to AudioReports.Entry("4338550:1766", full), 8L to AudioReports.Entry("1:2", silent), 9L to AudioReports.Entry("3:4", null)),
+        )
+        val back = AudioReports.fromJson(saved)
+        assertEquals(full, back[7L]?.report)
+        assertEquals("4338550:1766", back[7L]?.stamp)
+        assertEquals(silent, back[8L]?.report)
+        assertEquals("unreadable stays known, so it is not tried again", "3:4", back[9L]?.stamp)
+        assertNull(back[9L]?.report)
     }
 
     @Test fun `silence and unreadable files have no loudness`() {

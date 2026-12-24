@@ -21,7 +21,9 @@ import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.akanework.gramophone.extras.library.Spectrum
 import java.io.File
+import java.util.Locale
 
 /**
  * Drives the ffmpeg binary that ships inside youtubedl-android.
@@ -152,8 +154,56 @@ object Ffmpeg {
             run(context, args) && output.length() > 0
         }
 
-    /** Runs ffmpeg to completion. Returns true on exit code 0. */
-    private fun run(context: Context, args: List<String>): Boolean = try {
+    /**
+     * Puts the sound of [audio] into a copy of [song]: same tags, same cover,
+     * different audio. Writes to [output]; true on success.
+     */
+    fun replaceSound(context: Context, song: File, audio: File, videoId: String, output: File): Boolean {
+        val binary = YtDlp.ffmpegBinary(context) ?: return false
+        val args = buildList {
+            add(binary.absolutePath)
+            add("-y"); add("-nostdin"); add("-loglevel"); add("error")
+            add("-i"); add(audio.absolutePath)
+            add("-i"); add(song.absolutePath)
+            add("-map"); add("0:a:0")
+            add("-map"); add("1:v?")
+            add("-map_metadata"); add("1")
+            add("-c"); add("copy")
+            add("-disposition:v:0"); add("attached_pic")
+            if (output.extension.equals("mp3", ignoreCase = true)) { add("-id3v2_version"); add("3") }
+            // Loudness notes about the old sound would be wrong now.
+            for (tag in listOf("TRACK_GAIN", "TRACK_PEAK", "ALBUM_GAIN", "ALBUM_PEAK")) {
+                add("-metadata"); add("REPLAYGAIN_$tag=")
+            }
+            add("-metadata"); add("comment=https://youtu.be/$videoId")
+            add(output.absolutePath)
+        }
+        return run(context, args) && output.length() > 0
+    }
+
+    /**
+     * Reads [audio] once, changing nothing: how loud it is goes into the
+     * returned log (see FfmpegLog), and [seconds] of it from [fromSec] into
+     * [cut] as mono 16-bit samples. Null when the file could not be read.
+     * Blocks for a few seconds a song.
+     */
+    fun measure(context: Context, audio: String, fromSec: Double, seconds: Int, cut: File): String? {
+        val binary = YtDlp.ffmpegBinary(context) ?: return null
+        return exec(
+            context,
+            listOf(
+                binary.absolutePath, "-hide_banner", "-nostdin", "-nostats", "-threads", "1", "-y", "-i", audio,
+                "-map", "0:a:0", "-af", "ebur128=peak=sample:framelog=verbose", "-f", "null", "-",
+                "-map", "0:a:0", "-ss", String.format(Locale.US, "%.1f", fromSec), "-t", "$seconds",
+                "-ac", "1", "-ar", "${Spectrum.SAMPLE_RATE}", "-f", "s16le", cut.absolutePath,
+            ),
+        )
+    }
+
+    private fun run(context: Context, args: List<String>): Boolean = exec(context, args) != null
+
+    /** Runs ffmpeg to completion. Returns what it printed, or null unless it exited with 0. */
+    private fun exec(context: Context, args: List<String>): String? = try {
         val process = ProcessBuilder(args)
             .redirectErrorStream(true)
             .apply {
@@ -169,15 +219,15 @@ object Ffmpeg {
         if (!finished) {
             process.destroyForcibly()
             Log.w(TAG, "ffmpeg timed out after $TIMEOUT_SECONDS s")
-            false
+            null
         } else if (process.exitValue() != 0) {
             Log.w(TAG, "ffmpeg exited ${process.exitValue()}: ${output.takeLast(500)}")
-            false
+            null
         } else {
-            true
+            output
         }
     } catch (e: Exception) {
         Log.w(TAG, "could not run ffmpeg", e)
-        false
+        null
     }
 }

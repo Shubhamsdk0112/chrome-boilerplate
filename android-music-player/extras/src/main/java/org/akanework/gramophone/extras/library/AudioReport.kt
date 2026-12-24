@@ -32,6 +32,8 @@ data class AudioReport(
     val durationSec: Double,
     /** Where the treble stops dead, or null when there is no such edge. See [Spectrum]. */
     val cutoffHz: Int? = null,
+    /** The YouTube video this file was made from, which every import notes in its comment tag. */
+    val videoId: String? = null,
 ) {
     /** Compared with what a YouTube download gives: AAC at about 129 kbps, treble up to 16 kHz. */
     enum class Grade { LOSSLESS, BETTER, AS_GOOD, WEAK }
@@ -74,6 +76,7 @@ object FfmpegLog {
     private val DURATION = Regex("""Duration: (\d+):(\d{2}):(\d{2}(?:\.\d+)?)""")
     private val OVERALL = Regex("""Duration: .*bitrate: (\d+) kb/s""")
     private val INTEGRATED = Regex("""\bI:\s+(\S+) LUFS""")
+    private val VIDEO = Regex("""(?m)^\s*comment\s*:\s*https?://(?:youtu\.be/|www\.youtube\.com/watch\?v=)([\w-]{11})""")
     private val PEAK = Regex("""\bPeak:\s+(\S+) dBFS""")
 
     /** Below this ffmpeg found nothing but silence. */
@@ -92,6 +95,7 @@ object FfmpegLog {
             bitrateKbps = (KBPS.find(details) ?: OVERALL.find(log))?.groupValues?.get(1)?.toIntOrNull() ?: 0,
             sampleRate = HERTZ.find(details)?.groupValues?.get(1)?.toIntOrNull() ?: 0,
             durationSec = length?.let { it[1].toInt() * 3600 + it[2].toInt() * 60 + it[3].toDouble() } ?: 0.0,
+            videoId = VIDEO.find(log)?.groupValues?.get(1),
         )
     }
 }
